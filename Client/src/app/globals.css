@@ -1,0 +1,352 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #062a53;
+  --brand-red: #d91e2a;
+  --brand-red-hover: #b91c1c;
+  --brand-blue: #0054a6;
+  --brand-blue-hover: #004182;
+  --brand-navy: #062a53;
+  --brand-navy-light: #0b3b75;
+  --surface-gray: #f5f7fa;
+  --border-subtle: #dce3ec;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand-red: var(--brand-red);
+  --color-brand-red-hover: var(--brand-red-hover);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-blue-hover: var(--brand-blue-hover);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-navy-light: var(--brand-navy-light);
+  --color-surface-gray: var(--surface-gray);
+  --color-border-subtle: var(--border-subtle);
+  --font-sans: var(--font-anek-bangla), var(--font-hind-siliguri), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-hind-siliguri), ui-sans-serif, system-ui, sans-serif;
+
+  /* Precision 4px automotive design system radius */
+  --radius-xs: 4px;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+  --radius-full: 4px;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+  letter-spacing: 0;
+}
+
+/* Smooth <dialog> modal open & close animations */
+dialog:not(.ft-drawer) {
+  opacity: 0;
+  transform: scale(0.96) translateY(10px);
+  transition:
+    opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 0.26s allow-discrete,
+    display 0.26s allow-discrete;
+}
+
+dialog:not(.ft-drawer)[open] {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+@starting-style {
+  dialog:not(.ft-drawer)[open] {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+}
+
+/* Native <dialog> modal scroll containment (modern-web-guidance: prevent-page-scroll-under-modal-dialog) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(6, 42, 83, 0);
+  backdrop-filter: blur(0px);
+  transition:
+    background-color 0.26s ease,
+    backdrop-filter 0.26s ease,
+    overlay 0.26s allow-discrete,
+    display 0.26s allow-discrete;
+}
+
+dialog[open]::backdrop {
+  background-color: rgba(6, 42, 83, 0.68);
+  backdrop-filter: blur(3px);
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    background-color: rgba(6, 42, 83, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+/* Form validation feedback only after user interaction (modern-web-guidance: validate-input-after-interaction) */
+.ft-field :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+  border-color: #d91e2a;
+  background-color: #fef2f2;
+}
+
+.ft-field :is(input, select, textarea):is(:user-valid, .user-valid-fallback) {
+  border-color: #16a34a;
+}
+
+.ft-field .ft-error-msg {
+  display: none;
+  color: #b91c1c;
+  font-size: 0.8125rem;
+  margin-top: 0.25rem;
+}
+
+.ft-field :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) + .ft-error-msg {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Visually hidden helper for live announcements */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Slide-over native <dialog> Drawer (modern-web-guidance: navigation-drawer) */
+.ft-drawer {
+  --drawer-width: min(26rem, 90dvw, 100dvw - 24px);
+  --drawer-backdrop: 0;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.ft-drawer::backdrop {
+  background: #062a53;
+  opacity: calc(var(--drawer-backdrop) * 0.62);
+  backdrop-filter: blur(2px);
+}
+
+.ft-drawer-scroller {
+  position: relative;
+  display: grid;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.ft-drawer-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.ft-drawer--left .ft-drawer-scroller {
+  grid-template-columns: var(--drawer-width) 100%;
+}
+
+.ft-drawer--left .ft-drawer-scroller::after {
+  content: "";
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.ft-drawer--right .ft-drawer-scroller {
+  grid-template-columns: 100% var(--drawer-width);
+}
+
+.ft-drawer--right .ft-drawer-scroller::before {
+  content: "";
+  scroll-snap-align: start;
+  scroll-initial-target: nearest;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ft-drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.ft-drawer-sheet {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100svh;
+  background: #ffffff;
+  color: #062a53;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.ft-drawer--left .ft-drawer-sheet {
+  scroll-snap-align: start;
+}
+
+.ft-drawer--right .ft-drawer-sheet {
+  scroll-snap-align: end;
+}
+
+@supports (animation-timeline: scroll()) {
+  .ft-drawer {
+    timeline-scope: --drawer-fade;
+    animation-timeline: --drawer-fade;
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+  }
+
+  .ft-drawer--left {
+    animation-name: ft-fade-left;
+  }
+
+  .ft-drawer--right {
+    animation-name: ft-fade-right;
+  }
+
+  .ft-drawer-scroller {
+    scroll-timeline: --drawer-fade x;
+  }
+
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes ft-fade-left {
+    0% {
+      --drawer-backdrop: 1;
+    }
+    100% {
+      --drawer-backdrop: 0;
+    }
+  }
+
+  @keyframes ft-fade-right {
+    0% {
+      --drawer-backdrop: 0;
+    }
+    100% {
+      --drawer-backdrop: 1;
+    }
+  }
+}
+
+/* Infinite Left-to-Right Customer Reviews Marquee */
+@keyframes ft-marquee-ltr {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+/* Infinite Right-to-Left Brands Marquee */
+@keyframes ft-marquee-rtl {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.ft-marquee-ltr {
+  display: flex;
+  width: max-content;
+  animation: ft-marquee-ltr 42s linear infinite;
+}
+
+.ft-marquee-rtl {
+  display: flex;
+  width: max-content;
+  animation: ft-marquee-rtl 36s linear infinite;
+}
+
+/* Wave Float for Customer Reviews */
+@keyframes ft-wave-float {
+  0%,
+  100% {
+    transform: translateY(-7px);
+  }
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+.ft-wave-card {
+  animation: ft-wave-float 4.2s ease-in-out infinite;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease, border-color 0.4s ease;
+}
+
+.ft-wave-card-alt {
+  animation-delay: -2.1s;
+}
+
+.ft-brand-card {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease, border-color 0.4s ease;
+}
+
+.ft-marquee-wrapper:hover .ft-marquee-ltr,
+.ft-marquee-wrapper:hover .ft-marquee-rtl,
+.ft-marquee-wrapper:hover .ft-wave-card {
+  animation-play-state: paused;
+}
+
+.ft-wave-card:hover {
+  transform: scale(1.04) translateY(0) !important;
+  z-index: 20;
+  border-color: #0054a6;
+  box-shadow: 0 18px 34px -10px rgba(6, 42, 83, 0.22);
+}
+
+.ft-brand-card:hover {
+  transform: scale(1.06);
+  z-index: 20;
+  border-color: #0054a6;
+  box-shadow: 0 14px 28px -8px rgba(6, 42, 83, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-marquee-ltr,
+  .ft-marquee-rtl,
+  .ft-wave-card {
+    animation: none;
+  }
+}

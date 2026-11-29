@@ -1,0 +1,349 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Award,
+  Car,
+  CheckCircle2,
+  Cog,
+  HardHat,
+  ShieldCheck,
+  User,
+  Wrench,
+  Zap,
+} from "lucide-react";
+import { OilBottleIcon } from "@/components/icons/OilBottleIcon";
+import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
+
+export const metadata: Metadata = {
+  title: "আমাদের সম্পর্কে | ওয়াজিহা মোটরস",
+  description:
+    "বাংলাদেশে ২৪+ বছরের অভিজ্ঞতা নিয়ে ওয়াজিহা মোটরস—পরীক্ষিত গাড়ি বিক্রয়, জেনুইন অটো পার্টস, অ্যাক্সেসরিজ ও মাস্টার-সার্টিফাইড গাড়ি সার্ভিসিং।",
+};
+
+const PILLARS = [
+  {
+    step: "০১",
+    title: "নতুন ও পরীক্ষিত গাড়ি",
+    desc: "আমাদের শোরুমে আসার আগে প্রতিটি রিকন্ডিশনড গাড়ি ১৮০-পয়েন্ট মেকানিক্যাল, ইলেকট্রিক্যাল ও চেসিস পরীক্ষায় উত্তীর্ণ হয়।",
+    href: "/cars",
+    cta: "গাড়ি দেখুন",
+    Icon: Car,
+  },
+  {
+    step: "০২",
+    title: "১০০% জেনুইন ওএম পার্টস",
+    desc: "সরাসরি অনুমোদিত ব্র্যান্ডের Brembo, OSRAM, Mobil 1, Bosch ও BBS পার্টস—সঠিক ফিটমেন্ট গ্যারান্টিসহ সারাদেশে ডেলিভারি।",
+    href: "/parts",
+    cta: "পার্টস কিনুন",
+    Icon: Cog,
+  },
+  {
+    step: "০৩",
+    title: "কার অ্যাক্সেসরিজ",
+    desc: "স্মার্ট ড্যাশক্যাম, ৩ডি ফ্লোর ম্যাট, এয়ার পিউরিফায়ার ও প্রিমিয়াম সিট কভারসহ গাড়ির আধুনিক সকল অ্যাক্সেসরিজ।",
+    href: "/accessories",
+    cta: "অ্যাক্সেসরিজ দেখুন",
+    Icon: OilBottleIcon,
+  },
+  {
+    step: "০৪",
+    title: "আধুনিক অটো কেয়ার বে",
+    desc: "সার্টিফাইড টেকনিশিয়ান দ্বারা ৩০ মিনিটের এক্সপ্রেস ওয়াশ থেকে শুরু করে পূর্ণাঙ্গ মেকানিক্যাল সার্ভিস ও সাশ্রয়ী কম্বো।",
+    href: "/services",
+    cta: "সার্ভিস দেখুন",
+    Icon: Wrench,
+  },
+];
+
+const TEAM = [
+  {
+    name: "Md. Abu Bakkar Siddique",
+    role: "Head Mechanic Engine",
+    Icon: Cog,
+  },
+  {
+    name: "Md. Rabbi Aslam",
+    role: "Head Mechanic Electric",
+    Icon: Zap,
+  },
+  {
+    name: "Orno Roy",
+    role: "Mechanic",
+    Icon: Wrench,
+  },
+  {
+    name: "Kajol Toppo",
+    role: "Helper",
+    Icon: HardHat,
+  },
+];
+
+export default function AboutPage() {
+  return (
+    <div className="bg-white">
+      {/* 1. Page Hero Banner */}
+      <PageHeroBanner
+        breadcrumb="আমাদের সম্পর্কে"
+        eyebrow="২৪+ বছরের আস্থা ও দক্ষতা"
+        title="ওয়াজিহা মোটরস সম্পর্কে"
+        description="স্বচ্ছতা ও পেশাদারিত্বের প্রতিশ্রুতি নিয়ে অভিজ্ঞ অটোমোবাইল প্রকৌশলীদের মাধ্যমে পরিচালিত—একই ছাদের নিচে গাড়ি ক্রয়, আসল পার্টস এবং নির্ভুল সার্ভিসিং সেবা।"
+      />
+
+      {/* 2. Our Story & Mission */}
+      <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-6 space-y-4">
+            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0B192C] leading-tight">
+              Wajiha Motors – আপনার বিশ্বস্ত অটোমোবাইল সঙ্গী
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Wajiha Motors একটি গ্রাহককেন্দ্রিক অটোমোবাইল প্রতিষ্ঠান, যেখানে যানবাহন বিক্রয়,
+              সার্ভিস এবং স্পেয়ার পার্টসের মাধ্যমে গ্রাহকদের নির্ভরযোগ্য সমাধান দেওয়ার লক্ষ্য নিয়ে
+              কাজ করা হয়।
+            </p>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              আমরা বিশ্বাস করি, একটি গাড়ি কেনা শুধু একটি পণ্য কেনা নয়; এটি একটি দীর্ঘমেয়াদি সম্পর্ক
+              ও দায়িত্বের শুরু। তাই গ্রাহকের প্রয়োজন, বাজেট ও ব্যবহার বিবেচনা করে সঠিক যানবাহন
+              নির্বাচন এবং বিক্রয়-পরবর্তী সহযোগিতা নিশ্চিত করাই আমাদের অঙ্গীকার।
+            </p>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              পেশাদার অভিজ্ঞতা, আন্তরিক সেবা ও বিশ্বাসের ভিত্তিতে Wajiha Motors গ্রাহকদের জন্য একটি
+              নির্ভরযোগ্য অটোমোবাইল সেবা প্রতিষ্ঠান হিসেবে গড়ে উঠতে চায়।
+            </p>
+
+            <div className="pt-2">
+              <h3 className="font-heading text-lg font-extrabold text-[#0054A6] mb-3">
+                আমাদের সেবা
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {[
+                  "১. যানবাহন বিক্রয়",
+                  "২. অটোমোটিভ সার্ভিসিং",
+                  "৩. জেনুইন স্পেয়ার পার্টস",
+                  "৪. গ্রাহক সহায়তা",
+                  "৫. কমার্শিয়াল ভেহিকেল সলিউশন",
+                ].map((point) => (
+                  <div key={point} className="flex items-start gap-2 text-sm font-semibold text-[#0B192C]">
+                    <CheckCircle2 className="w-4 h-4 text-[#D91E2A] shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{point}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <div className="p-2 bg-white rounded-[4px] border border-[#DCE3EC] ring-1 ring-[#0054A6]/15 shadow-md">
+              <div className="relative aspect-[16/10] rounded-[4px] overflow-hidden">
+                <Image
+                  src="/images/wajiha-store.jpg"
+                  alt="ওয়াজিহা মোটরস শোরুম ও সার্ভিস সেন্টার"
+                  fill
+                  priority
+                  fetchPriority="high"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2B. Founder / Incharge Section */}
+      <section className="py-14 bg-[#F5F7FA] border-t border-[#DCE3EC]">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-5">
+              <div className="max-w-md mx-auto p-2 bg-white rounded-[4px] border border-[#DCE3EC] ring-1 ring-[#0054A6]/15 shadow-md">
+                <div className="relative aspect-[4/4.2] rounded-[4px] overflow-hidden bg-white">
+                  <Image
+                    src="/images/founder-rafayet.jpg"
+                    alt="মোঃ রাফায়েত হোসেন — Incharge | Wajiha Motors"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-4">
+              <div>
+                <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#062A53]">
+                  মোঃ রাফায়েত হোসেন
+                </h2>
+                <p className="text-sm font-bold text-[#D91E2A] mt-1">
+                  Incharge | Wajiha Motors
+                </p>
+              </div>
+
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                মোঃ রাফায়েত হোসেন একজন দক্ষ ও অভিজ্ঞ অটোমোবাইল পেশাজীবী, যিনি ১৫ বছরেরও বেশি সময়
+                ধরে বাংলাদেশের অটোমোবাইল শিল্পে সেলস, মার্কেটিং ও ব্যবসায়িক কার্যক্রমের সঙ্গে যুক্ত
+                রয়েছেন। Nitol Motors Ltd., Ifad Autos Ltd. এবং Rang Motors Ltd.-এর মতো প্রতিষ্ঠানে
+                তাঁর কর্মজীবনের অভিজ্ঞতা তাঁকে যানবাহন বিক্রয়, গ্রাহকসেবা, বাজার উন্নয়ন এবং
+                অটোমোবাইল ব্যবসা পরিচালনায় সুদৃঢ় দক্ষতা অর্জনে সহায়তা করেছে।
+              </p>
+
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                কমার্শিয়াল ও প্যাসেঞ্জার ভেহিকেল সেক্টরে তাঁর বাস্তব অভিজ্ঞতা এবং গ্রাহকের চাহিদা
+                বোঝার দক্ষতা Wajiha Motors-এর সেবা কার্যক্রমকে আরও নির্ভরযোগ্য ও গ্রাহকবান্ধব করে
+                তুলতে গুরুত্বপূর্ণ ভূমিকা রাখছে।
+              </p>
+
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                Wajiha Motors-এর মাধ্যমে তিনি গ্রাহকদের জন্য নির্ভরযোগ্য যানবাহন বিক্রয়, দক্ষ
+                সার্ভিস সাপোর্ট এবং জেনুইন স্পেয়ার পার্টস নিশ্চিত করতে প্রতিশ্রুতিবদ্ধ। তাঁর লক্ষ্য
+                হচ্ছে সততা, পেশাদারিত্ব ও গ্রাহকের আস্থার ভিত্তিতে Wajiha Motors-কে একটি বিশ্বস্ত
+                অটোমোবাইল প্রতিষ্ঠান হিসেবে প্রতিষ্ঠিত করা।
+              </p>
+
+              <blockquote className="pt-2 pl-4 border-l-4 border-[#0054A6] font-heading text-base font-bold text-[#062A53]">
+                আমাদের অঙ্গীকার: আপনার আস্থা, আমাদের দায়িত্ব।
+              </blockquote>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Four Core Verticals */}
+      <section className="py-14 bg-[#F4F6F9] border-y border-[#E2E8F0]">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span className="inline-block text-xs font-bold tracking-widest text-[#D91E2A] mb-2">
+              আমাদের সেবার পরিধি
+            </span>
+            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0B192C]">
+              আমাদের মূল তিনটি স্তম্ভ
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {PILLARS.map(({ step, title, desc, href, cta, Icon }) => (
+              <article
+                key={step}
+                className="bg-white rounded-[4px] border border-[#E2E8F0] border-t-4 border-t-[#D91E2A] p-6 flex flex-col justify-between gap-5 shadow-xs"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="w-11 h-11 rounded-[4px] bg-[#0054A6] text-white flex items-center justify-center">
+                      <Icon className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <span className="font-heading text-2xl font-extrabold text-slate-200">
+                      {step}
+                    </span>
+                  </div>
+                  <h3 className="font-heading text-xl font-extrabold text-[#0B192C]">
+                    {title}
+                  </h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">{desc}</p>
+                </div>
+
+                <Link
+                  href={href}
+                  className="inline-flex items-center justify-between px-4 py-2.5 rounded-[4px] bg-[#F4F6F9] hover:bg-[#D91E2A] text-[#0B192C] hover:text-white font-heading font-bold text-xs tracking-wide transition-colors"
+                >
+                  <span>{cta}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Engineering & Leadership Team */}
+      <section className="py-14 bg-white">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <span className="inline-block text-xs font-bold tracking-widest text-[#D91E2A] mb-2">
+                অভিজ্ঞ বিশেষজ্ঞ দল
+              </span>
+              <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0B192C]">
+                আমাদের প্রধান প্রকৌশলীগণ
+              </h2>
+            </div>
+            <div className="inline-flex items-center gap-2 text-xs font-bold tracking-wider text-slate-500">
+              <Award className="w-4 h-4 text-[#D91E2A]" aria-hidden="true" />
+              <span>ISO 9001 ও আন্তর্জাতিক মানসম্পন্ন সার্ভিস সেন্টার</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {TEAM.map(({ name, role, Icon }) => (
+              <article
+                key={name}
+                className="rounded-[4px] border border-[#DCE3EC] hover:border-[#0054A6] bg-white p-6 space-y-3 shadow-2xs transition-colors"
+              >
+                <div className="relative w-12 h-12 rounded-[4px] bg-[#0054A6] text-white flex items-center justify-center">
+                  <User className="w-6 h-6 text-white" aria-hidden="true" />
+                  <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-[4px] bg-[#D91E2A] text-white flex items-center justify-center border border-white">
+                    <Icon className="w-3 h-3" aria-hidden="true" />
+                  </span>
+                </div>
+                <div>
+                  <h3 className="font-heading text-lg font-extrabold text-[#0B192C]">
+                    {name}
+                  </h3>
+                  <p className="text-xs font-bold tracking-wider text-[#D91E2A] mt-0.5">
+                    {role}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Bottom CTA Strip */}
+      <section className="bg-[#F4F6F9] border-t border-[#E2E8F0] py-10">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-[4px] bg-[#D91E2A] text-white flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-6 h-6" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="font-heading text-2xl font-extrabold text-[#0B192C]">
+                আজই অভিজ্ঞতা নিন ওয়াজিহা মোটরস-এর সেরা সেবার
+              </h2>
+              <p className="text-sm text-slate-600 mt-1">
+                আমাদের শোরুমের গাড়ি দেখুন, আসল পার্টস অর্ডার করুন অথবা কার কেয়ার কম্বো বুক করুন।
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Link
+              href="/cars"
+              className="px-5 py-3 rounded-[4px] border border-[#0B192C] text-[#0B192C] hover:bg-[#0B192C] hover:text-white font-heading font-bold text-xs tracking-wide transition-colors"
+            >
+              গাড়ি দেখুন
+            </Link>
+            <Link
+              href="/parts"
+              className="px-5 py-3 rounded-[4px] border border-[#0B192C] text-[#0B192C] hover:bg-[#0B192C] hover:text-white font-heading font-bold text-xs tracking-wide transition-colors"
+            >
+              পার্টস কিনুন
+            </Link>
+            <Link
+              href="/accessories"
+              className="px-5 py-3 rounded-[4px] border border-[#0B192C] text-[#0B192C] hover:bg-[#0B192C] hover:text-white font-heading font-bold text-xs tracking-wide transition-colors"
+            >
+              অ্যাক্সেসরিজ
+            </Link>
+            <Link
+              href="/services"
+              className="px-5 py-3 rounded-[4px] bg-[#D91E2A] hover:bg-[#B91C1C] text-white font-heading font-bold text-xs tracking-wide transition-colors"
+            >
+              অটো সার্ভিস
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

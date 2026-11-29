@@ -1,0 +1,365 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import {
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
+import { CAR_PARTS } from "@/data/parts";
+import type { PartCategory } from "@/data/types";
+import { PartCard } from "@/components/cards/PartCard";
+import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
+
+const CATEGORIES: PartCategory[] = [
+  "Wheels & Tires",
+  "Brakes & Rotors",
+  "Headlights & Lighting",
+  "Fluids & Chemicals",
+  "Suspension",
+  "Interiors",
+];
+
+const BRANDS = ["Brembo", "BBS", "OSRAM", "Mobil 1", "Michelin", "Bilstein", "Bosch", "WeatherTech"];
+const MAKES = ["Toyota", "BMW", "Honda", "Ford", "Mercedes", "Nissan"];
+const PAGE_SIZE = 9;
+
+export function PartsListingClient() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  const initialMake = (() => {
+    const m = searchParams.get("make");
+    return m && MAKES.includes(m) ? m : "";
+  })();
+
+  // Applied vehicle compatibility filter (from URL query if any)
+  const [appliedMake, setAppliedMake] = useState(initialMake);
+
+  // Sidebar filters
+  const [keyword, setKeyword] = useState(() => searchParams.get("q") || "");
+  const [selectedCategories, setSelectedCategories] = useState<PartCategory[]>(() => {
+    const cat = searchParams.get("category") as PartCategory | null;
+    return cat && CATEGORIES.includes(cat) ? [cat] : [];
+  });
+  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
+  const [maxPrice, setMaxPrice] = useState(1500);
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const resetAll = () => {
+    setAppliedMake("");
+    setKeyword("");
+    setSelectedCategories([]);
+    setSelectedBrands([]);
+    setMaxPrice(1500);
+    setInStockOnly(false);
+    setSortBy("featured");
+    setCurrentPage(1);
+    router.replace("/parts", { scroll: false });
+  };
+
+  const toggleItem = <T,>(arr: T[], item: T, setter: (v: T[]) => void) => {
+    setCurrentPage(1);
+    setter(arr.includes(item) ? arr.filter((x) => x !== item) : [...arr, item]);
+  };
+
+  const filteredParts = useMemo(() => {
+    let list = CAR_PARTS.filter((part) => {
+      if (keyword.trim()) {
+        const q = keyword.trim().toLowerCase();
+        const hay = `${part.name} ${part.brand} ${part.category} ${part.sku}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (selectedCategories.length > 0 && !selectedCategories.includes(part.category)) return false;
+      if (selectedBrands.length > 0 && !selectedBrands.includes(part.brand)) return false;
+      if (maxPrice < 1500 && part.price > maxPrice) return false;
+      if (inStockOnly && !part.inStock) return false;
+
+      if (appliedMake && !part.compatibleMakes.includes(appliedMake)) return false;
+      return true;
+    });
+
+    if (sortBy === "price-asc") {
+      list = [...list].sort((a, b) => a.price - b.price);
+    } else if (sortBy === "price-desc") {
+      list = [...list].sort((a, b) => b.price - a.price);
+    } else if (sortBy === "rating") {
+      list = [...list].sort((a, b) => b.rating - a.rating);
+    } else {
+      list = [...list].sort((a, b) => Number(Boolean(b.trending)) - Number(Boolean(a.trending)));
+    }
+
+    return list;
+  }, [
+    keyword,
+    selectedCategories,
+    selectedBrands,
+    maxPrice,
+    inStockOnly,
+    appliedMake,
+    sortBy,
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredParts.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedParts = filteredParts.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  const sidebarContent = (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+        <h2 className="font-heading text-lg font-extrabold text-[#0B192C]">
+          পার্টস ফিল্টার
+        </h2>
+        <button
+          type="button"
+          onClick={resetAll}
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#D91E2A] hover:underline cursor-pointer"
+        >
+          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>রিসেট</span>
+        </button>
+      </div>
+
+      {/* Keyword Search */}
+      <div>
+        <label htmlFor="parts-keyword" className="block text-xs font-bold tracking-wider text-slate-500 mb-2">
+          নাম দিয়ে খুঁজুন
+        </label>
+        <div className="relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <input
+            id="parts-keyword"
+            type="search"
+            value={keyword}
+            onChange={(e) => {
+              setCurrentPage(1);
+              setKeyword(e.target.value);
+            }}
+            placeholder="পার্টসের নাম বা ব্র্যান্ড..."
+            className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#E2E8F0] bg-white text-sm text-[#0B192C] focus:outline-none focus:border-[#D91E2A]"
+          />
+        </div>
+      </div>
+
+      {/* Categories */}
+      <div>
+        <h3 className="text-xs font-bold tracking-wider text-slate-500 mb-2.5">
+          ক্যাটাগরি
+        </h3>
+        <div className="space-y-2">
+          {CATEGORIES.map((cat) => (
+            <label key={cat} className="flex items-center gap-2.5 text-sm text-[#0B192C] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={selectedCategories.includes(cat)}
+                onChange={() => toggleItem(selectedCategories, cat, setSelectedCategories)}
+                className="w-4 h-4 accent-[#D91E2A] rounded"
+              />
+              <span className="font-medium">{cat}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Price Slider */}
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <h3 className="text-xs font-bold tracking-wider text-slate-500">সর্বোচ্চ মূল্য</h3>
+          <span className="text-xs font-bold text-[#D91E2A]">
+            {maxPrice >= 1500 ? "৳১,৫০০+" : `৳${maxPrice}`}
+          </span>
+        </div>
+        <input
+          type="range"
+          min={25}
+          max={1500}
+          step={25}
+          value={maxPrice}
+          aria-label="সর্বোচ্চ পার্টস মূল্য"
+          onChange={(e) => {
+            setCurrentPage(1);
+            setMaxPrice(Number(e.target.value));
+          }}
+          className="w-full accent-[#D91E2A] cursor-pointer"
+        />
+      </div>
+
+      {/* Brands */}
+      <div>
+        <h3 className="text-xs font-bold tracking-wider text-slate-500 mb-2.5">
+          ব্র্যান্ড
+        </h3>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+          {BRANDS.map((brand) => (
+            <label key={brand} className="flex items-center gap-2 text-[13px] text-[#0B192C] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={selectedBrands.includes(brand)}
+                onChange={() => toggleItem(selectedBrands, brand, setSelectedBrands)}
+                className="w-4 h-4 accent-[#D91E2A] rounded-[4px] shrink-0"
+              />
+              <span className="font-medium leading-tight">{brand}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* In-Stock Toggle */}
+      <div className="pt-2 border-t border-[#E2E8F0]">
+        <label className="flex items-center justify-between cursor-pointer">
+          <span className="text-sm font-semibold text-[#0B192C]">শুধুমাত্র স্টকে থাকা পণ্য</span>
+          <input
+            type="checkbox"
+            checked={inStockOnly}
+            onChange={(e) => {
+              setCurrentPage(1);
+              setInStockOnly(e.target.checked);
+            }}
+            className="w-4 h-4 accent-[#D91E2A] rounded"
+          />
+        </label>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="bg-white">
+      {/* 1. Corporate Hero Banner */}
+      <PageHeroBanner
+        breadcrumb="পার্টস কিনুন"
+        eyebrow="সঠিক ফিটমেন্ট গ্যারান্টি"
+        title="জেনুইন ওএম এবং পারফরম্যান্স পার্টস"
+        description="সরাসরি অনুমোদিত ব্র্যান্ডের Brembo, OSRAM, Mobil 1, Bosch ও BBS পার্টস—সঠিক ফিটমেন্ট গ্যারান্টিসহ সারাদেশে দ্রুত ডেলিভারি।"
+      />
+
+      {/* 2. Sidebar + 3-Column Product Grid */}
+      <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12">
+        <div className="flex flex-col lg:flex-row gap-8 items-start">
+          <div className="w-full lg:hidden flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[4px] bg-[#0B192C] text-white text-sm font-bold tracking-wide cursor-pointer"
+            >
+              <SlidersHorizontal className="w-4 h-4 text-[#D91E2A]" aria-hidden="true" />
+              <span>{mobileFiltersOpen ? "ফিল্টার লুকান" : "পার্টস ফিল্টার করুন"}</span>
+            </button>
+            <span className="text-xs font-semibold text-slate-500">
+              {filteredParts.length} টি পার্টস পাওয়া গেছে
+            </span>
+          </div>
+
+          <aside
+            className={`${
+              mobileFiltersOpen ? "block" : "hidden"
+            } lg:block w-full lg:w-72 shrink-0 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto rounded-[4px] bg-[#F4F6F9] border border-[#E2E8F0] p-6`}
+          >
+            {sidebarContent}
+          </aside>
+
+          <div className="flex-1 w-full space-y-6">
+            {/* Toolbar */}
+            <div className="bg-[#F4F6F9] rounded-xl border border-[#E2E8F0] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#0B192C]">
+                <span>
+                  মোট {filteredParts.length} টির মধ্যে{" "}
+                  <span className="text-[#D91E2A]">{paginatedParts.length}</span> টি দেখানো হচ্ছে
+                </span>
+                {appliedMake && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0B192C] text-white text-xs">
+                    উপযোগী: {appliedMake}
+                    <button
+                      type="button"
+                      aria-label="ফিটমেন্ট ফিল্টার মুছুন"
+                      onClick={() => setAppliedMake("")}
+                      className="ml-1 hover:text-[#D91E2A] cursor-pointer"
+                    >
+                      <X className="w-3 h-3" aria-hidden="true" />
+                    </button>
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <label htmlFor="parts-sort" className="text-xs font-bold text-slate-500">
+                  সাজান:
+                </label>
+                <select
+                  id="parts-sort"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                  className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0B192C]"
+                >
+                  <option value="featured">জনপ্রিয় আগে</option>
+                  <option value="price-asc">কম থেকে বেশি মূল্য</option>
+                  <option value="price-desc">বেশি থেকে কম মূল্য</option>
+                  <option value="rating">সর্বোচ্চ রেটিং</option>
+                </select>
+              </div>
+            </div>
+
+            {paginatedParts.length === 0 ? (
+              <div className="rounded-2xl border border-[#E2E8F0] bg-[#F4F6F9] p-12 text-center space-y-4">
+                <h3 className="font-heading text-2xl font-bold text-[#0B192C]">
+                  কোনো অটো পার্টস পাওয়া যায়নি
+                </h3>
+                <p className="text-sm text-slate-600">
+                  আপনার নির্বাচিত ফিল্টারের সাথে কোনো পণ্য মেলেনি। অনুগ্রহ করে ফিল্টার পরিবর্তন করুন।
+                </p>
+                <button
+                  type="button"
+                  onClick={resetAll}
+                  className="px-5 py-2.5 rounded-lg bg-[#D91E2A] hover:bg-[#B91C1C] text-white font-heading font-bold text-xs tracking-wide cursor-pointer"
+                >
+                  সব ফিল্টার রিসেট করুন
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {paginatedParts.map((part) => (
+                  <PartCard key={part.id} part={part} />
+                ))}
+              </div>
+            )}
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <nav aria-label="পার্টস পৃষ্ঠা ন্যাভিগেশন" className="flex items-center justify-center gap-2 pt-4">
+                {Array.from({ length: totalPages }).map((_, idx) => {
+                  const pageNum = idx + 1;
+                  return (
+                    <button
+                      key={pageNum}
+                      type="button"
+                      onClick={() => setCurrentPage(pageNum)}
+                      className={`w-10 h-10 rounded-lg font-heading font-bold text-sm cursor-pointer ${
+                        pageNum === safePage
+                          ? "bg-[#D91E2A] text-white"
+                          : "bg-[#F4F6F9] text-[#0B192C] border border-[#E2E8F0]"
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  className="px-4 h-10 rounded-lg bg-[#0B192C] disabled:bg-slate-200 disabled:text-slate-400 text-white font-heading font-bold text-xs tracking-wide cursor-pointer disabled:cursor-not-allowed"
+                >
+                  পরবর্তী
+                </button>
+              </nav>
+            )}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

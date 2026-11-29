@@ -1,0 +1,150 @@
+﻿{
+  "siteSettings": {
+    "brandName": "WAJIAH MOTORS",
+    "tagline": "Bangladesh Auto Hub",
+    "hotline": "16533",
+    "phone": "+880 1711-000000",
+    "email": "support@wajiahmotors.com",
+    "address": "WAJIAH MOTORS Center, 97 Shaheed Tajuddin Ahmed Sarani, Tejgaon I/A, Dhaka 1208",
+    "bkashMerchant": "01711-000000",
+    "nagadMerchant": "01811-000000",
+    "insideDhakaFee": 60,
+    "outsideDhakaFee": 120
+  },
+  "heroSlides": [
+    {
+      "id": "slide-1",
+      "badge": "Showroom 2026",
+      "title": "New & 180-Point Certified Vehicles",
+      "subtitle": "Explore SUVs, Sedans, Trucks & Coupes with transparent inspection reports.",
+      "ctaLabel": "Browse Vehicles",
+      "ctaHref": "/cars",
+      "image": "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1600&q=80",
+      "active": true,
+      "order": 1
+    },
+    {
+      "id": "slide-2",
+      "badge": "Genuine OEM Parts",
+      "title": "Performance Brakes, Wheels & LED Lighting",
+      "subtitle": "Guaranteed vehicle fitment with Inside & Outside Dhaka courier delivery.",
+      "ctaLabel": "Shop Auto Parts",
+      "ctaHref": "/parts",
+      "image": "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1600&q=80",
+      "active": true,
+      "order": 2
+    },
+    {
+      "id": "slide-3",
+      "badge": "Master Service Bays",
+      "title": "Express Car Wash & Preventive Combos",
+      "subtitle": "ASE-certified engineers, Mobil 1 synthetics, and transparent Taka packages.",
+      "ctaLabel": "Explore Combos",
+      "ctaHref": "/services",
+      "image": "https://plus.unsplash.com/premium_photo-1661575449486-48a42993f78a?auto=format&fit=crop&w=1600&q=80",
+      "active": true,
+      "order": 3
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-1",
+      "name": "Vehicles (Cars)",
+      "slug": "cars",
+      "vertical": "Cars",
+      "active": true,
+      "subcategories": ["SUV", "Sedan", "Hatchback", "Truck", "Coupe"]
+    },
+    {
+      "id": "cat-2",
+      "name": "Brakes & Rotors",
+      "slug": "brakes-rotors",
+      "vertical": "Parts",
+      "active": true,
+      "subcategories": ["Drilled Rotors", "Ceramic Pads", "Calipers", "Brake Fluid"]
+    },
+    {
+      "id": "cat-3",
+      "name": "Wheels & Tires",
+      "slug": "wheels-tires",
+      "vertical": "Parts",
+      "active": true,
+      "subcategories": ["Alloy Wheels", "Performance Tires", "All-Season Tires"]
+    },
+    {
+      "id": "cat-4",
+      "name": "Headlights & Lighting",
+      "slug": "headlights-lighting",
+      "vertical": "Parts",
+      "active": true,
+      "subcategories": ["Matrix LED", "HID Bulbs", "Fog Lamps"]
+    },
+    {
+      "id": "cat-5",
+      "name": "Fluids & Chemicals",
+      "slug": "fluids-chemicals",
+      "vertical": "Parts",
+      "active": true,
+      "subcategories": ["Synthetic Motor Oil", "Coolant", "Ceramic Detailers"]
+    },
+    {
+      "id": "cat-6",
+      "name": "Auto Services & Combos",
+      "slug": "services",
+      "vertical": "Services",
+      "active": true,
+      "subcategories": ["Car Wash", "Detailing & Wax", "Mechanical Service", "Value Combos"]
+    }
+  ],
+  "brands": [
+    { "id": "brd-1", "name": "Toyota", "country": "Japan", "type": "Vehicles & Parts", "active": true },
+    { "id": "brd-2", "name": "BMW", "country": "Germany", "type": "Vehicles & Parts", "active": true },
+    { "id": "brd-3", "name": "Honda", "country": "Japan", "type": "Vehicles & Parts", "active": true },
+    { "id": "brd-4", "name": "Ford", "country": "USA", "type": "Vehicles", "active": true },
+    { "id": "brd-5", "name": "Mercedes-Benz", "country": "Germany", "type": "Vehicles", "active": true },
+    { "id": "brd-6", "name": "Nissan", "country": "Japan", "type": "Vehicles", "active": true },
+    { "id": "brd-7", "name": "Brembo", "country": "Italy", "type": "Parts", "active": true },
+    { "id": "brd-8", "name": "OSRAM", "country": "Germany", "type": "Parts", "active": true },
+    { "id": "brd-9", "name": "Mobil 1", "country": "USA", "type": "Parts", "active": true },
+    { "id": "brd-10", "name": "Bosch", "country": "Germany", "type": "Parts", "active": true }
+  ],
+  "inquiries": [
+    {
+      "id": "INQ-84920",
+      "customerName": "Tariqul Islam",
+      "phone": "01711-223344",
+      "email": "tariq@example.com",
+      "type": "Vehicle Purchase",
+      "subject": "2022 BMW 330i M Sport",
+      "message": "Interested in inspecting the 180-point report and scheduling a Tejgaon showroom visit.",
+      "status": "NEW",
+      "createdAt": "2026-11-28"
+    },
+    {
+      "id": "INQ-84915",
+      "customerName": "Nafisa Karim",
+      "phone": "01819-556677",
+      "email": "nafisa@example.com",
+      "type": "Service Inquiry",
+      "subject": "Ultimate Wash & Service Combo",
+      "message": "Need Saturday morning slot for 2022 Honda CR-V Hybrid.",
+      "status": "IN_PROGRESS",
+      "createdAt": "2026-11-27"
+    }
+  ],
+  "orders": [
+    {
+      "id": "FT-739201",
+      "customerName": "Mahmudul Hasan",
+      "phone": "01712-345678",
+      "zone": "Inside Dhaka",
+      "area": "Dhanmondi",
+      "paymentMethod": "bKash",
+      "trxId": "9K7A2M4P1Q",
+      "itemsSummary": "Brembo Xtra Drilled Brake Rotor Pair (x1)",
+      "total": 249.99,
+      "status": "PENDING_VERIFICATION",
+      "createdAt": "2026-11-28"
+    }
+  ]
+}
