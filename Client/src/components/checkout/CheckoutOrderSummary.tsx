@@ -3,12 +3,12 @@
 import Image from "next/image";
 import { Minus, Plus, ShieldCheck, Trash2, Truck } from "lucide-react";
 import type { CartItem } from "@/context/FixTurboContext";
-import type { DeliveryZone } from "./OrderReceiptView";
 
 interface CheckoutOrderSummaryProps {
   cartItems: CartItem[];
-  cartSubtotal: number;
-  deliveryZone: DeliveryZone;
+  initialSubtotal: number;
+  discountAmount: number;
+  perProductDeliveryFee: number;
   deliveryFee: number;
   grandTotal: number;
   updateQuantity: (partId: string, quantity: number) => void;
@@ -17,19 +17,20 @@ interface CheckoutOrderSummaryProps {
 
 export function CheckoutOrderSummary({
   cartItems,
-  cartSubtotal,
-  deliveryZone,
+  initialSubtotal,
+  discountAmount,
+  perProductDeliveryFee,
   deliveryFee,
   grandTotal,
   updateQuantity,
   removeFromCart,
 }: CheckoutOrderSummaryProps) {
   return (
-    <aside className="lg:col-span-5 lg:sticky lg:top-24">
+    <aside className="lg:col-span-5 lg:sticky lg:top-[132px]">
       <div className="bg-white rounded-[4px] border border-[#E2E8F0] shadow-sm overflow-hidden">
-        <div className="bg-[#0B192C] text-white px-6 py-4 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-[#0054A6] to-[#053A7A] text-white px-6 py-4 flex items-center justify-between">
           <h2 className="font-heading text-xl font-extrabold">অর্ডার সারাংশ</h2>
-          <span className="text-xs font-bold text-[#D91E2A]">
+          <span className="px-2.5 py-0.5 rounded-[4px] bg-white/15 text-xs font-bold text-white">
             {cartItems.reduce((s, i) => s + i.quantity, 0)} টি পণ্য
           </span>
         </div>
@@ -85,19 +86,27 @@ export function CheckoutOrderSummary({
 
         <div className="p-6 bg-[#F4F6F9] border-t border-[#E2E8F0] space-y-3 text-sm tabular-nums">
           <div className="flex justify-between text-slate-600">
-            <span>পণ্যের মূল্য</span>
+            <span>সাবটোটাল</span>
             <span className="font-semibold text-[#0B192C]">
-              ৳{cartSubtotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              ৳{initialSubtotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </span>
+          </div>
+          <div className="flex justify-between text-slate-600">
+            <span>মোট ছাড়</span>
+            <span className="font-semibold text-emerald-700">
+              -৳{discountAmount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
           <div className="flex justify-between text-slate-600">
             <span className="inline-flex items-center gap-1.5">
               <Truck className="w-4 h-4 text-[#D91E2A]" aria-hidden="true" />
               <span>
-                ডেলিভারি ({deliveryZone === "inside-dhaka" ? "ঢাকার ভেতরে" : "ঢাকার বাইরে"})
+                ডেলিভারি চার্জ ({cartItems.length}টি পণ্য × ৳{perProductDeliveryFee})
               </span>
             </span>
-            <span className="font-semibold text-[#0B192C]">৳{deliveryFee.toFixed(2)}</span>
+            <span className="font-semibold text-[#0B192C]">
+              ৳{deliveryFee.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </span>
           </div>
           <div className="flex justify-between text-lg font-extrabold text-[#0B192C] pt-3 border-t border-[#E2E8F0]">
             <span>মোট পরিশোধযোগ্য</span>

@@ -166,6 +166,26 @@ export function PartsListingClient() {
         </div>
       </div>
 
+      {/* Brands */}
+      <div>
+        <h3 className="text-xs font-bold tracking-wider text-slate-500 mb-2.5">
+          ব্র্যান্ড
+        </h3>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+          {BRANDS.map((brand) => (
+            <label key={brand} className="flex items-center gap-2 text-[13px] text-[#0B192C] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={selectedBrands.includes(brand)}
+                onChange={() => toggleItem(selectedBrands, brand, setSelectedBrands)}
+                className="w-4 h-4 accent-[#D91E2A] rounded-[4px] shrink-0"
+              />
+              <span className="font-medium leading-tight">{brand}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
       {/* Price Slider */}
       <div>
         <div className="flex items-center justify-between mb-2">
@@ -188,42 +208,6 @@ export function PartsListingClient() {
           className="w-full accent-[#D91E2A] cursor-pointer"
         />
       </div>
-
-      {/* Brands */}
-      <div>
-        <h3 className="text-xs font-bold tracking-wider text-slate-500 mb-2.5">
-          ব্র্যান্ড
-        </h3>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-          {BRANDS.map((brand) => (
-            <label key={brand} className="flex items-center gap-2 text-[13px] text-[#0B192C] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedBrands.includes(brand)}
-                onChange={() => toggleItem(selectedBrands, brand, setSelectedBrands)}
-                className="w-4 h-4 accent-[#D91E2A] rounded-[4px] shrink-0"
-              />
-              <span className="font-medium leading-tight">{brand}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* In-Stock Toggle */}
-      <div className="pt-2 border-t border-[#E2E8F0]">
-        <label className="flex items-center justify-between cursor-pointer">
-          <span className="text-sm font-semibold text-[#0B192C]">শুধুমাত্র স্টকে থাকা পণ্য</span>
-          <input
-            type="checkbox"
-            checked={inStockOnly}
-            onChange={(e) => {
-              setCurrentPage(1);
-              setInStockOnly(e.target.checked);
-            }}
-            className="w-4 h-4 accent-[#D91E2A] rounded"
-          />
-        </label>
-      </div>
     </div>
   );
 
@@ -233,8 +217,8 @@ export function PartsListingClient() {
       <PageHeroBanner
         breadcrumb="পার্টস কিনুন"
         eyebrow="সঠিক ফিটমেন্ট গ্যারান্টি"
-        title="জেনুইন ওএম এবং পারফরম্যান্স পার্টস"
-        description="সরাসরি অনুমোদিত ব্র্যান্ডের Brembo, OSRAM, Mobil 1, Bosch ও BBS পার্টস—সঠিক ফিটমেন্ট গ্যারান্টিসহ সারাদেশে দ্রুত ডেলিভারি।"
+        title="গাড়ির জন্য প্রয়োজনীয় সব পার্টস"
+        description="বিশ্বস্ত ব্র্যান্ডের জেনুইন OEM ও পারফরম্যান্স পার্টসের সমাহার, যেখানে পাবেন মানসম্মত পণ্য, সঠিক ফিটমেন্ট এবং সারাদেশে দ্রুত ডেলিভারির সুবিধা।"
       />
 
       {/* 2. Sidebar + 3-Column Product Grid */}
@@ -287,7 +271,7 @@ export function PartsListingClient() {
 
               <div className="flex items-center gap-2">
                 <label htmlFor="parts-sort" className="text-xs font-bold text-slate-500">
-                  সাজান:
+                  ক্রম:
                 </label>
                 <select
                   id="parts-sort"
@@ -296,9 +280,9 @@ export function PartsListingClient() {
                   className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0B192C]"
                 >
                   <option value="featured">জনপ্রিয় আগে</option>
-                  <option value="price-asc">কম থেকে বেশি মূল্য</option>
-                  <option value="price-desc">বেশি থেকে কম মূল্য</option>
-                  <option value="rating">সর্বোচ্চ রেটিং</option>
+                  <option value="price-asc">কম দাম থেকে বেশি</option>
+                  <option value="price-desc">বেশি দাম থেকে কম</option>
+                  <option value="rating">সেরা রেটিং আগে</option>
                 </select>
               </div>
             </div>

@@ -7,7 +7,6 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Minus,
@@ -37,9 +36,6 @@ export function PartDetailsClient({
   const { addToCart } = useFixTurbo();
   const [activeImage, setActiveImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [checkMake, setCheckMake] = useState(part.compatibleMakes[0] || "Toyota");
-
-  const fitsSelectedMake = part.compatibleMakes.includes(checkMake);
 
   const prevImage = () =>
     setActiveImage((i) => (i === 0 ? part.images.length - 1 : i - 1));
@@ -161,13 +157,6 @@ export function PartDetailsClient({
             <span className="text-[#0054A6]">{part.brand}</span>
             <span className="text-slate-300">•</span>
             <span className="text-slate-500">{part.category}</span>
-            <span
-              className={`px-2 py-0.5 rounded-[4px] ${
-                part.inStock ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-[#D91E2A]"
-              }`}
-            >
-              {part.inStock ? `স্টকে আছে (${part.stockCount} টি)` : "স্টক শেষ"}
-            </span>
           </div>
 
           <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#062A53]">
@@ -176,54 +165,43 @@ export function PartDetailsClient({
           <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
             {part.shortDescription}
           </p>
-
-          <div className="pt-2 flex flex-wrap items-center gap-3">
-            <span className="text-xs font-bold text-slate-500">গাড়ির ফিটমেন্ট যাচাই করুন:</span>
-            <select
-              aria-label="গাড়ির ব্র্যান্ড নির্বাচন করুন"
-              value={checkMake}
-              onChange={(e) => setCheckMake(e.target.value)}
-              className="px-3 py-1.5 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] text-xs font-semibold text-[#062A53]"
-            >
-              {["Toyota", "BMW", "Honda", "Ford", "Mercedes", "Nissan"].map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-            <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-[4px] text-xs font-bold ${
-                fitsSelectedMake ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
-              }`}
-            >
-              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-              {fitsSelectedMake
-                ? `${checkMake}-এর সাথে মানানসই (${part.compatibleModels.slice(0, 3).join(", ")})`
-                : `${checkMake}-এর জন্য নিচের তালিকা দেখুন`}
-            </span>
-          </div>
         </div>
 
-        {/* Specifications Table */}
-        <div className="space-y-3">
-          <h2 className="font-heading text-lg font-extrabold text-[#0054A6]">
-            বিস্তারিত স্পেসিফিকেশন
-          </h2>
-          <div className="rounded-[4px] border border-[#DCE3EC] overflow-hidden">
-            <table className="w-full text-sm text-left border-collapse">
-              <tbody>
-                {Object.entries(part.specs).map(([key, val], idx) => (
-                  <tr key={key} className={idx % 2 === 0 ? "bg-[#F5F7FA]" : "bg-white"}>
-                    <th className="py-3 px-4 font-bold text-[#062A53] w-1/3 border-b border-[#DCE3EC]">
-                      {key}
-                    </th>
-                    <td className="py-3 px-4 text-slate-700 border-b border-[#DCE3EC]">{val}</td>
-                  </tr>
+        {/* Specifications Table (2-column split) */}
+        {(() => {
+          const specEntries = Object.entries(part.specs);
+          const shouldSplit = specEntries.length > 4;
+          const mid = Math.ceil(specEntries.length / 2);
+          const columns = shouldSplit
+            ? [specEntries.slice(0, mid), specEntries.slice(mid)]
+            : [specEntries];
+
+          return (
+            <div className="space-y-3">
+              <h2 className="font-heading text-lg font-extrabold text-[#0054A6]">
+                বিস্তারিত স্পেসিফিকেশন
+              </h2>
+              <div className={shouldSplit ? "grid grid-cols-1 lg:grid-cols-2 gap-6" : ""}>
+                {columns.map((colEntries, colIdx) => (
+                  <div key={colIdx} className="rounded-[4px] border border-[#DCE3EC] overflow-hidden">
+                    <table className="w-full text-sm text-left border-collapse">
+                      <tbody>
+                        {colEntries.map(([key, val], idx) => (
+                          <tr key={key} className={idx % 2 === 0 ? "bg-[#F5F7FA]" : "bg-white"}>
+                            <th className="py-3 px-4 font-bold text-[#062A53] w-2/5 border-b border-[#DCE3EC]">
+                              {key}
+                            </th>
+                            <td className="py-3 px-4 text-slate-700 border-b border-[#DCE3EC]">{val}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Features & Compatibility */}
         <div className="space-y-3">

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 interface BrandLogoItem {
@@ -103,14 +104,16 @@ const BRAND_LOGOS: BrandLogoItem[] = [
     ),
   },
   {
-    name: "BMW",
-    tag: "Performance",
+    name: "EICHER",
+    tag: "Commercial & Trucks",
     svg: (
-      <svg viewBox="0 0 64 40" className="w-20 h-12 shrink-0" aria-hidden="true">
-        <circle cx="32" cy="20" r="15" fill="#062A53" stroke="#062A53" strokeWidth="2" />
-        <circle cx="32" cy="20" r="10.5" fill="#fff" />
-        <path d="M32 9.5A10.5 10.5 0 0 0 21.5 20H32V9.5zM32 30.5A10.5 10.5 0 0 0 42.5 20H32v10.5z" fill="#0054A6" />
-      </svg>
+      <Image
+        src="/images/eicher-logo.png"
+        alt="Eicher"
+        width={120}
+        height={48}
+        className="w-24 h-12 object-contain shrink-0"
+      />
     ),
   },
 ];

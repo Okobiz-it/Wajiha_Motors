@@ -4,7 +4,6 @@ import Link from "next/link";
 import { FormEvent, useRef, useState } from "react";
 import {
   AlertCircle,
-  ChevronRight,
   MapPin,
   ShoppingBag,
   Smartphone,
@@ -18,6 +17,7 @@ import {
   PaymentMethod,
 } from "./OrderReceiptView";
 import { CheckoutOrderSummary } from "./CheckoutOrderSummary";
+import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
 
 const DELIVERY_FEES: Record<DeliveryZone, number> = {
   "inside-dhaka": 60,
@@ -25,9 +25,20 @@ const DELIVERY_FEES: Record<DeliveryZone, number> = {
 };
 
 const MERCHANT_NUMBERS: Record<PaymentMethod, string> = {
-  bkash: "01711-000000",
-  nagad: "01811-000000",
+  bkash: "01715-796781",
+  nagad: "01715-796781",
 };
+
+const BANGLADESH_DIVISIONS = [
+  "ঢাকা",
+  "চট্টগ্রাম",
+  "রাজশাহী",
+  "খুলনা",
+  "বরিশাল",
+  "সিলেট",
+  "রংপুর",
+  "ময়মনসিংহ",
+];
 
 export function CheckoutClient() {
   const {
@@ -46,6 +57,7 @@ export function CheckoutClient() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [division, setDivision] = useState("ঢাকা");
   const [cityArea, setCityArea] = useState("");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
@@ -56,8 +68,23 @@ export function CheckoutClient() {
 
   useAfterInteractionValidation(formRef, !receipt && cartItems.length > 0);
 
-  const deliveryFee = DELIVERY_FEES[deliveryZone];
-  const grandTotal = cartSubtotal + deliveryFee;
+  const initialSubtotal =
+    Math.round(
+      cartItems.reduce(
+        (sum, { part, quantity }) => sum + Math.max(part.mrp, part.price) * quantity,
+        0
+      ) * 100
+    ) / 100;
+  const discountAmount =
+    Math.round(
+      cartItems.reduce(
+        (sum, { part, quantity }) => sum + Math.max(0, part.mrp - part.price) * quantity,
+        0
+      ) * 100
+    ) / 100;
+  const perProductDeliveryFee = DELIVERY_FEES[deliveryZone];
+  const deliveryFee = cartItems.length * perProductDeliveryFee;
+  const grandTotal = Math.round((initialSubtotal - discountAmount + deliveryFee) * 100) / 100;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -71,7 +98,7 @@ export function CheckoutClient() {
       orderId,
       customerName: fullName,
       phone,
-      address: `${address}, ${cityArea}`,
+      address: `${address}, ${cityArea}, ${division}`,
       zone: deliveryZone,
       paymentMethod,
       walletNumber,
@@ -92,27 +119,11 @@ export function CheckoutClient() {
 
   return (
     <div className="bg-[#F4F6F9] min-h-[75vh]">
-      <section className="bg-gradient-to-r from-[#0054A6] via-[#053A7A] to-[#062A53] text-white border-b border-white/10">
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-300 mb-2">
-            <Link href="/" className="hover:text-white">
-              হোম
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#D91E2A]" aria-hidden="true" />
-            <Link href="/parts" className="hover:text-white">
-              পার্টস কিনুন
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#D91E2A]" aria-hidden="true" />
-            <span className="text-white font-semibold">চেকআউট</span>
-          </nav>
-          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold">
-            পার্টস চেকআউট
-          </h1>
-          <p className="text-sm text-slate-300 mt-1">
-            আপনার ডেলিভারি ঠিকানা দিন এবং নিরাপদে বিকাশ বা নগদের মাধ্যমে পেমেন্ট সম্পন্ন করুন।
-          </p>
-        </div>
-      </section>
+      <PageHeroBanner
+        breadcrumb="চেকআউট"
+        title="চেকআউট"
+        description="আপনার ডেলিভারি ঠিকানা দিন এবং নিরাপদে বিকাশ বা নগদের মাধ্যমে পেমেন্ট সম্পন্ন করুন।"
+      />
 
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {cartItems.length === 0 ? (
@@ -221,8 +232,27 @@ export function CheckoutClient() {
                   </div>
 
                   <div className="ft-field">
+                    <label htmlFor="co-division" className="block text-xs font-bold text-slate-600 mb-1">
+                      বিভাগ *
+                    </label>
+                    <select
+                      id="co-division"
+                      required
+                      value={division}
+                      onChange={(e) => setDivision(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-[4px] border border-[#E2E8F0] bg-white text-sm focus:outline-none focus:border-[#0B192C]"
+                    >
+                      {BANGLADESH_DIVISIONS.map((div) => (
+                        <option key={div} value={div}>
+                          {div}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="ft-field">
                     <label htmlFor="co-area" className="block text-xs font-bold text-slate-600 mb-1">
-                      এলাকা / জেলা *
+                      জেলা / এলাকা *
                     </label>
                     <input
                       id="co-area"
@@ -239,26 +269,25 @@ export function CheckoutClient() {
                       <span>ডেলিভারি এলাকা বা জেলার নাম লিখুন।</span>
                     </div>
                   </div>
-                </div>
-
-                <div className="ft-field">
-                  <label htmlFor="co-address" className="block text-xs font-bold text-slate-600 mb-1">
-                    বিস্তারিত ডেলিভারি ঠিকানা *
-                  </label>
-                  <input
-                    id="co-address"
-                    type="text"
-                    required
-                    autoComplete="street-address"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    placeholder="বাসা নং, রোড নং, ব্লক / সেক্টর..."
-                    data-error="co-address-err"
-                    className="w-full px-3.5 py-2.5 rounded-[4px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0B192C]"
-                  />
-                  <div id="co-address-err" className="ft-error-msg">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>সম্পূর্ণ ঠিকানা লিখুন।</span>
+                  <div className="ft-field">
+                    <label htmlFor="co-address" className="block text-xs font-bold text-slate-600 mb-1">
+                      বিস্তারিত ডেলিভারি ঠিকানা *
+                    </label>
+                    <input
+                      id="co-address"
+                      type="text"
+                      required
+                      autoComplete="street-address"
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      placeholder="বাসা নং, রোড নং, ব্লক / সেক্টর..."
+                      data-error="co-address-err"
+                      className="w-full px-3.5 py-2.5 rounded-[4px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0B192C]"
+                    />
+                    <div id="co-address-err" className="ft-error-msg">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>সম্পূর্ণ ঠিকানা লিখুন।</span>
+                    </div>
                   </div>
                 </div>
               </section>
@@ -364,36 +393,28 @@ export function CheckoutClient() {
                             : "border-[#E2E8F0] bg-[#F4F6F9] hover:border-slate-300"
                         }`}
                       >
-                        <div className="flex items-center gap-3">
-                          <span className={`px-2.5 py-1 rounded-[4px] font-heading font-extrabold text-xs ${pm.badge}`}>
-                            {pm.name}
-                          </span>
-                          <div>
-                            <p className="font-bold text-sm text-[#0B192C]">{pm.name} পেমেন্ট</p>
-                            <p className="text-xs text-slate-500">{pm.tagline}</p>
-                          </div>
-                        </div>
+                        <p className="font-bold text-sm text-[#0B192C]">{pm.name} পেমেন্ট</p>
                         <Smartphone className="w-4 h-4 text-slate-500" aria-hidden="true" />
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="p-4 rounded-[4px] bg-[#0B192C] text-white text-xs sm:text-sm space-y-1.5">
-                  <p className="font-bold tracking-wide text-[#D91E2A]">
+                <div className="p-4 rounded-[4px] bg-[#F5F7FA] border border-[#DCE3EC] border-l-4 border-l-[#0054A6] text-[#062A53] text-xs sm:text-sm space-y-1.5">
+                  <p className="font-bold tracking-wide text-[#0054A6]">
                     {paymentMethod === "bkash" ? "বিকাশ" : "নগদ"}-এ পেমেন্ট করার নিয়ম
                   </p>
-                  <p className="text-slate-200 leading-relaxed">
+                  <p className="text-slate-700 leading-relaxed">
                     ১. মোট{" "}
-                    <strong className="text-white tabular-nums">
+                    <strong className="text-[#062A53] tabular-nums">
                       ৳{grandTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </strong>{" "}
                     পাঠান আমাদের {paymentMethod === "bkash" ? "বিকাশ" : "নগদ"} মার্চেন্ট নম্বরে:{" "}
-                    <strong className="font-mono text-white">
+                    <strong className="font-mono text-[#D91E2A]">
                       {MERCHANT_NUMBERS[paymentMethod]}
                     </strong>
                   </p>
-                  <p className="text-slate-300">
+                  <p className="text-slate-600">
                     ২. নিচে প্রেরকের মোবাইল নম্বর এবং ট্রানজ্যাকশন আইডি (TrxID) লিখুন।
                   </p>
                 </div>
@@ -461,8 +482,9 @@ export function CheckoutClient() {
             {/* Right 5 Columns: Sticky Order Summary */}
             <CheckoutOrderSummary
               cartItems={cartItems}
-              cartSubtotal={cartSubtotal}
-              deliveryZone={deliveryZone}
+              initialSubtotal={initialSubtotal}
+              discountAmount={discountAmount}
+              perProductDeliveryFee={perProductDeliveryFee}
               deliveryFee={deliveryFee}
               grandTotal={grandTotal}
               updateQuantity={updateQuantity}

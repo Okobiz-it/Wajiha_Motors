@@ -2,37 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { FormEvent, useRef, useState } from "react";
 import {
-  AlertCircle,
-  ArrowRight,
   Clock,
   Mail,
   MapPin,
   Phone,
 } from "lucide-react";
 import { useFixTurbo } from "@/context/FixTurboContext";
-import { useAfterInteractionValidation } from "@/components/ui/useFieldValidation";
 
 export function Footer() {
   const { showToast } = useFixTurbo();
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
-
-  useAfterInteractionValidation(formRef, true);
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!formRef.current?.checkValidity()) {
-      formRef.current?.reportValidity();
-      return;
-    }
-    setSubscribed(true);
-    setEmail("");
-    formRef.current?.reset();
-    showToast("ওয়াজিহা মোটরস-এর বিশেষ অফার ও আপডেটের জন্য সাবস্ক্রিপশন সম্পন্ন হয়েছে!");
-  };
 
   return (
     <footer id="footer" className="bg-[#062A53] text-slate-200 border-t-4 border-[#0054A6]">
@@ -187,20 +166,17 @@ export function Footer() {
       <div className="border-t border-white/10 bg-[#041B38]">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-300">
           <p>© ২০২৬ ওয়াজিহা মোটরস বাংলাদেশ। সর্বস্বত্ব সংরক্ষিত।</p>
-          <div className="flex items-center gap-4">
-            <Link href="/cars" className="hover:text-white transition-colors">
-              গাড়ির সংগ্রহ
-            </Link>
-            <Link href="/parts" className="hover:text-white transition-colors">
-              অটো পার্টস ক্যাটালগ
-            </Link>
-            <Link href="/accessories" className="hover:text-white transition-colors">
-              কার অ্যাক্সেসরিজ
-            </Link>
-            <Link href="/services" className="hover:text-white transition-colors">
-              সার্ভিস সেন্টার
-            </Link>
-          </div>
+          <p>
+            Developed by{" "}
+            <a
+              href="https://www.okobiz.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-white hover:text-[#D91E2A] transition-colors"
+            >
+              Okobiz
+            </a>
+          </p>
         </div>
       </div>
     </footer>

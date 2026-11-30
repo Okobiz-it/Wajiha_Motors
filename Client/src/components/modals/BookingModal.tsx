@@ -103,16 +103,11 @@ export function BookingModal() {
         ) : (
           <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4">
             {car && (
-              <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-[4px] bg-[#F4F6F9] border border-[#E2E8F0]">
-                <div>
-                  <p className="text-xs font-semibold text-slate-500">নির্বাচিত গাড়ি</p>
-                  <p className="font-bold text-sm text-[#0B192C]">
-                    {car.year} {car.name}
-                  </p>
-                </div>
-                <span className="px-2.5 py-1 rounded-[4px] bg-[#0B192C] text-white font-heading font-bold text-xs tracking-wide">
-                  {car.condition === "New" ? "নতুন" : "রিকন্ডিশনড"} • {car.mileage.toLocaleString()} মাইল
-                </span>
+              <div className="px-4 py-3 rounded-[4px] bg-[#F4F6F9] border border-[#E2E8F0]">
+                <p className="text-xs font-semibold text-slate-500">নির্বাচিত গাড়ি</p>
+                <p className="font-bold text-sm text-[#0B192C]">
+                  {car.year} {car.name}
+                </p>
               </div>
             )}
 
@@ -166,7 +161,7 @@ export function BookingModal() {
                   type="tel"
                   required
                   autoComplete="tel"
-                  placeholder="01711-000000"
+                  placeholder="01715-796781"
                   data-error="booking-phone-err"
                   className="w-full px-3.5 py-2.5 rounded-[4px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0B192C]"
                 />
@@ -177,14 +172,35 @@ export function BookingModal() {
               </div>
             </div>
 
+            {mode === "appointment" && (
+              <div className="ft-field">
+                <label htmlFor="booking-address" className="block text-xs font-bold text-slate-600 mb-1">
+                  ঠিকানা *
+                </label>
+                <input
+                  id="booking-address"
+                  type="text"
+                  required
+                  autoComplete="street-address"
+                  placeholder="বাসা নং, রোড নং, এলাকা, ঢাকা"
+                  data-error="booking-address-err"
+                  className="w-full px-3.5 py-2.5 rounded-[4px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0B192C]"
+                />
+                <div id="booking-address-err" className="ft-error-msg">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>অনুগ্রহ করে আপনার ঠিকানা লিখুন।</span>
+                </div>
+              </div>
+            )}
+
             <div className="ft-field">
               <label htmlFor="booking-email" className="block text-xs font-bold text-slate-600 mb-1">
-                ইমেইল ঠিকানা *
+                {mode === "appointment" ? "ইমেইল ঠিকানা" : "ইমেইল ঠিকানা *"}
               </label>
               <input
                 id="booking-email"
                 type="email"
-                required
+                required={mode !== "appointment"}
                 autoComplete="email"
                 placeholder="you@example.com"
                 data-error="booking-email-err"
@@ -195,6 +211,46 @@ export function BookingModal() {
                 <span>সঠিক ইমেইল ঠিকানা লিখুন।</span>
               </div>
             </div>
+
+            {mode === "appointment" && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="ft-field">
+                  <label htmlFor="booking-car-model" className="block text-xs font-bold text-slate-600 mb-1">
+                    গাড়ির মডেল *
+                  </label>
+                  <input
+                    id="booking-car-model"
+                    type="text"
+                    required
+                    placeholder="যেমন: Toyota Premio 2018"
+                    data-error="booking-car-model-err"
+                    className="w-full px-3.5 py-2.5 rounded-[4px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0B192C]"
+                  />
+                  <div id="booking-car-model-err" className="ft-error-msg">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>গাড়ির মডেল লিখুন।</span>
+                  </div>
+                </div>
+
+                <div className="ft-field">
+                  <label htmlFor="booking-car-reg" className="block text-xs font-bold text-slate-600 mb-1">
+                    গাড়ির রেজিস্ট্রেশন নম্বর *
+                  </label>
+                  <input
+                    id="booking-car-reg"
+                    type="text"
+                    required
+                    placeholder="যেমন: ঢাকা মেট্রো-গ ১২-৩৪৫৬"
+                    data-error="booking-car-reg-err"
+                    className="w-full px-3.5 py-2.5 rounded-[4px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0B192C]"
+                  />
+                  <div id="booking-car-reg-err" className="ft-error-msg">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>গাড়ির রেজিস্ট্রেশন নম্বর লিখুন।</span>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {(mode === "appointment" || mode === "test-drive") && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

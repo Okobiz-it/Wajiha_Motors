@@ -27,9 +27,9 @@ export const metadata: Metadata = {
   description:
     "বাংলাদেশের বিশ্বস্ত অটোমোবাইল হাব: নতুন ও পরীক্ষিত রিকন্ডিশনড গাড়ি, শতভাগ আসল অটো পার্টস এবং দক্ষ ইঞ্জিনিয়ার দ্বারা গাড়ি সার্ভিসিং।",
   icons: {
-    icon: "/images/wm-icon.png",
-    shortcut: "/images/wm-icon.png",
-    apple: "/images/wm-icon.png",
+    icon: "/images/wm-icon.png?v=2",
+    shortcut: "/images/wm-icon.png?v=2",
+    apple: "/images/wm-icon.png?v=2",
   },
 };
 

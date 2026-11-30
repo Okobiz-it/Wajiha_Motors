@@ -8,6 +8,7 @@ import {
   Truck,
   Users,
 } from "lucide-react";
+import { CAR_ACCESSORIES } from "@/data/accessories";
 import { CAR_PARTS } from "@/data/parts";
 import { AUTO_SERVICES } from "@/data/services";
 import { TESTIMONIALS } from "@/data/testimonials";
@@ -21,6 +22,7 @@ import { StaggerGrid, StaggerItem } from "@/components/motion/MotionPrimitives";
 
 export default function HomePage() {
   const trendingParts = CAR_PARTS.filter((p) => p.trending).slice(0, 6);
+  const trendingAccessories = CAR_ACCESSORIES.slice(0, 6);
 
   const homePricingServices = [
     AUTO_SERVICES.find((s) => s.slug === "standard-car-wash")!,
@@ -197,12 +199,12 @@ export default function HomePage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[
                   {
-                    title: "সার্টিফাইড মাস্টার ইঞ্জিনিয়ার",
+                    title: "সার্টিফাইড ইঞ্জিনিয়ার",
                     desc: "হাইব্রিড, এসইউভি ও আধুনিক গাড়ির জন্য অভিজ্ঞ ও প্রশিক্ষিত টেকনিশিয়ান।",
                     Icon: Users,
                   },
                   {
-                    title: "১০০% জেনুইন ওএম পার্টস",
+                    title: "১০০% জেনুইন পার্টস",
                     desc: "প্রতিটি স্পেয়ার পার্টস সরাসরি অনুমোদিত ডিস্ট্রিবিউটর থেকে সংগৃহীত ও ওয়ারেন্টিযুক্ত।",
                     Icon: ShieldCheck,
                   },
@@ -212,7 +214,7 @@ export default function HomePage() {
                     Icon: FileCheck2,
                   },
                   {
-                    title: "৬৪ জেলায় দ্রুত হোম ডেলিভারি",
+                    title: "৬৪ জেলায় ডেলিভারি",
                     desc: "ঢাকার ভেতরে ও বাইরে বিকাশ ও নগদে পেমেন্ট সুবিধাসহ নির্ভরযোগ্য কুরিয়ার ডেলিভারি।",
                     Icon: Truck,
                   },
@@ -286,20 +288,48 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 9. Car Care & Combos */}
+      {/* 8B. Trending Car Accessories */}
       <section className="py-14 lg:py-[72px] bg-[#F5F7FA] border-y border-[#DCE3EC]">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span className="inline-block text-xs font-bold tracking-wider text-[#D91E2A] mb-2">
+                প্রিমিয়াম ইন্টেরিয়র ও গ্যাজেটস
+              </span>
+              <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0054A6]">
+                জনপ্রিয় কার অ্যাক্সেসরিজ
+              </h2>
+            </div>
+            <Link
+              href="/accessories"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0054A6] hover:text-[#D91E2A] transition-colors"
+            >
+              <span>সকল অ্যাক্সেসরিজ দেখুন</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {trendingAccessories.map((acc) => (
+              <StaggerItem key={acc.id} className="flex">
+                <PartCard part={acc} basePath="/accessories" />
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </div>
+      </section>
+
+      {/* 9. Car Care & Combos */}
+      <section className="py-14 lg:py-[72px] bg-white border-b border-[#DCE3EC]">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
               <span className="inline-block text-xs font-bold tracking-wider text-[#D91E2A] mb-2">
                 স্বচ্ছ নির্ধারিত মূল্যের সার্ভিস বে
               </span>
-              <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0054A6]">
+              <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#062A53]">
                 কার কেয়ার ও সার্ভিস কম্বো
               </h2>
-              <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl">
-                মেকানিক্যাল সার্ভিসিংয়ের সাথে এক্সটেরিয়র ও ইন্টেরিয়র কেয়ার কম্বো নিয়ে সাশ্রয় করুন ২৫% পর্যন্ত।
-              </p>
             </div>
             <Link
               href="/services"
@@ -310,7 +340,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <StaggerGrid className="grid grid-cols-1 lg:grid-cols-3 gap-7 items-stretch">
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
             {homePricingServices.map((srv) => (
               <StaggerItem key={srv.id} className="flex">
                 <ServiceCard service={srv} />

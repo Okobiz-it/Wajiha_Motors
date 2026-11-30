@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
 
 export type DeliveryZone = "inside-dhaka" | "outside-dhaka";
 export type PaymentMethod = "bkash" | "nagad";
@@ -25,17 +24,35 @@ export function OrderReceiptView({ receipt }: { receipt: OrderReceipt }) {
     <div className="bg-[#F4F6F9] py-14">
       <div className="max-w-2xl mx-auto px-4 sm:px-6">
         <div className="bg-white rounded-[4px] border border-[#E2E8F0] shadow-lg overflow-hidden">
-          <div className="bg-[#0B192C] text-white px-6 py-8 text-center space-y-3">
-            <div className="w-16 h-16 rounded-[4px] bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-9 h-9" aria-hidden="true" />
+          <div className="bg-gradient-to-r from-[#0054A6] to-[#053A7A] text-white px-6 py-8 text-center space-y-3">
+            <div className="w-20 h-20 mx-auto flex items-center justify-center">
+              <svg viewBox="0 0 80 80" className="w-20 h-20" aria-hidden="true">
+                <circle cx="40" cy="40" r="36" fill="#10B981" fillOpacity="0.18" />
+                <circle cx="40" cy="40" r="28" fill="#10B981" fillOpacity="0.3" />
+                <path
+                  d="M40 16l17 6.5v15.8c0 11.2-7.3 21.1-17 24.7-9.7-3.6-17-13.5-17-24.7V22.5L40 16z"
+                  fill="#10B981"
+                />
+                <path
+                  d="M32.5 40.5l5.2 5.2 10.8-11.2"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth="3.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="16" cy="20" r="2.2" fill="#34D399" />
+                <circle cx="65" cy="24" r="1.8" fill="#34D399" />
+                <circle cx="62" cy="58" r="2.2" fill="#34D399" />
+              </svg>
             </div>
-            <p className="text-xs font-bold tracking-wider text-[#D91E2A]">
+            <p className="inline-block px-3 py-0.5 rounded-[4px] bg-[#D91E2A] text-white text-xs font-bold tracking-wider">
               পেমেন্ট যাচাই প্রক্রিয়াধীন
             </p>
             <h1 className="font-heading text-3xl font-extrabold">
               অর্ডার নিশ্চিত হয়েছে: {receipt.orderId}
             </h1>
-            <p className="text-sm text-slate-300">
+            <p className="text-sm text-blue-100">
               ধন্যবাদ, {receipt.customerName}। আপনার জেনুইন অটো পার্টসের অর্ডারটি প্রস্তুত করা হচ্ছে।
             </p>
           </div>

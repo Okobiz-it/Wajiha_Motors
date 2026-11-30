@@ -43,7 +43,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
 
           <Link
             href={`/services/${service.slug}`}
-            className="font-heading text-xl font-extrabold text-[#0B192C] hover:text-[#D91E2A] transition-colors leading-snug line-clamp-1 block"
+            className="font-heading text-xl font-extrabold text-[#0B192C] hover:text-[#D91E2A] transition-colors leading-snug truncate block"
           >
             {service.name}
           </Link>

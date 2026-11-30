@@ -147,41 +147,56 @@ export function CarDetailsClient({ car, relatedCars }: CarDetailsClientProps) {
           </p>
         </div>
 
-        {/* Full Specifications Table */}
-        <div className="space-y-3">
-          <h2 className="font-heading text-lg font-extrabold text-[#0054A6]">
-            বিস্তারিত স্পেসিফিকেশন
-          </h2>
-          <div className="rounded-[4px] border border-[#DCE3EC] overflow-hidden">
-            <table className="w-full text-sm text-left border-collapse">
-              <tbody>
-                {Object.entries({
-                  "মডেল": `${car.make} ${car.model} (${car.year})`,
-                  "অবস্থা": conditionLabel,
-                  "বডি টাইপ": car.vehicleType,
-                  "মাইলেজ": `${car.mileage.toLocaleString()} মাইল`,
-                  "ইঞ্জিন": car.engine,
-                  "হর্সপাওয়ার": car.horsepower,
-                  "ট্রান্সমিশন": car.transmission,
-                  "ড্রাইভট্রেইন": car.drivetrain,
-                  "জ্বালানির ধরন": car.fuelType,
-                  "বাইরের রঙ": car.exteriorColor,
-                  "ভেতরের রঙ": car.interiorColor,
-                  "চেসিস / VIN নম্বর": car.vin,
-                  "ওয়ারেন্টি": car.warranty,
-                  ...car.specs,
-                }).map(([key, val], idx) => (
-                  <tr key={key} className={idx % 2 === 0 ? "bg-[#F5F7FA]" : "bg-white"}>
-                    <th className="py-3 px-4 font-bold text-[#062A53] w-1/3 border-b border-[#DCE3EC]">
-                      {key}
-                    </th>
-                    <td className="py-3 px-4 text-slate-700 border-b border-[#DCE3EC]">{val}</td>
-                  </tr>
+        {/* Full Specifications Table (2-column split when > 8 rows) */}
+        {(() => {
+          const specEntries = Object.entries({
+            "মডেল": `${car.make} ${car.model} (${car.year})`,
+            "অবস্থা": conditionLabel,
+            "বডি টাইপ": car.vehicleType,
+            "মাইলেজ": `${car.mileage.toLocaleString()} মাইল`,
+            "ইঞ্জিন": car.engine,
+            "হর্সপাওয়ার": car.horsepower,
+            "ট্রান্সমিশন": car.transmission,
+            "ড্রাইভট্রেইন": car.drivetrain,
+            "জ্বালানির ধরন": car.fuelType,
+            "বাইরের রঙ": car.exteriorColor,
+            "ভেতরের রঙ": car.interiorColor,
+            "চেসিস / VIN নম্বর": car.vin,
+            "ওয়ারেন্টি": car.warranty,
+            ...car.specs,
+          });
+          const shouldSplit = specEntries.length > 8;
+          const mid = Math.ceil(specEntries.length / 2);
+          const columns = shouldSplit
+            ? [specEntries.slice(0, mid), specEntries.slice(mid)]
+            : [specEntries];
+
+          return (
+            <div className="space-y-3">
+              <h2 className="font-heading text-lg font-extrabold text-[#0054A6]">
+                বিস্তারিত স্পেসিফিকেশন
+              </h2>
+              <div className={shouldSplit ? "grid grid-cols-1 lg:grid-cols-2 gap-6" : ""}>
+                {columns.map((colEntries, colIdx) => (
+                  <div key={colIdx} className="rounded-[4px] border border-[#DCE3EC] overflow-hidden">
+                    <table className="w-full text-sm text-left border-collapse">
+                      <tbody>
+                        {colEntries.map(([key, val], idx) => (
+                          <tr key={key} className={idx % 2 === 0 ? "bg-[#F5F7FA]" : "bg-white"}>
+                            <th className="py-3 px-4 font-bold text-[#062A53] w-2/5 border-b border-[#DCE3EC]">
+                              {key}
+                            </th>
+                            <td className="py-3 px-4 text-slate-700 border-b border-[#DCE3EC]">{val}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Terms & Conditions + Inquiry / Call CTA */}
         <div className="pt-4 border-t border-[#DCE3EC] space-y-5">

@@ -132,6 +132,23 @@ export function AccessoriesListingClient() {
       </div>
 
       <div>
+        <h3 className="text-xs font-bold tracking-wider text-slate-500 mb-2.5">ব্র্যান্ড</h3>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+          {BRANDS.map((brand) => (
+            <label key={brand} className="flex items-center gap-2 text-[13px] text-[#0B192C] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={selectedBrands.includes(brand)}
+                onChange={() => toggleItem(selectedBrands, brand, setSelectedBrands)}
+                className="w-4 h-4 accent-[#D91E2A] rounded-[4px] shrink-0"
+              />
+              <span className="font-medium leading-tight">{brand}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div>
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-xs font-bold tracking-wider text-slate-500">সর্বোচ্চ মূল্য</h3>
           <span className="text-xs font-bold text-[#D91E2A]">
@@ -152,23 +169,6 @@ export function AccessoriesListingClient() {
           className="w-full accent-[#D91E2A] cursor-pointer"
         />
       </div>
-
-      <div>
-        <h3 className="text-xs font-bold tracking-wider text-slate-500 mb-2.5">ব্র্যান্ড</h3>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-          {BRANDS.map((brand) => (
-            <label key={brand} className="flex items-center gap-2 text-[13px] text-[#0B192C] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedBrands.includes(brand)}
-                onChange={() => toggleItem(selectedBrands, brand, setSelectedBrands)}
-                className="w-4 h-4 accent-[#D91E2A] rounded-[4px] shrink-0"
-              />
-              <span className="font-medium leading-tight">{brand}</span>
-            </label>
-          ))}
-        </div>
-      </div>
     </div>
   );
 
@@ -177,8 +177,8 @@ export function AccessoriesListingClient() {
       <PageHeroBanner
         breadcrumb="অ্যাক্সেসরিজ"
         eyebrow="প্রিমিয়াম কার ইন্টেরিয়র ও গ্যাজেটস"
-        title="গাড়ির অ্যাক্সেসরিজ সংগ্রহ"
-        description="স্মার্ট ড্যাশক্যাম, ৩ডি ফ্লোর ম্যাট, এয়ার পিউরিফায়ার, সিট কভার ও অ্যাম্বিয়েন্ট লাইটিং—সবকিছু আসল মানদণ্ড ও ওয়ারেন্টিসহ।"
+        title="গাড়ির জন্য প্রয়োজনীয় অ্যাক্সেসরিজ"
+        description="আপনার গাড়ির সৌন্দর্য ও আরাম বাড়াতে এবং নিজের পছন্দমতো সাজিয়ে তুলতে পাবেন বিভিন্ন ধরনের মানসম্মত অ্যাক্সেসরিজ, নির্ভরযোগ্যতা ও ওয়ারেন্টির নিশ্চয়তা।"
       />
 
       <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12">
@@ -214,7 +214,7 @@ export function AccessoriesListingClient() {
 
               <div className="flex items-center gap-2">
                 <label htmlFor="acc-sort" className="text-xs font-bold text-slate-500">
-                  সাজান:
+                  ক্রম:
                 </label>
                 <select
                   id="acc-sort"
@@ -223,8 +223,8 @@ export function AccessoriesListingClient() {
                   className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0B192C]"
                 >
                   <option value="featured">জনপ্রিয় আগে</option>
-                  <option value="price-asc">কম থেকে বেশি মূল্য</option>
-                  <option value="price-desc">বেশি থেকে কম মূল্য</option>
+                  <option value="price-asc">কম দাম থেকে বেশি</option>
+                  <option value="price-desc">বেশি দাম থেকে কম</option>
                 </select>
               </div>
             </div>

@@ -48,7 +48,7 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
                 </p>
                 <Link
                   href={`/cars/${car.slug}`}
-                  className="font-heading text-2xl font-bold text-[#0B192C] hover:text-[#D91E2A] transition-colors line-clamp-1 block"
+                  className="font-heading text-2xl font-bold text-[#0B192C] hover:text-[#D91E2A] transition-colors truncate block"
                 >
                   {car.name} {car.year}
                 </Link>
@@ -121,7 +121,7 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
           </p>
           <Link
             href={`/cars/${car.slug}`}
-            className="font-heading text-xl font-bold text-[#0B192C] hover:text-[#D91E2A] transition-colors mt-1 block line-clamp-1"
+            className="font-heading text-xl font-bold text-[#0B192C] hover:text-[#D91E2A] transition-colors mt-1 block truncate"
           >
             {car.name} {car.year}
           </Link>

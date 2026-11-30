@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { ShoppingBag, Star } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import type { CarPart } from "@/data/types";
 import { useFixTurbo } from "@/context/FixTurboContext";
 
@@ -53,35 +53,18 @@ export function PartCard({ part, basePath = "/parts" }: PartCardProps) {
         )}
       </div>
 
-      <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-        <div className="space-y-2">
+      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+        <div className="space-y-1.5">
           <p className="text-[11px] font-bold tracking-wide text-slate-500 truncate">
             {part.brand} <span className="text-slate-300 mx-1">•</span> {part.category}
           </p>
 
           <Link
             href={`${basePath}/${part.slug}`}
-            className="font-semibold text-[15px] text-[#0B192C] hover:text-[#D91E2A] transition-colors line-clamp-2 leading-snug min-h-[2.625rem] block"
+            className="font-semibold text-[15px] text-[#0B192C] hover:text-[#D91E2A] transition-colors truncate leading-snug block"
           >
             {part.name}
           </Link>
-
-          <div className="flex items-center gap-2 pt-0.5">
-            <div className="flex items-center gap-0.5 text-amber-400">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star
-                  key={i}
-                  className={`w-3.5 h-3.5 ${
-                    i < Math.round(part.rating) ? "fill-current" : "text-slate-200"
-                  }`}
-                  aria-hidden="true"
-                />
-              ))}
-            </div>
-            <span className="text-xs font-medium text-slate-500 tabular-nums">
-              {part.rating.toFixed(1)} ({part.reviewCount})
-            </span>
-          </div>
         </div>
 
         <div className="pt-3 border-t border-[#E2E8F0] space-y-3">

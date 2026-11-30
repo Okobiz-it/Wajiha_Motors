@@ -40,23 +40,24 @@ export function HeroBannerSlider({ slides = DEFAULT_SLIDES }: { slides?: HeroSli
       aria-label="প্রধান অটোমোবাইল ব্যানার"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative w-full bg-[#062A53] overflow-hidden select-none"
+      className="relative w-full bg-white overflow-hidden select-none"
     >
-      <div className="relative h-[340px] sm:h-[460px] lg:h-[540px] xl:h-[580px] w-full overflow-hidden">
+      <div className="relative w-full overflow-hidden">
         <div
-          className="flex h-full w-full transition-transform duration-700 ease-in-out"
+          className="flex w-full transition-transform duration-700 ease-in-out"
           style={{ transform: `translateX(-${(index % count) * 100}%)` }}
         >
           {slides.map((slide, idx) => (
-            <div key={slide.id} className="relative h-full w-full shrink-0">
+            <div key={slide.id} className="relative w-full shrink-0">
               <Image
                 src={slide.image}
                 alt={slide.title}
-                fill
+                width={1920}
+                height={600}
                 priority={idx === 0}
                 fetchPriority={idx === 0 ? "high" : "auto"}
                 sizes="100vw"
-                className="object-cover object-center"
+                className="w-full h-auto block"
               />
             </div>
           ))}

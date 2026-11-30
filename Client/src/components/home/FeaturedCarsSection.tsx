@@ -15,7 +15,7 @@ export function FeaturedCarsSection() {
               বাছাইকৃত শোরুম কালেকশন
             </span>
             <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0054A6]">
-              বিক্রয়যোগ্য সেরা গাড়ি
+              এক নজরে আমাদের গাড়িগুলো
             </h2>
           </div>
 

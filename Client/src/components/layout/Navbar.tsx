@@ -19,8 +19,8 @@ const NAV_LINKS = [
   { label: "হোম", href: "/" },
   { label: "আমাদের সম্পর্কে", href: "/about" },
   { label: "গাড়ি কিনুন", href: "/cars" },
-  { label: "পার্টস কিনুন", href: "/parts" },
-  { label: "অ্যাক্সেসরিজ", href: "/accessories" },
+  { label: "গাড়ির পার্টস", href: "/parts" },
+  { label: "গাড়ির অ্যাক্সেসরিজ", href: "/accessories" },
   { label: "অটো সার্ভিস", href: "/services" },
   { label: "গ্যালারি", href: "/gallery" },
   { label: "যোগাযোগ", href: "/contact" },
@@ -145,7 +145,7 @@ export function Navbar() {
                 className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] bg-[#F5F7FA] border border-[#DCE3EC] text-xs font-bold text-[#062A53] hover:border-[#0054A6] hover:text-[#0054A6] transition-colors"
               >
                 <MapPin className="w-3.5 h-3.5 text-[#D91E2A]" aria-hidden="true" />
-                <span>ম্যাপে লোকেশন দেখুন</span>
+                <span>ম্যাপে লোকেশন  দেখুন</span>
               </a>
 
               <button

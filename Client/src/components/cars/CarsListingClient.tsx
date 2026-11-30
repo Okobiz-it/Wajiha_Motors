@@ -243,11 +243,11 @@ export function CarsListingClient() {
             <span className="text-white font-semibold">গাড়ি কিনুন</span>
           </nav>
           <h1 className="font-heading text-3xl sm:text-5xl font-extrabold tracking-tight">
-            বিক্রয়যোগ্য গাড়ির সংগ্রহ
+            খুঁজে নিন আপনার পছন্দের গাড়ি
           </h1>
           <p className="text-sm sm:text-base text-slate-300 mt-2 max-w-2xl">
-            সম্পূর্ণ কাগজপত্রসহ ব্র্যান্ড-নিউ মডেল এবং ১৮০-পয়েন্ট পরীক্ষিত রিকন্ডিশনড গাড়ি
-            বেছে নিন ওয়াজিহা মোটরস শোরুম থেকে।
+            ব্র্যান্ড-নিউ থেকে রিকন্ডিশন্ড—আপনার পছন্দ ও বাজেট অনুযায়ী বেছে নিন সঠিক গাড়ি, সম্পূর্ণ
+            কাগজপত্র ও নির্ভরযোগ্য কেনাকাটার অভিজ্ঞতাসহ।
           </p>
         </div>
       </section>
@@ -291,7 +291,7 @@ export function CarsListingClient() {
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-2">
                   <label htmlFor="cars-sort" className="text-xs font-bold text-slate-500">
-                    সাজান:
+                    ক্রম:
                   </label>
                   <select
                     id="cars-sort"
@@ -299,9 +299,9 @@ export function CarsListingClient() {
                     onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
                     className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A]"
                   >
-                    <option value="featured">নির্বাচিত আগে</option>
-                    <option value="year-desc">নতুন মডেল বছর</option>
-                    <option value="mileage-asc">সবচেয়ে কম মাইলেজ</option>
+                    <option value="featured">জনপ্রিয় আগে</option>
+                    <option value="year-desc">নতুন মডেল আগে</option>
+                    <option value="mileage-asc">কম মাইলেজ আগে</option>
                   </select>
                 </div>
 

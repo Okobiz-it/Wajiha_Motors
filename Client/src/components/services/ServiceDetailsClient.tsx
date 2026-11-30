@@ -143,32 +143,44 @@ export function ServiceDetailsClient({ service }: ServiceDetailsClientProps) {
         </div>
 
         <div className="space-y-8">
-          <div className="space-y-3">
-            <h2 className="font-heading text-lg font-extrabold text-[#0054A6]">
-              সার্ভিসের বিবরণ ও স্পেসিফিকেশন
-            </h2>
-            <div className="rounded-[4px] border border-[#DCE3EC] overflow-hidden">
-              <table className="w-full text-sm text-left border-collapse">
-                <tbody>
-                  {[
-                    ["বিভাগ", service.category],
-                    ["শুরুর মূল্য", `৳${service.basePrice.toLocaleString()}`],
-                    ["আনুমানিক সময়", service.duration],
-                    ["প্রস্তাবিত সময়কাল", service.recommendedInterval],
-                    ["সার্ভিস ওয়ারেন্টি", service.warranty],
-                    ["টেকনিশিয়ান মানদণ্ড", "ASE সার্টিফাইড মাস্টার ইঞ্জিনিয়ার"],
-                  ].map(([key, val], idx) => (
-                    <tr key={key} className={idx % 2 === 0 ? "bg-[#F5F7FA]" : "bg-white"}>
-                      <th className="py-3 px-4 font-bold text-[#062A53] w-1/3 border-b border-[#DCE3EC]">
-                        {key}
-                      </th>
-                      <td className="py-3 px-4 text-slate-700 border-b border-[#DCE3EC]">{val}</td>
-                    </tr>
+          {(() => {
+            const specEntries: [string, string][] = [
+              ["বিভাগ", service.category],
+              ["শুরুর মূল্য", `৳${service.basePrice.toLocaleString()}`],
+              ["আনুমানিক সময়", service.duration],
+              ["প্রস্তাবিত সময়কাল", service.recommendedInterval],
+              ["সার্ভিস ওয়ারেন্টি", service.warranty],
+              ["টেকনিশিয়ান মানদণ্ড", "ASE সার্টিফাইড মাস্টার ইঞ্জিনিয়ার"],
+            ];
+            const mid = Math.ceil(specEntries.length / 2);
+            const columns = [specEntries.slice(0, mid), specEntries.slice(mid)];
+
+            return (
+              <div className="space-y-3">
+                <h2 className="font-heading text-lg font-extrabold text-[#0054A6]">
+                  সার্ভিসের বিবরণ ও স্পেসিফিকেশন
+                </h2>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {columns.map((colEntries, colIdx) => (
+                    <div key={colIdx} className="rounded-[4px] border border-[#DCE3EC] overflow-hidden">
+                      <table className="w-full text-sm text-left border-collapse">
+                        <tbody>
+                          {colEntries.map(([key, val], idx) => (
+                            <tr key={key} className={idx % 2 === 0 ? "bg-[#F5F7FA]" : "bg-white"}>
+                              <th className="py-3 px-4 font-bold text-[#062A53] w-2/5 border-b border-[#DCE3EC]">
+                                {key}
+                              </th>
+                              <td className="py-3 px-4 text-slate-700 border-b border-[#DCE3EC]">{val}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                </div>
+              </div>
+            );
+          })()}
 
           <div className="space-y-3">
             <h2 className="font-heading text-lg font-extrabold text-[#0054A6] underline underline-offset-4">
