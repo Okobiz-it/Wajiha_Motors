@@ -1,18 +1,19 @@
+import { cacheLife } from "next/cache";
 import { promises as fs } from "fs";
 import path from "path";
 import type {
   AutoService,
   Car,
+  CarInspectionItem,
   CarPart,
+  PartReview,
+  ServiceAddon,
+  ServiceReview,
   StoreBodyType,
   StoreBrand,
   StoreCategory,
   StoreHeroSlide,
 } from "@/data/types";
-import { CARS } from "@/data/cars";
-import { CAR_PARTS } from "@/data/parts";
-import { CAR_ACCESSORIES } from "@/data/accessories";
-import { AUTO_SERVICES } from "@/data/services";
 import { connectMongo, isMongoConfigured, StoreModel } from "./mongodb";
 
 const DB_PATH = path.resolve(process.cwd(), "..", "shared-data", "db.json");
@@ -42,24 +43,6 @@ export interface StorefrontData {
   services: AutoService[];
 }
 
-const DEFAULT_HERO_SLIDES: StoreHeroSlide[] = [
-  {
-    id: "slide-1",
-    title: "ওয়াজিহা মোটরস - সার্ভিস, জেনুইন পার্টস ও এক্সপার্ট কেয়ার",
-    image: "/images/hero-banner.jpg",
-    active: true,
-    order: 1,
-  },
-];
-
-const DEFAULT_BODY_TYPES: StoreBodyType[] = [
-  { id: "bt-1", name: "SUV", active: true },
-  { id: "bt-2", name: "Sedan", active: true },
-  { id: "bt-3", name: "Hatchback", active: true },
-  { id: "bt-4", name: "Truck", active: true },
-  { id: "bt-5", name: "Coupe", active: true },
-];
-
 export async function readRawStoreDatabase(): Promise<RawStoreDatabase> {
   if (isMongoConfigured()) {
     try {
@@ -68,8 +51,10 @@ export async function readRawStoreDatabase(): Promise<RawStoreDatabase> {
       if (doc?.data) {
         return doc.data as RawStoreDatabase;
       }
+      return {};
     } catch (err) {
-      console.error("MongoDB read error (Client fallback to db.json):", err);
+      console.error("MongoDB read error (Client):", err);
+      return {};
     }
   }
 
@@ -87,22 +72,18 @@ export async function updateRawStoreDatabase(
   const current = await readRawStoreDatabase();
   const next = mutator(current);
 
-  await fs.mkdir(path.dirname(DB_PATH), { recursive: true });
-  await fs.writeFile(DB_PATH, JSON.stringify(next, null, 2), "utf-8");
-
   if (isMongoConfigured()) {
-    try {
-      await connectMongo();
-      await StoreModel.findOneAndUpdate(
-        { key: "wajiha-motors-main" },
-        { key: "wajiha-motors-main", data: next },
-        { upsert: true, new: true }
-      );
-    } catch (err) {
-      console.error("MongoDB write error (Client):", err);
-    }
+    await connectMongo();
+    await StoreModel.findOneAndUpdate(
+      { key: "wajiha-motors-main" },
+      { key: "wajiha-motors-main", data: next },
+      { upsert: true, returnDocument: "after" }
+    );
+    return next;
   }
 
+  await fs.mkdir(path.dirname(DB_PATH), { recursive: true });
+  await fs.writeFile(DB_PATH, JSON.stringify(next, null, 2), "utf-8");
   return next;
 }
 
@@ -126,66 +107,65 @@ function orderWithThumbnail(images: string[], thumbnail?: string): string[] {
   return [thumbnail, ...images];
 }
 
-function mapAdminCar(raw: Record<string, unknown>, fallbackCar?: Car): Car {
+function mapAdminCar(raw: Record<string, unknown>): Car {
   const rawImages = asStringArray(raw.images);
   const singleImage = asString(raw.image);
-  const baseImages = rawImages.length > 0 ? rawImages : singleImage ? [singleImage] : fallbackCar?.images || [];
-  const thumbnail = asString(raw.thumbnail) || fallbackCar?.thumbnail || baseImages[0] || "/images/hero-banner.jpg";
+  const baseImages = rawImages.length > 0 ? rawImages : singleImage ? [singleImage] : [];
+  const thumbnail = asString(raw.thumbnail) || baseImages[0] || "";
   const orderedImages = orderWithThumbnail(baseImages, thumbnail);
 
-  const vehicleType = asString(raw.vehicleType, fallbackCar?.vehicleType || "SUV");
+  const vehicleType = asString(raw.vehicleType, "SUV");
   const usageType =
     raw.usageType === "Commercial" || raw.usageType === "Passenger"
       ? raw.usageType
-      : fallbackCar?.usageType || (vehicleType === "Truck" ? "Commercial" : "Passenger");
+      : vehicleType === "Truck"
+        ? "Commercial"
+        : "Passenger";
 
   return {
-    id: asString(raw.id, fallbackCar?.id || `car-${Date.now()}`),
-    slug: asString(raw.slug, fallbackCar?.slug || asString(raw.id)),
-    name: asString(raw.name, fallbackCar?.name || "Vehicle"),
-    year: asNumber(raw.year, fallbackCar?.year || 2025),
-    make: asString(raw.make, fallbackCar?.make || "Toyota"),
-    model: asString(raw.model, fallbackCar?.model || ""),
+    id: asString(raw.id, `car-${Date.now()}`),
+    slug: asString(raw.slug, asString(raw.id)),
+    name: asString(raw.name, "Vehicle"),
+    year: asNumber(raw.year, 2025),
+    make: asString(raw.make, "Toyota"),
+    model: asString(raw.model, ""),
     condition: raw.condition === "Refurbished" ? "Refurbished" : "New",
     vehicleType,
     usageType,
-    price: asNumber(raw.price, fallbackCar?.price || 0),
-    originalPrice: typeof raw.originalPrice === "number" ? raw.originalPrice : fallbackCar?.originalPrice,
-    mileage: asNumber(raw.mileage, fallbackCar?.mileage ?? 0),
+    price: asNumber(raw.price, 0),
+    originalPrice: typeof raw.originalPrice === "number" ? raw.originalPrice : undefined,
+    mileage: asNumber(raw.mileage, 0),
     transmission: raw.transmission === "Manual" ? "Manual" : "Automatic",
-    fuelType: asString(raw.fuelType, fallbackCar?.fuelType || "Hybrid"),
-    engine: asString(raw.engine, fallbackCar?.engine || "2.0L Turbo"),
-    drivetrain: asString(raw.drivetrain, fallbackCar?.drivetrain || "FWD"),
-    horsepower: asString(raw.horsepower, fallbackCar?.horsepower || "180 HP"),
-    exteriorColor: asString(raw.exteriorColor, fallbackCar?.exteriorColor || "Pearl White"),
-    interiorColor: asString(raw.interiorColor, fallbackCar?.interiorColor || "Black"),
-    vin: asString(raw.vin, fallbackCar?.vin || "N/A"),
-    warranty: asString(raw.warranty, fallbackCar?.warranty || "1 Year Official Warranty"),
-    featured: typeof raw.featured === "boolean" ? raw.featured : Boolean(fallbackCar?.featured),
+    fuelType: asString(raw.fuelType, "Hybrid"),
+    engine: asString(raw.engine, "2.0L Turbo"),
+    drivetrain: asString(raw.drivetrain, "FWD"),
+    horsepower: asString(raw.horsepower, "180 HP"),
+    exteriorColor: asString(raw.exteriorColor, "Pearl White"),
+    interiorColor: asString(raw.interiorColor, "Black"),
+    vin: asString(raw.vin, "N/A"),
+    warranty: asString(raw.warranty, "1 Year Official Warranty"),
+    featured: Boolean(raw.featured),
     thumbnail,
-    images: orderedImages.length > 0 ? orderedImages : ["/images/hero-banner.jpg"],
-    highlights: asStringArray(raw.highlights, fallbackCar?.highlights || []),
-    specs:
-      raw.specs && typeof raw.specs === "object"
-        ? (raw.specs as Record<string, string>)
-        : fallbackCar?.specs || {},
-    inspectionReport: fallbackCar?.inspectionReport || [],
-    description: asString(raw.description, fallbackCar?.description || ""),
-    richContent: asString(raw.richContent, fallbackCar?.richContent || ""),
+    images: orderedImages,
+    highlights: asStringArray(raw.highlights),
+    specs: raw.specs && typeof raw.specs === "object" ? (raw.specs as Record<string, string>) : {},
+    inspectionReport: Array.isArray(raw.inspectionReport)
+      ? (raw.inspectionReport as CarInspectionItem[])
+      : [],
+    description: asString(raw.description, ""),
+    richContent: asString(raw.richContent, ""),
   };
 }
 
-function mapAdminPart(raw: Record<string, unknown>, fallbackPart?: CarPart): CarPart {
+function mapAdminPart(raw: Record<string, unknown>): CarPart {
   const rawImages = asStringArray(raw.images);
   const singleImage = asString(raw.image);
-  const baseImages =
-    rawImages.length > 0 ? rawImages : singleImage ? [singleImage] : fallbackPart?.images || [];
-  const thumbnail =
-    asString(raw.thumbnail) || fallbackPart?.thumbnail || baseImages[0] || "/images/hero-banner.jpg";
+  const baseImages = rawImages.length > 0 ? rawImages : singleImage ? [singleImage] : [];
+  const thumbnail = asString(raw.thumbnail) || baseImages[0] || "";
   const orderedImages = orderWithThumbnail(baseImages, thumbnail);
 
-  const mrp = asNumber(raw.mrp, fallbackPart?.mrp || 0);
-  const price = asNumber(raw.price, fallbackPart?.price || mrp);
+  const mrp = asNumber(raw.mrp, 0);
+  const price = asNumber(raw.price, mrp);
   const discountPercent =
     typeof raw.discountPercent === "number"
       ? raw.discountPercent
@@ -194,146 +174,103 @@ function mapAdminPart(raw: Record<string, unknown>, fallbackPart?: CarPart): Car
         : 0;
 
   return {
-    id: asString(raw.id, fallbackPart?.id || `part-${Date.now()}`),
-    slug: asString(raw.slug, fallbackPart?.slug || asString(raw.id)),
-    name: asString(raw.name, fallbackPart?.name || "Auto Part"),
-    subtitle: asString(raw.subtitle, fallbackPart?.subtitle || fallbackPart?.shortDescription || ""),
-    sku: asString(raw.sku, fallbackPart?.sku || "WM-SKU"),
-    brand: asString(raw.brand, fallbackPart?.brand || "OEM"),
-    category: asString(raw.category, fallbackPart?.category || "Brakes & Rotors"),
+    id: asString(raw.id, `part-${Date.now()}`),
+    slug: asString(raw.slug, asString(raw.id)),
+    name: asString(raw.name, "Auto Part"),
+    subtitle: asString(raw.subtitle, asString(raw.shortDescription, "")),
+    sku: asString(raw.sku, "WM-SKU"),
+    brand: asString(raw.brand, "OEM"),
+    category: asString(raw.category, "Brakes & Rotors"),
     price,
     mrp,
     discountPercent,
-    rating: asNumber(raw.rating, fallbackPart?.rating || 4.8),
-    reviewCount: asNumber(raw.reviewCount, fallbackPart?.reviewCount || 12),
+    rating: asNumber(raw.rating, 4.8),
+    reviewCount: asNumber(raw.reviewCount, 12),
     inStock: typeof raw.inStock === "boolean" ? raw.inStock : true,
-    stockCount: asNumber(raw.stockCount, fallbackPart?.stockCount ?? 10),
+    stockCount: asNumber(raw.stockCount, 10),
     trending:
       typeof raw.featured === "boolean"
         ? raw.featured
         : typeof raw.trending === "boolean"
           ? raw.trending
-          : Boolean(fallbackPart?.trending),
+          : false,
     thumbnail,
-    images: orderedImages.length > 0 ? orderedImages : ["/images/hero-banner.jpg"],
-    shortDescription: asString(
-      raw.subtitle,
-      asString(raw.shortDescription, fallbackPart?.shortDescription || "")
-    ),
-    compatibleMakes: asStringArray(raw.compatibleMakes, fallbackPart?.compatibleMakes || ["Toyota", "Honda"]),
-    compatibleModels: asStringArray(raw.compatibleModels, fallbackPart?.compatibleModels || ["Universal Fit"]),
-    compatibleEngines: asStringArray(raw.compatibleEngines, fallbackPart?.compatibleEngines || ["Standard"]),
-    specs:
-      raw.specs && typeof raw.specs === "object"
-        ? (raw.specs as Record<string, string>)
-        : fallbackPart?.specs || {},
-    richContent: asString(raw.richContent, fallbackPart?.richContent || ""),
-    reviews: fallbackPart?.reviews || [],
+    images: orderedImages,
+    shortDescription: asString(raw.subtitle, asString(raw.shortDescription, "")),
+    compatibleMakes: asStringArray(raw.compatibleMakes, ["Toyota", "Honda"]),
+    compatibleModels: asStringArray(raw.compatibleModels, ["Universal Fit"]),
+    compatibleEngines: asStringArray(raw.compatibleEngines, ["Standard"]),
+    specs: raw.specs && typeof raw.specs === "object" ? (raw.specs as Record<string, string>) : {},
+    richContent: asString(raw.richContent, ""),
+    reviews: Array.isArray(raw.reviews) ? (raw.reviews as PartReview[]) : [],
   };
 }
 
-function mapAdminService(raw: Record<string, unknown>, fallbackSrv?: AutoService): AutoService {
+function mapAdminService(raw: Record<string, unknown>): AutoService {
   const rawImages = asStringArray(raw.images);
   const singleImage = asString(raw.image);
-  const baseImages =
-    rawImages.length > 0
-      ? rawImages
-      : singleImage
-        ? [singleImage]
-        : fallbackSrv?.images || (fallbackSrv?.image ? [fallbackSrv.image] : []);
-  const thumbnail =
-    asString(raw.thumbnail) || fallbackSrv?.thumbnail || baseImages[0] || "/images/hero-banner.jpg";
+  const baseImages = rawImages.length > 0 ? rawImages : singleImage ? [singleImage] : [];
+  const thumbnail = asString(raw.thumbnail) || baseImages[0] || "";
   const orderedImages = orderWithThumbnail(baseImages, thumbnail);
 
   return {
-    id: asString(raw.id, fallbackSrv?.id || `srv-${Date.now()}`),
-    slug: asString(raw.slug, fallbackSrv?.slug || asString(raw.id)),
-    name: asString(raw.name, fallbackSrv?.name || "Auto Service"),
-    subtitle: asString(raw.subtitle, fallbackSrv?.subtitle || fallbackSrv?.shortDescription || ""),
-    category: asString(raw.category, fallbackSrv?.category || "Car Wash"),
-    badge: asString(raw.badge, fallbackSrv?.badge || "Certified Care"),
-    savingsLabel: fallbackSrv?.savingsLabel,
-    highlighted: Boolean(raw.featured ?? fallbackSrv?.highlighted),
-    featured: Boolean(raw.featured ?? fallbackSrv?.featured ?? fallbackSrv?.highlighted),
-    basePrice: asNumber(raw.basePrice, fallbackSrv?.basePrice || 1500),
-    duration: asString(raw.duration, fallbackSrv?.duration || "45 Mins"),
-    warranty: asString(raw.warranty, fallbackSrv?.warranty || "Service Warranty"),
-    recommendedInterval: asString(raw.recommendedInterval, fallbackSrv?.recommendedInterval || "Every 5,000 KM"),
-    rating: asNumber(raw.rating, fallbackSrv?.rating || 4.9),
-    reviewCount: asNumber(raw.reviewCount, fallbackSrv?.reviewCount || 45),
+    id: asString(raw.id, `srv-${Date.now()}`),
+    slug: asString(raw.slug, asString(raw.id)),
+    name: asString(raw.name, "Auto Service"),
+    subtitle: asString(raw.subtitle, asString(raw.shortDescription, "")),
+    category: asString(raw.category, "Car Wash"),
+    badge: asString(raw.badge, "Certified Care"),
+    savingsLabel: typeof raw.savingsLabel === "string" ? raw.savingsLabel : undefined,
+    highlighted: Boolean(raw.featured),
+    featured: Boolean(raw.featured),
+    basePrice: asNumber(raw.basePrice, 1500),
+    duration: asString(raw.duration, "45 Mins"),
+    warranty: asString(raw.warranty, "Service Warranty"),
+    recommendedInterval: asString(raw.recommendedInterval, "Every 5,000 KM"),
+    rating: asNumber(raw.rating, 4.9),
+    reviewCount: asNumber(raw.reviewCount, 45),
     thumbnail,
     image: thumbnail,
-    images: orderedImages.length > 0 ? orderedImages : ["/images/hero-banner.jpg"],
-    shortDescription: asString(
-      raw.subtitle,
-      asString(raw.shortDescription, fallbackSrv?.shortDescription || "")
-    ),
+    images: orderedImages,
+    shortDescription: asString(raw.subtitle, asString(raw.shortDescription, "")),
     specs:
       raw.specs && typeof raw.specs === "object"
         ? (raw.specs as Record<string, string>)
-        : fallbackSrv?.specs || {
-            "সার্ভিস সময়": asString(raw.duration, fallbackSrv?.duration || "45 Mins"),
-            "ওয়ারেন্টি": asString(raw.warranty, fallbackSrv?.warranty || "Service Warranty"),
-            "পরবর্তী ইন্টারভাল": asString(
-              raw.recommendedInterval,
-              fallbackSrv?.recommendedInterval || "Every 5,000 KM"
-            ),
-            "সার্ভিস প্যাকেজ": asString(raw.badge, fallbackSrv?.badge || "Verified"),
+        : {
+            "সার্ভিস সময়": asString(raw.duration, "45 Mins"),
+            "ওয়ারেন্টি": asString(raw.warranty, "Service Warranty"),
+            "পরবর্তী ইন্টারভাল": asString(raw.recommendedInterval, "Every 5,000 KM"),
+            "সার্ভিস প্যাকেজ": asString(raw.badge, "Verified"),
           },
-    richContent: asString(raw.richContent, fallbackSrv?.richContent || ""),
-    includedItems: asStringArray(raw.includedItems, fallbackSrv?.includedItems || []),
-    workflowSteps: fallbackSrv?.workflowSteps || [],
-    benefits: fallbackSrv?.benefits || [],
-    addons: fallbackSrv?.addons || [],
-    reviews: fallbackSrv?.reviews || [],
+    richContent: asString(raw.richContent, ""),
+    includedItems: asStringArray(raw.includedItems),
+    workflowSteps: Array.isArray(raw.workflowSteps)
+      ? (raw.workflowSteps as { title: string; detail: string }[])
+      : [],
+    benefits: asStringArray(raw.benefits),
+    addons: Array.isArray(raw.addons) ? (raw.addons as ServiceAddon[]) : [],
+    reviews: Array.isArray(raw.reviews) ? (raw.reviews as ServiceReview[]) : [],
   };
 }
 
-/**
- * Loads live CMS storefront data from MongoDB (if configured) or shared-data/db.json.
- */
 export async function getStorefrontData(): Promise<StorefrontData> {
   const db = await readRawStoreDatabase();
 
-  const heroSlides =
-    db.heroSlides && db.heroSlides.length > 0
-      ? db.heroSlides.filter((s) => s.active !== false).sort((a, b) => (a.order || 0) - (b.order || 0))
-      : DEFAULT_HERO_SLIDES;
+  const heroSlides = (db.heroSlides || [])
+    .filter((s) => s.active !== false)
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
 
   const categories = db.categories || [];
   const brands = (db.brands || []).filter((b) => b.active !== false);
-  const bodyTypes =
-    db.bodyTypes && db.bodyTypes.length > 0
-      ? db.bodyTypes.filter((b) => b.active !== false)
-      : DEFAULT_BODY_TYPES;
+  const bodyTypes = (db.bodyTypes || []).filter((b) => b.active !== false);
 
-  const carById = new Map(CARS.map((c) => [c.id, c]));
-  const partById = new Map(CAR_PARTS.map((p) => [p.id, p]));
-  const accById = new Map(CAR_ACCESSORIES.map((a) => [a.id, a]));
-  const srvById = new Map(AUTO_SERVICES.map((s) => [s.id, s]));
-
-  const cars = Array.isArray(db.cars)
-    ? db.cars
-        .filter((c) => c.active !== false)
-        .map((c) => mapAdminCar(c, carById.get(asString(c.id))))
-    : CARS;
-
-  const parts = Array.isArray(db.parts)
-    ? db.parts.map((p) => mapAdminPart(p, partById.get(asString(p.id))))
-    : CAR_PARTS;
-
-  const accessories = Array.isArray(db.accessories)
-    ? db.accessories.map((a) => mapAdminPart(a, accById.get(asString(a.id))))
-    : CAR_ACCESSORIES;
-
-  const services = Array.isArray(db.services)
-    ? db.services
-        .filter((s) => s.active !== false)
-        .map((s) => mapAdminService(s, srvById.get(asString(s.id))))
-    : AUTO_SERVICES;
+  const cars = (db.cars || []).filter((c) => c.active !== false).map(mapAdminCar);
+  const parts = (db.parts || []).map(mapAdminPart);
+  const accessories = (db.accessories || []).map(mapAdminPart);
+  const services = (db.services || []).filter((s) => s.active !== false).map(mapAdminService);
 
   return {
-    heroSlides: heroSlides.length > 0 ? heroSlides : DEFAULT_HERO_SLIDES,
+    heroSlides,
     categories,
     brands,
     bodyTypes,
@@ -342,4 +279,10 @@ export async function getStorefrontData(): Promise<StorefrontData> {
     accessories,
     services,
   };
+}
+
+export async function getStorefrontDataCached(): Promise<StorefrontData> {
+  "use cache";
+  cacheLife("minutes");
+  return getStorefrontData();
 }

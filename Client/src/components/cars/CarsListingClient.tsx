@@ -11,7 +11,6 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { CARS } from "@/data/cars";
 import type { Car, CarCondition, StoreBodyType, StoreBrand, VehicleType } from "@/data/types";
 import { CarCard } from "@/components/cards/CarCard";
 import { useFixTurbo } from "@/context/FixTurboContext";
@@ -23,8 +22,6 @@ const CAR_USAGE_TYPES = [
 ] as const;
 type CarUsageType = (typeof CAR_USAGE_TYPES)[number]["id"];
 
-const DEFAULT_BRANDS = ["Toyota", "BMW", "Honda", "Ford", "Mercedes", "Nissan"];
-const DEFAULT_VEHICLE_TYPES: VehicleType[] = ["SUV", "Sedan", "Hatchback", "Truck", "Coupe"];
 const CONDITIONS: CarCondition[] = ["New", "Refurbished"];
 const PAGE_SIZE = 9;
 
@@ -35,7 +32,7 @@ interface CarsListingClientProps {
 }
 
 export function CarsListingClient({
-  cars = CARS,
+  cars = [],
   brands = [],
   bodyTypes = [],
 }: CarsListingClientProps) {
@@ -44,21 +41,15 @@ export function CarsListingClient({
   const { openBookingModal } = useFixTurbo();
 
   const brandList = useMemo(() => {
-    if (brands.length > 0) {
-      const fromBrands = brands
-        .filter((b) => b.active && (b.type === "Vehicles" || b.type === "Vehicles & Parts" || b.type === "All"))
-        .map((b) => b.name);
-      return Array.from(new Set([...fromBrands, ...cars.map((c) => c.make)]));
-    }
-    return Array.from(new Set([...DEFAULT_BRANDS, ...cars.map((c) => c.make)]));
+    const fromBrands = brands
+      .filter((b) => b.active && (b.type === "Vehicles" || b.type === "Vehicles & Parts" || b.type === "All"))
+      .map((b) => b.name);
+    return Array.from(new Set([...fromBrands, ...cars.map((c) => c.make)]));
   }, [brands, cars]);
 
   const vehicleTypeList = useMemo(() => {
-    if (bodyTypes.length > 0) {
-      const fromAdmin = bodyTypes.filter((b) => b.active).map((b) => b.name);
-      return Array.from(new Set([...fromAdmin, ...cars.map((c) => c.vehicleType)]));
-    }
-    return Array.from(new Set([...DEFAULT_VEHICLE_TYPES, ...cars.map((c) => c.vehicleType)]));
+    const fromAdmin = bodyTypes.filter((b) => b.active).map((b) => b.name);
+    return Array.from(new Set([...fromAdmin, ...cars.map((c) => c.vehicleType)]));
   }, [bodyTypes, cars]);
 
   const [selectedUsageTypes, setSelectedUsageTypes] = useState<CarUsageType[]>(() => {

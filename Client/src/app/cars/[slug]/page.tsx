@@ -1,13 +1,14 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { CARS } from "@/data/cars";
-import { getStorefrontData } from "@/lib/storefront";
+import { getStorefrontData, getStorefrontDataCached } from "@/lib/storefront";
 import { CarDetailsClient } from "@/components/cars/CarDetailsClient";
 
-export function generateStaticParams() {
-  return CARS.map((car) => ({ slug: car.slug }));
+export async function generateStaticParams() {
+  const storefront = await getStorefrontDataCached();
+  const params = storefront.cars.map((car) => ({ slug: car.slug }));
+  return params.length > 0 ? params : [{ slug: "_default" }];
 }
 
 export async function generateMetadata({
@@ -16,7 +17,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const storefront = await getStorefrontData();
+  const storefront = await getStorefrontDataCached();
   const car = storefront.cars.find((c) => c.slug === slug);
   if (!car) return { title: "Vehicle Not Found | WAJIAH MOTORS" };
   return {

@@ -1,13 +1,14 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { AUTO_SERVICES } from "@/data/services";
-import { getStorefrontData } from "@/lib/storefront";
+import { getStorefrontData, getStorefrontDataCached } from "@/lib/storefront";
 import { ServiceDetailsClient } from "@/components/services/ServiceDetailsClient";
 
-export function generateStaticParams() {
-  return AUTO_SERVICES.map((srv) => ({ slug: srv.slug }));
+export async function generateStaticParams() {
+  const storefront = await getStorefrontDataCached();
+  const params = storefront.services.map((srv) => ({ slug: srv.slug }));
+  return params.length > 0 ? params : [{ slug: "_default" }];
 }
 
 export async function generateMetadata({
@@ -16,7 +17,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const storefront = await getStorefrontData();
+  const storefront = await getStorefrontDataCached();
   const service = storefront.services.find((s) => s.slug === slug);
   if (!service) return { title: "Service Not Found | WAJIAH MOTORS" };
   return {

@@ -14,17 +14,6 @@ const DEFAULT_BODY_TYPES = [
   { id: "bt-5", name: "Coupe", active: true },
 ];
 
-const DEFAULT_HERO_SLIDES = [
-  {
-    id: "slide-1",
-    image: "/images/hero-banner.jpg",
-    active: true,
-    order: 1,
-    badge: "Showroom 2026",
-    title: "ওয়াজিহা মোটরস - সার্ভিস, জেনুইন পার্টস ও এক্সপার্ট কেয়ার",
-  },
-];
-
 function normalizeDb(raw: Partial<AdminDatabase>): AdminDatabase {
   const siteSettings = raw.siteSettings || {
     brandName: "WAJIAH MOTORS",
@@ -41,7 +30,7 @@ function normalizeDb(raw: Partial<AdminDatabase>): AdminDatabase {
 
   return {
     siteSettings,
-    heroSlides: raw.heroSlides && raw.heroSlides.length > 0 ? raw.heroSlides : DEFAULT_HERO_SLIDES,
+    heroSlides: raw.heroSlides || [],
     categories: raw.categories || [],
     brands: raw.brands || [],
     bodyTypes: raw.bodyTypes && raw.bodyTypes.length > 0 ? raw.bodyTypes : DEFAULT_BODY_TYPES,
@@ -113,7 +102,16 @@ function normalizeDb(raw: Partial<AdminDatabase>): AdminDatabase {
       };
     }),
     inquiries: raw.inquiries || [],
-    orders: raw.orders || [],
+    orders: (raw.orders || []).map((ord) => {
+      const s = String(ord.status || "PENDING");
+      const status =
+        s === "OK" || s === "DISPATCHED" || s === "DELIVERED"
+          ? "OK"
+          : s === "DECLINED"
+            ? "DECLINED"
+            : "PENDING";
+      return { ...ord, status };
+    }),
   };
 }
 
@@ -124,21 +122,22 @@ export async function readDatabase(): Promise<AdminDatabase> {
     if (doc?.data) {
       return normalizeDb(doc.data);
     }
-  }
-
-  const raw = (await fs.readFile(DB_PATH, "utf-8")).replace(/^\uFEFF/, "");
-  const parsed = JSON.parse(raw) as Partial<AdminDatabase>;
-  const normalized = normalizeDb(parsed);
-
-  if (isMongoConfigured()) {
+    const emptySeed = normalizeDb({});
     await StoreModel.findOneAndUpdate(
       { key: "wajiha-motors-main" },
-      { key: "wajiha-motors-main", data: normalized },
-      { upsert: true, new: true }
+      { key: "wajiha-motors-main", data: emptySeed },
+      { upsert: true, returnDocument: "after" }
     );
+    return emptySeed;
   }
 
-  return normalized;
+  try {
+    const raw = (await fs.readFile(DB_PATH, "utf-8")).replace(/^\uFEFF/, "");
+    const parsed = JSON.parse(raw) as Partial<AdminDatabase>;
+    return normalizeDb(parsed);
+  } catch {
+    return normalizeDb({});
+  }
 }
 
 export async function writeDatabase(next: AdminDatabase): Promise<void> {
@@ -149,10 +148,11 @@ export async function writeDatabase(next: AdminDatabase): Promise<void> {
     await StoreModel.findOneAndUpdate(
       { key: "wajiha-motors-main" },
       { key: "wajiha-motors-main", data: normalized },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: "after" }
     );
+    return;
   }
 
-  // Always keep shared-data/db.json synced for zero-config fallback
+  await fs.mkdir(path.dirname(DB_PATH), { recursive: true });
   await fs.writeFile(DB_PATH, JSON.stringify(normalized, null, 2), "utf-8");
 }

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { AdminDatabase } from "@/types/admin";
+import { Check, Clock, Printer, RotateCcw, X } from "lucide-react";
+import type { AdminDatabase, AdminOrder, OrderStatus } from "@/types/admin";
+import { OrderReceiptPrintModal } from "../modals/OrderReceiptPrintModal";
 
 interface OperationsSectionProps {
   db: AdminDatabase;
@@ -120,70 +122,194 @@ export function InquiriesSection({ db, persistDb }: OperationsSectionProps) {
 }
 
 export function OrdersSection({ db, persistDb }: OperationsSectionProps) {
+  const [receiptOrder, setReceiptOrder] = useState<AdminOrder | null>(null);
+  const [statusFilter, setStatusFilter] = useState<"ALL" | OrderStatus>("ALL");
+
+  const filteredOrders = db.orders.filter((ord) =>
+    statusFilter === "ALL" ? true : ord.status === statusFilter
+  );
+
+  const setOrderStatus = (ord: AdminOrder, nextStatus: OrderStatus) => {
+    persistDb(
+      {
+        ...db,
+        orders: db.orders.map((x) =>
+          x.id === ord.id
+            ? {
+                ...x,
+                status: nextStatus,
+                verifiedAt: nextStatus === "OK" ? new Date().toISOString() : undefined,
+              }
+            : x
+        ),
+      },
+      `Order ${ord.id} marked as ${nextStatus}.`
+    );
+  };
+
   return (
-    <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-4">
-      <h2 className="font-heading text-xl font-extrabold uppercase text-[#062A53]">
-        Parts &amp; Accessories Orders
-      </h2>
+    <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-xl font-extrabold uppercase text-[#062A53]">
+            Parts &amp; Accessories Orders
+          </h2>
+          <p className="text-xs text-slate-500">
+            Verify bKash / Nagad TrxID payments (Pending &rarr; OK / Declined). Verified OK orders unlock printable payment receipts.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {(["ALL", "PENDING", "OK", "DECLINED"] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setStatusFilter(tab)}
+              className={`px-3 py-1.5 rounded-[4px] text-xs font-bold cursor-pointer transition-colors ${
+                statusFilter === tab
+                  ? "bg-[#0054A6] text-white"
+                  : "bg-[#F5F7FA] border border-[#DCE3EC] text-[#062A53] hover:border-[#0054A6]"
+              }`}
+            >
+              {tab === "ALL" ? `All (${db.orders.length})` : tab}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="overflow-x-auto border border-[#DCE3EC] rounded-[4px]">
         <table className="w-full text-sm text-left">
           <thead className="bg-[#062A53] text-white text-xs uppercase">
             <tr>
-              <th className="py-3 px-4">Order ID</th>
-              <th className="py-3 px-4">Customer</th>
-              <th className="py-3 px-4">Location</th>
-              <th className="py-3 px-4">Payment / TrxID</th>
+              <th className="py-3 px-4">Order / Items</th>
+              <th className="py-3 px-4">Customer &amp; Delivery</th>
+              <th className="py-3 px-4">bKash / Nagad Details</th>
               <th className="py-3 px-4">Total</th>
-              <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4">Verification Stage</th>
+              <th className="py-3 px-4 text-right">Actions &amp; Receipt</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#DCE3EC]">
-            {db.orders.map((ord) => (
-              <tr key={ord.id}>
-                <td className="py-3 px-4 font-mono font-bold text-[#0054A6]">{ord.id}</td>
-                <td className="py-3 px-4">
-                  <p className="font-bold text-[#062A53]">{ord.customerName}</p>
-                  <p className="text-xs text-slate-500">{ord.phone}</p>
-                </td>
-                <td className="py-3 px-4 text-xs">
-                  <span className="font-semibold">{ord.zone}</span> ({ord.area})
-                </td>
-                <td className="py-3 px-4 text-xs">
-                  <span className="font-bold uppercase text-[#D91E2A]">{ord.paymentMethod}</span>
-                  <span className="block font-mono text-slate-600">{ord.trxId}</span>
-                </td>
-                <td className="py-3 px-4 font-bold text-[#062A53] tabular-nums">
-                  ৳{ord.total.toFixed(2)}
-                </td>
-                <td className="py-3 px-4">
-                  <select
-                    aria-label={`Order status for ${ord.id}`}
-                    value={ord.status}
-                    onChange={(e) =>
-                      persistDb(
-                        {
-                          ...db,
-                          orders: db.orders.map((x) =>
-                            x.id === ord.id
-                              ? { ...x, status: e.target.value as typeof ord.status }
-                              : x
-                          ),
-                        },
-                        `Order ${ord.id} status updated.`
-                      )
-                    }
-                    className="h-8 px-2.5 rounded-[4px] border border-[#DCE3EC] bg-white text-xs font-bold"
-                  >
-                    <option value="PENDING_VERIFICATION">Pending Verification</option>
-                    <option value="DISPATCHED">Dispatched</option>
-                    <option value="DELIVERED">Delivered</option>
-                  </select>
+            {filteredOrders.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="py-8 text-center text-sm text-slate-500">
+                  No orders in this verification stage.
                 </td>
               </tr>
-            ))}
+            ) : (
+              filteredOrders.map((ord) => (
+                <tr key={ord.id} className="hover:bg-[#F5F7FA]/60">
+                  <td className="py-3.5 px-4 max-w-xs">
+                    <p className="font-mono font-bold text-[#0054A6]">{ord.id}</p>
+                    <p className="text-xs text-slate-700 font-medium line-clamp-2 mt-0.5">
+                      {ord.itemsSummary || "Parts Order"}
+                    </p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">{ord.createdAt}</p>
+                  </td>
+                  <td className="py-3.5 px-4 text-xs">
+                    <p className="font-bold text-sm text-[#062A53]">{ord.customerName}</p>
+                    <p className="text-slate-600">{ord.phone}</p>
+                    <p className="text-slate-500 mt-0.5">
+                      <span className="font-semibold text-[#062A53]">{ord.zone}</span> &bull; {ord.area}
+                      {ord.address ? ` (${ord.address})` : ""}
+                    </p>
+                  </td>
+                  <td className="py-3.5 px-4 text-xs">
+                    <span
+                      className={`inline-block px-2 py-0.5 rounded-[4px] font-bold uppercase text-[11px] ${
+                        ord.paymentMethod === "bKash"
+                          ? "bg-[#E2136E]/10 text-[#E2136E]"
+                          : "bg-[#F15A22]/10 text-[#F15A22]"
+                      }`}
+                    >
+                      {ord.paymentMethod}
+                    </span>
+                    <p className="font-mono font-bold text-[#062A53] mt-1">TrxID: {ord.trxId}</p>
+                    {ord.walletNumber && (
+                      <p className="text-slate-500">From: {ord.walletNumber}</p>
+                    )}
+                  </td>
+                  <td className="py-3.5 px-4 font-bold text-[#062A53] tabular-nums">
+                    ৳{ord.total.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </td>
+                  <td className="py-3.5 px-4">
+                    {ord.status === "OK" ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold uppercase">
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                        OK
+                      </span>
+                    ) : ord.status === "DECLINED" ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-red-50 border border-red-200 text-[#D91E2A] text-xs font-extrabold uppercase">
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
+                        Declined
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-amber-50 border border-amber-200 text-amber-700 text-xs font-extrabold uppercase">
+                        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                        Pending
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                      {ord.status !== "OK" && (
+                        <button
+                          type="button"
+                          onClick={() => setOrderStatus(ord, "OK")}
+                          title="Verify Payment (Mark OK)"
+                          className="h-8 px-2.5 rounded-[4px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>OK</span>
+                        </button>
+                      )}
+                      {ord.status !== "DECLINED" && (
+                        <button
+                          type="button"
+                          onClick={() => setOrderStatus(ord, "DECLINED")}
+                          title="Decline Payment"
+                          className="h-8 px-2.5 rounded-[4px] bg-white border border-red-200 text-[#D91E2A] hover:bg-red-50 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Decline</span>
+                        </button>
+                      )}
+                      {ord.status !== "PENDING" && (
+                        <button
+                          type="button"
+                          onClick={() => setOrderStatus(ord, "PENDING")}
+                          title="Reset to Pending"
+                          className="h-8 px-2 rounded-[4px] bg-white border border-[#DCE3EC] text-slate-600 hover:border-[#0054A6] text-xs font-bold inline-flex items-center cursor-pointer"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+                      {ord.status === "OK" && (
+                        <button
+                          type="button"
+                          onClick={() => setReceiptOrder(ord)}
+                          className="h-8 px-3 rounded-[4px] bg-[#0054A6] hover:bg-[#062A53] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Receipt</span>
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
+
+      {receiptOrder && (
+        <OrderReceiptPrintModal
+          order={receiptOrder}
+          settings={db.siteSettings}
+          onClose={() => setReceiptOrder(null)}
+        />
+      )}
     </div>
   );
 }

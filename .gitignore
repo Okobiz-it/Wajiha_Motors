@@ -1,0 +1,11 @@
+# Dependencies & builds
+node_modules/
+.next/
+out/
+build/
+
+# Environment variables & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem

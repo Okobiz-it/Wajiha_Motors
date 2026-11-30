@@ -95,8 +95,18 @@ export function CheckoutClient() {
     }
 
     const orderId = `WM-${Math.floor(100000 + Math.random() * 900000)}`;
-    const itemsSummary = cartItems
-      .map(({ part, quantity }) => `${part.name} (x${quantity})`)
+    const items = cartItems.map(({ part, quantity }) => ({
+      id: part.id,
+      name: part.name,
+      sku: part.sku,
+      category: part.category,
+      quantity,
+      unitPrice: part.price,
+      mrp: part.mrp,
+      total: Math.round(part.price * quantity * 100) / 100,
+    }));
+    const itemsSummary = items
+      .map((it) => `${it.name} (x${it.quantity})`)
       .join(", ");
 
     try {
@@ -112,8 +122,10 @@ export function CheckoutClient() {
           area: cityArea,
           address,
           paymentMethod: paymentMethod === "bkash" ? "bKash" : "Nagad",
+          walletNumber,
           trxId: trxId.toUpperCase(),
           itemsSummary,
+          items,
           subtotal: initialSubtotal,
           discountAmount,
           deliveryFee,

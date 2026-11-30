@@ -3,7 +3,6 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { AlertCircle, Calendar, CheckCircle2, Clock, X } from "lucide-react";
 import { useFixTurbo } from "@/context/FixTurboContext";
-import { AUTO_SERVICES } from "@/data/services";
 import type { AutoService } from "@/data/types";
 import { useAfterInteractionValidation, useModalDialog } from "@/components/ui/useFieldValidation";
 import { CustomSelect } from "@/components/ui/CustomSelect";
@@ -20,7 +19,7 @@ export function BookingModal() {
   const formRef = useRef<HTMLFormElement>(null);
   useAfterInteractionValidation(formRef, isOpen);
 
-  const [servicesList, setServicesList] = useState<AutoService[]>(AUTO_SERVICES);
+  const [servicesList, setServicesList] = useState<AutoService[]>([]);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [manualServiceSlug, setManualServiceSlug] = useState<string | null>(null);
   const [bookingTime, setBookingTime] = useState("10:00 AM");

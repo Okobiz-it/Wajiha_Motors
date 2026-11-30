@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { CARS } from "@/data/cars";
 import type { Car } from "@/data/types";
 import { CarCard } from "@/components/cards/CarCard";
 
-export function FeaturedCarsSection({ cars = CARS }: { cars?: Car[] }) {
+export function FeaturedCarsSection({ cars = [] }: { cars?: Car[] }) {
   const featured = cars.filter((c) => c.featured);
   const featuredCars = (featured.length > 0 ? featured : cars).slice(0, 6);
 

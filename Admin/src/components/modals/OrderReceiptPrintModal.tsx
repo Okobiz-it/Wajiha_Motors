@@ -1,0 +1,361 @@
+"use client";
+
+import Image from "next/image";
+import { CheckCircle2, Printer, ShieldCheck, X } from "lucide-react";
+import type { AdminOrder, OrderItem, SiteSettings } from "@/types/admin";
+
+interface OrderReceiptPrintModalProps {
+  order: AdminOrder;
+  settings: SiteSettings;
+  onClose: () => void;
+}
+
+function parseFallbackItems(order: AdminOrder): OrderItem[] {
+  if (order.items && order.items.length > 0) return order.items;
+  const parts = order.itemsSummary
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (parts.length === 0) {
+    return [
+      {
+        name: "Auto Parts / Accessories Order",
+        quantity: 1,
+        unitPrice: order.subtotal ?? order.total,
+        total: order.subtotal ?? order.total,
+      },
+    ];
+  }
+
+  const approxSubtotal =
+    order.subtotal ??
+    Math.max(0, order.total - (order.deliveryFee ?? (order.zone === "Inside Dhaka" ? 60 : 120)));
+
+  return parts.map((raw, idx) => {
+    const match = raw.match(/^(.*?)\s*\(x(\d+)\)$/i);
+    const name = match ? match[1].trim() : raw;
+    const qty = match ? Math.max(1, Number(match[2])) : 1;
+    const lineTotal = parts.length === 1 ? approxSubtotal : idx === 0 ? approxSubtotal : 0;
+    return {
+      name,
+      quantity: qty,
+      unitPrice: qty > 0 ? lineTotal / qty : lineTotal,
+      total: lineTotal,
+    };
+  });
+}
+
+function formatBDT(amount: number) {
+  return `৳${amount.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+/**
+ * Senior graphic designer printable payment receipt for verified (OK) orders.
+ */
+export function OrderReceiptPrintModal({
+  order,
+  settings,
+  onClose,
+}: OrderReceiptPrintModalProps) {
+  const lineItems = parseFallbackItems(order);
+  const deliveryFee =
+    order.deliveryFee ?? (order.zone === "Inside Dhaka" ? settings.insideDhakaFee : settings.outsideDhakaFee);
+  const discount = order.discountAmount ?? 0;
+  const subtotal =
+    order.subtotal ?? Math.max(0, order.total + discount - deliveryFee);
+
+  const isBkash = order.paymentMethod === "bKash";
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Payment Receipt ${order.id}`}
+      className="fixed inset-0 z-50 bg-[#062A53]/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto print:bg-white print:p-0"
+    >
+      <div className="w-full max-w-3xl bg-white rounded-[4px] border border-[#DCE3EC] shadow-2xl overflow-hidden my-auto">
+        {/* Top Modal Bar (hidden in print) */}
+        <div className="bg-[#062A53] text-white px-5 py-3.5 flex items-center justify-between print:hidden">
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+            <span className="font-heading text-sm font-bold uppercase tracking-wider">
+              Verified Payment Receipt Preview — {order.id}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="h-9 px-4 rounded-[4px] bg-[#D91E2A] hover:bg-[#B91C1C] text-white font-heading font-bold text-xs uppercase tracking-wide inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Print Receipt</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close receipt preview"
+              className="p-1.5 rounded-[4px] hover:bg-white/15 cursor-pointer"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Printable Document Body */}
+        <div id="wm-printable-receipt" className="bg-white text-[#062A53]">
+          {/* Signature Tricolor Brand Strip */}
+          <div className="h-2 w-full bg-gradient-to-r from-[#0054A6] via-[#062A53] to-[#D91E2A]" />
+
+          <div className="p-7 sm:p-9 space-y-6">
+            {/* Masthead */}
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-6 border-b-2 border-[#062A53]/15">
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-3">
+                  <Image
+                    src="/images/wm-logo.png"
+                    alt={settings.brandName}
+                    width={180}
+                    height={52}
+                    className="h-11 w-auto object-contain"
+                  />
+                </div>
+                <div className="text-[11px] text-slate-600 leading-relaxed max-w-sm">
+                  <p className="font-bold text-[#062A53] uppercase tracking-wider">
+                    {settings.brandName} — Genuine Auto Parts &amp; Accessories
+                  </p>
+                  <p>{settings.address}</p>
+                  <p className="font-medium text-[#0054A6] mt-0.5">
+                    Hotline: {settings.hotline} &bull; Email: {settings.email}
+                  </p>
+                </div>
+              </div>
+
+              {/* Right Receipt Metadata + Official Stamp */}
+              <div className="sm:text-right space-y-2 relative">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[4px] bg-emerald-50 border border-emerald-300 text-emerald-700 text-[11px] font-extrabold uppercase tracking-widest">
+                  <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Payment Verified &bull; OK</span>
+                </div>
+                <h1 className="font-heading text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-[#062A53]">
+                  Payment Receipt
+                </h1>
+                <div className="text-xs text-slate-600 space-y-0.5 tabular-nums">
+                  <p>
+                    Receipt No:{" "}
+                    <span className="font-mono font-bold text-[#0054A6]">
+                      RCP-{order.id.replace(/^[A-Z]+-/, "")}
+                    </span>
+                  </p>
+                  <p>
+                    Order ID:{" "}
+                    <span className="font-mono font-bold text-[#062A53]">{order.id}</span>
+                  </p>
+                  <p>Order Date: {order.createdAt}</p>
+                  {order.verifiedAt && (
+                    <p>Verified: {order.verifiedAt.slice(0, 10)}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Customer & Payment Verification Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA]/80 p-4 space-y-1.5">
+                <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#0054A6]">
+                  Billed &amp; Shipped To
+                </p>
+                <p className="font-heading text-base font-extrabold text-[#062A53]">
+                  {order.customerName}
+                </p>
+                <p className="text-xs font-semibold text-slate-700 tabular-nums">
+                  Mobile: {order.phone}
+                </p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {order.address ? `${order.address}, ` : ""}
+                  {order.area}
+                  {order.division ? `, ${order.division}` : ""}
+                </p>
+                <span className="inline-block mt-1 px-2 py-0.5 rounded-[4px] bg-white border border-[#DCE3EC] text-[10px] font-bold uppercase text-slate-600">
+                  Delivery Zone: {order.zone}
+                </span>
+              </div>
+
+              <div className="rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA]/80 p-4 space-y-2">
+                <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#0054A6]">
+                  Mobile Banking Verification
+                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs text-slate-600">Method:</span>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-[4px] text-xs font-extrabold uppercase tracking-wide ${
+                      isBkash
+                        ? "bg-[#E2136E]/10 text-[#E2136E] border border-[#E2136E]/30"
+                        : "bg-[#F15A22]/10 text-[#F15A22] border border-[#F15A22]/30"
+                    }`}
+                  >
+                    {order.paymentMethod}
+                  </span>
+                </div>
+                {order.walletNumber && (
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="text-slate-600">Sender Wallet:</span>
+                    <span className="font-mono font-bold text-[#062A53]">{order.walletNumber}</span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-slate-600">Transaction ID:</span>
+                  <span className="font-mono font-extrabold text-[#0054A6] bg-white px-2 py-0.5 rounded-[4px] border border-[#DCE3EC]">
+                    {order.trxId}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-slate-600">Merchant Account:</span>
+                  <span className="font-mono text-slate-700">
+                    {isBkash ? settings.bkashMerchant : settings.nagadMerchant}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Line Items Table */}
+            <div className="border border-[#DCE3EC] rounded-[4px] overflow-hidden">
+              <table className="w-full text-xs text-left border-collapse">
+                <thead className="bg-[#062A53] text-white uppercase tracking-wider text-[10px]">
+                  <tr>
+                    <th className="py-2.5 px-3 w-10 text-center">#</th>
+                    <th className="py-2.5 px-3">Item Description</th>
+                    <th className="py-2.5 px-3 w-16 text-center">Qty</th>
+                    <th className="py-2.5 px-3 text-right">Unit Price</th>
+                    <th className="py-2.5 px-3 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#DCE3EC]">
+                  {lineItems.map((item, idx) => (
+                    <tr key={`${item.name}-${idx}`} className={idx % 2 === 0 ? "bg-white" : "bg-[#F5F7FA]/60"}>
+                      <td className="py-3 px-3 text-center text-slate-500 font-mono">{idx + 1}</td>
+                      <td className="py-3 px-3">
+                        <p className="font-bold text-[#062A53]">{item.name}</p>
+                        {(item.sku || item.category) && (
+                          <p className="text-[10px] text-slate-500 mt-0.5">
+                            {item.sku ? `SKU: ${item.sku}` : ""}
+                            {item.sku && item.category ? " • " : ""}
+                            {item.category || ""}
+                          </p>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 text-center font-bold tabular-nums">{item.quantity}</td>
+                      <td className="py-3 px-3 text-right tabular-nums text-slate-700">
+                        {item.unitPrice > 0 ? formatBDT(item.unitPrice) : "Included"}
+                      </td>
+                      <td className="py-3 px-3 text-right font-bold tabular-nums text-[#062A53]">
+                        {item.total > 0 ? formatBDT(item.total) : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Bottom Summary & Authorization */}
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-end pt-2">
+              {/* Left Warranty + Seal */}
+              <div className="sm:col-span-7 space-y-4">
+                <div className="flex items-center gap-4">
+                  {/* Designer SVG Paid Seal */}
+                  <svg
+                    viewBox="0 0 96 96"
+                    className="w-20 h-20 shrink-0 -rotate-12 select-none"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="48"
+                      cy="48"
+                      r="43"
+                      fill="none"
+                      stroke="#10B981"
+                      strokeWidth="2.5"
+                      strokeDasharray="4 2"
+                    />
+                    <circle cx="48" cy="48" r="36" fill="none" stroke="#10B981" strokeWidth="1.5" />
+                    <text
+                      x="48"
+                      y="43"
+                      textAnchor="middle"
+                      fill="#047857"
+                      fontSize="12"
+                      fontWeight="900"
+                      letterSpacing="1.5"
+                    >
+                      PAID
+                    </text>
+                    <text
+                      x="48"
+                      y="57"
+                      textAnchor="middle"
+                      fill="#047857"
+                      fontSize="8.5"
+                      fontWeight="800"
+                      letterSpacing="0.8"
+                    >
+                      VERIFIED OK
+                    </text>
+                  </svg>
+
+                  <div className="text-[11px] text-slate-500 leading-relaxed space-y-1">
+                    <p className="font-bold text-[#062A53]">100% Genuine OEM Assurance</p>
+                    <p>
+                      Thank you for shopping with WAJIAH MOTORS. Please retain this verified digital
+                      receipt for courier handover and OEM warranty claims.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-dashed border-[#DCE3EC] flex items-center justify-between text-[11px] text-slate-500 max-w-xs">
+                  <span>Authorized Signature (Accounts)</span>
+                  <span className="font-heading font-bold text-[#062A53]">WAJIAH MOTORS</span>
+                </div>
+              </div>
+
+              {/* Right Totals Breakdown */}
+              <div className="sm:col-span-5 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] p-4 space-y-2 text-xs tabular-nums">
+                <div className="flex justify-between text-slate-600">
+                  <span>Items Subtotal</span>
+                  <span className="font-semibold text-[#062A53]">{formatBDT(subtotal)}</span>
+                </div>
+                {discount > 0 && (
+                  <div className="flex justify-between text-emerald-700">
+                    <span>Discount Savings</span>
+                    <span className="font-semibold">-{formatBDT(discount)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between text-slate-600">
+                  <span>Delivery Charge ({order.zone})</span>
+                  <span className="font-semibold text-[#062A53]">{formatBDT(deliveryFee)}</span>
+                </div>
+                <div className="pt-2.5 mt-1 border-t-2 border-[#062A53]/20 flex justify-between items-baseline">
+                  <span className="font-heading text-sm font-extrabold uppercase text-[#062A53]">
+                    Total Paid
+                  </span>
+                  <span className="font-heading text-xl font-extrabold text-[#D91E2A]">
+                    {formatBDT(order.total)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Accent Footer */}
+          <div className="bg-[#F5F7FA] border-t border-[#DCE3EC] px-7 py-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500">
+            <span>Generated by WAJIAH MOTORS Admin Control Desk</span>
+            <span>wajiahmotors.com &bull; Tejgaon I/A, Dhaka-1208</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

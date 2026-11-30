@@ -3,19 +3,47 @@ import { promises as fs } from "fs";
 import path from "path";
 import sharp from "sharp";
 
-function isCloudinaryConfigured(): boolean {
-  return Boolean(
+function getCloudinaryCredentials() {
+  if (
     process.env.CLOUDINARY_CLOUD_NAME &&
-      process.env.CLOUDINARY_API_KEY &&
-      process.env.CLOUDINARY_API_SECRET
-  );
+    process.env.CLOUDINARY_API_KEY &&
+    process.env.CLOUDINARY_API_SECRET
+  ) {
+    return {
+      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+      api_key: process.env.CLOUDINARY_API_KEY,
+      api_secret: process.env.CLOUDINARY_API_SECRET,
+    };
+  }
+
+  const rawUrl = process.env.CLOUDINARY_URL?.trim();
+  if (rawUrl && rawUrl.startsWith("cloudinary://")) {
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.hostname && parsed.username && parsed.password) {
+        return {
+          cloud_name: decodeURIComponent(parsed.hostname),
+          api_key: decodeURIComponent(parsed.username),
+          api_secret: decodeURIComponent(parsed.password),
+        };
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
+}
+
+function isCloudinaryConfigured(): boolean {
+  return Boolean(getCloudinaryCredentials());
 }
 
 function configureCloudinary() {
+  const creds = getCloudinaryCredentials();
+  if (!creds) return;
   cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
+    ...creds,
     secure: true,
   });
 }

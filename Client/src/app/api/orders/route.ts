@@ -29,13 +29,15 @@ export async function POST(request: NextRequest) {
       area: String(body.area || "").trim(),
       address: body.address ? String(body.address).trim() : undefined,
       paymentMethod: body.paymentMethod === "Nagad" ? "Nagad" : "bKash",
+      walletNumber: body.walletNumber ? String(body.walletNumber).trim() : undefined,
       trxId,
       itemsSummary: String(body.itemsSummary || "").trim(),
+      items: Array.isArray(body.items) ? body.items : undefined,
       subtotal: typeof body.subtotal === "number" ? body.subtotal : undefined,
       discountAmount: typeof body.discountAmount === "number" ? body.discountAmount : undefined,
       deliveryFee: typeof body.deliveryFee === "number" ? body.deliveryFee : undefined,
       total: Number(body.total || 0),
-      status: "PENDING_VERIFICATION",
+      status: "PENDING",
       createdAt: new Date().toISOString().slice(0, 10),
     };
 

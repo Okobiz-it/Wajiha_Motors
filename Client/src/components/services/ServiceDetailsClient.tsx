@@ -12,7 +12,6 @@ import {
   PhoneCall,
 } from "lucide-react";
 import type { AutoService } from "@/data/types";
-import { AUTO_SERVICES } from "@/data/services";
 import { useFixTurbo } from "@/context/FixTurboContext";
 import { ServiceCard } from "@/components/cards/ServiceCard";
 
@@ -21,7 +20,10 @@ interface ServiceDetailsClientProps {
   otherServices?: AutoService[];
 }
 
-export function ServiceDetailsClient({ service, otherServices }: ServiceDetailsClientProps) {
+export function ServiceDetailsClient({
+  service,
+  otherServices = [],
+}: ServiceDetailsClientProps) {
   const { openBookingModal } = useFixTurbo();
   const [activeImageIdx, setActiveImageIdx] = useState(0);
 
@@ -33,8 +35,7 @@ export function ServiceDetailsClient({ service, otherServices }: ServiceDetailsC
   const nextImage = () =>
     setActiveImageIdx((i) => (i === galleryImages.length - 1 ? 0 : i + 1));
 
-  const relatedServices =
-    otherServices ?? AUTO_SERVICES.filter((s) => s.id !== service.id).slice(0, 3);
+  const relatedServices = otherServices.slice(0, 3);
 
   return (
     <div className="bg-white">

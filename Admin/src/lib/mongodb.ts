@@ -1,3 +1,4 @@
+import dns from "dns";
 import mongoose from "mongoose";
 
 interface CachedMongoose {
@@ -26,6 +27,13 @@ export async function connectMongo(): Promise<typeof mongoose | null> {
   if (!uri || !uri.trim()) return null;
 
   if (cached.conn) return cached.conn;
+  if (uri.startsWith("mongodb+srv://")) {
+    try {
+      dns.setServers(["8.8.8.8", "1.1.1.1"]);
+    } catch {
+      // ignore if restricted environment
+    }
+  }
   if (!cached.promise) {
     cached.promise = mongoose.connect(uri, {
       bufferCommands: false,

@@ -129,6 +129,19 @@ export interface AdminInquiry {
   createdAt: string;
 }
 
+export interface OrderItem {
+  id?: string;
+  name: string;
+  sku?: string;
+  category?: string;
+  quantity: number;
+  unitPrice: number;
+  mrp?: number;
+  total: number;
+}
+
+export type OrderStatus = "PENDING" | "OK" | "DECLINED";
+
 export interface AdminOrder {
   id: string;
   customerName: string;
@@ -138,13 +151,16 @@ export interface AdminOrder {
   area: string;
   address?: string;
   paymentMethod: "bKash" | "Nagad";
+  walletNumber?: string;
   trxId: string;
   itemsSummary: string;
+  items?: OrderItem[];
   subtotal?: number;
   discountAmount?: number;
   deliveryFee?: number;
   total: number;
-  status: "PENDING_VERIFICATION" | "DISPATCHED" | "DELIVERED";
+  status: OrderStatus;
+  verifiedAt?: string;
   createdAt: string;
 }
 

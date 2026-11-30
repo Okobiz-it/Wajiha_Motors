@@ -10,15 +10,7 @@ export interface HeroSlide {
   image: string;
 }
 
-const DEFAULT_SLIDES: HeroSlide[] = [
-  {
-    id: "slide-1",
-    title: "ওয়াজিহা মোটরস - সার্ভিস, জেনুইন পার্টস ও এক্সপার্ট কেয়ার",
-    image: "/images/hero-banner.jpg",
-  },
-];
-
-export function HeroBannerSlider({ slides = DEFAULT_SLIDES }: { slides?: HeroSlide[] }) {
+export function HeroBannerSlider({ slides = [] }: { slides?: HeroSlide[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -31,6 +23,8 @@ export function HeroBannerSlider({ slides = DEFAULT_SLIDES }: { slides?: HeroSli
     }, 4500);
     return () => clearInterval(timer);
   }, [paused, count]);
+
+  if (count === 0) return null;
 
   const prev = () => setIndex((i) => (i - 1 + count) % count);
   const next = () => setIndex((i) => (i + 1) % count);

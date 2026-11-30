@@ -80,7 +80,7 @@ export function CarsTableSection({
                   .includes(searchTerm.toLowerCase())
               )
               .map((car) => {
-                const thumb = car.thumbnail || car.image || car.images?.[0] || "/images/hero-banner.jpg";
+                const thumb = car.thumbnail || car.image || car.images?.[0] || "/images/wm-icon.png";
                 return (
                   <tr key={car.id} className="hover:bg-[#F5F7FA]">
                     <td className="py-3 px-4">
@@ -227,7 +227,7 @@ export function PartsTableSection({
                   .includes(searchTerm.toLowerCase())
               )
               .map((item) => {
-                const thumb = item.thumbnail || item.image || item.images?.[0] || "/images/hero-banner.jpg";
+                const thumb = item.thumbnail || item.image || item.images?.[0] || "/images/wm-icon.png";
                 return (
                   <tr key={item.id} className="hover:bg-[#F5F7FA]">
                     <td className="py-3 px-4">
@@ -331,7 +331,7 @@ export function ServicesGridSection({
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {db.services.map((srv) => {
-          const thumb = srv.thumbnail || srv.image || srv.images?.[0] || "/images/hero-banner.jpg";
+          const thumb = srv.thumbnail || srv.image || srv.images?.[0] || "/images/wm-icon.png";
           return (
             <div
               key={srv.id}

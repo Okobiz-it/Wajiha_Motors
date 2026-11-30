@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { Barlow, Inter } from "next/font/google";
 import "./globals.css";
 

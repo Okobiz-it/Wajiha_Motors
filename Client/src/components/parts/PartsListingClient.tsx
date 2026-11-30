@@ -8,22 +8,11 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { CAR_PARTS } from "@/data/parts";
 import type { CarPart, PartCategory, StoreBrand, StoreCategory } from "@/data/types";
 import { PartCard } from "@/components/cards/PartCard";
 import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 
-const DEFAULT_CATEGORIES: PartCategory[] = [
-  "Wheels & Tires",
-  "Brakes & Rotors",
-  "Headlights & Lighting",
-  "Fluids & Chemicals",
-  "Suspension",
-  "Interiors",
-];
-
-const DEFAULT_BRANDS = ["Brembo", "BBS", "OSRAM", "Mobil 1", "Michelin", "Bilstein", "Bosch", "WeatherTech"];
 const MAKES = ["Toyota", "BMW", "Honda", "Ford", "Mercedes", "Nissan"];
 const PAGE_SIZE = 9;
 
@@ -34,7 +23,7 @@ interface PartsListingClientProps {
 }
 
 export function PartsListingClient({
-  parts = CAR_PARTS,
+  parts = [],
   categories = [],
   brands = [],
 }: PartsListingClientProps) {
@@ -42,21 +31,15 @@ export function PartsListingClient({
   const router = useRouter();
 
   const categoryList = useMemo(() => {
-    if (categories.length > 0) {
-      const fromAdmin = categories.filter((c) => c.active && c.vertical === "Parts").map((c) => c.name);
-      return Array.from(new Set([...fromAdmin, ...parts.map((p) => p.category)]));
-    }
-    return Array.from(new Set([...DEFAULT_CATEGORIES, ...parts.map((p) => p.category)]));
+    const fromAdmin = categories.filter((c) => c.active && c.vertical === "Parts").map((c) => c.name);
+    return Array.from(new Set([...fromAdmin, ...parts.map((p) => p.category)]));
   }, [categories, parts]);
 
   const brandList = useMemo(() => {
-    if (brands.length > 0) {
-      const fromAdmin = brands
-        .filter((b) => b.active && (b.type === "Parts" || b.type === "Vehicles & Parts" || b.type === "All"))
-        .map((b) => b.name);
-      return Array.from(new Set([...fromAdmin, ...parts.map((p) => p.brand)]));
-    }
-    return Array.from(new Set([...DEFAULT_BRANDS, ...parts.map((p) => p.brand)]));
+    const fromAdmin = brands
+      .filter((b) => b.active && (b.type === "Parts" || b.type === "Vehicles & Parts" || b.type === "All"))
+      .map((b) => b.name);
+    return Array.from(new Set([...fromAdmin, ...parts.map((p) => p.brand)]));
   }, [brands, parts]);
 
   const sliderMax = useMemo(
