@@ -1,18 +1,27 @@
 "use client";
 
+import Image from "next/image";
 import { FormEvent, useState } from "react";
-import { Trash2, X } from "lucide-react";
-import type { AdminBrand, AdminCategory, AdminDatabase } from "@/types/admin";
+import { Check, Pencil, Trash2, X } from "lucide-react";
+import type {
+  AdminBodyType,
+  AdminBrand,
+  AdminCategory,
+  AdminDatabase,
+} from "@/types/admin";
+import { deleteUploadedMedia, SingleImageUploader } from "../ui/ImageUploader";
 
-interface CategoriesSectionProps {
+interface CategoriesAndBrandsProps {
   db: AdminDatabase;
   persistDb: (next: AdminDatabase, message: string) => void;
 }
 
-export function CategoriesSection({ db, persistDb }: CategoriesSectionProps) {
+export function CategoriesSection({ db, persistDb }: CategoriesAndBrandsProps) {
   const [newCatName, setNewCatName] = useState("");
-  const [newCatVertical, setNewCatVertical] = useState<"Cars" | "Parts" | "Services">("Parts");
-  const [subInputs, setSubInputs] = useState<Record<string, string>>({});
+  const [newCatVertical, setNewCatVertical] = useState<"Cars" | "Parts" | "Accessories" | "Services">("Parts");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editVertical, setEditVertical] = useState<"Cars" | "Parts" | "Accessories" | "Services">("Parts");
 
   const handleAddCategory = (e: FormEvent) => {
     e.preventDefault();
@@ -29,23 +38,13 @@ export function CategoriesSection({ db, persistDb }: CategoriesSectionProps) {
     setNewCatName("");
   };
 
-  const handleAddSubcategory = (catId: string) => {
-    const val = (subInputs[catId] || "").trim();
-    if (!val) return;
+  const handleSaveEdit = (catId: string) => {
+    if (!editName.trim()) return;
     const categories = db.categories.map((c) =>
-      c.id === catId && !c.subcategories.includes(val)
-        ? { ...c, subcategories: [...c.subcategories, val] }
-        : c
+      c.id === catId ? { ...c, name: editName.trim(), vertical: editVertical } : c
     );
-    persistDb({ ...db, categories }, `Subcategory "${val}" added.`);
-    setSubInputs((prev) => ({ ...prev, [catId]: "" }));
-  };
-
-  const handleRemoveSubcategory = (catId: string, sub: string) => {
-    const categories = db.categories.map((c) =>
-      c.id === catId ? { ...c, subcategories: c.subcategories.filter((s) => s !== sub) } : c
-    );
-    persistDb({ ...db, categories }, `Subcategory "${sub}" removed.`);
+    persistDb({ ...db, categories }, "Category updated.");
+    setEditingId(null);
   };
 
   return (
@@ -56,28 +55,29 @@ export function CategoriesSection({ db, persistDb }: CategoriesSectionProps) {
       >
         <div className="flex-1 min-w-[200px]">
           <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-            New Category Name
+            Category Name *
           </label>
           <input
             required
             value={newCatName}
             onChange={(e) => setNewCatName(e.target.value)}
-            placeholder="e.g. Suspension & Steering"
+            placeholder="e.g. Brakes & Rotors / Interiors"
             className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
           />
         </div>
         <div>
-          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-            Vertical
-          </label>
+          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Vertical</label>
           <select
             value={newCatVertical}
-            onChange={(e) => setNewCatVertical(e.target.value as "Cars" | "Parts" | "Services")}
+            onChange={(e) =>
+              setNewCatVertical(e.target.value as "Cars" | "Parts" | "Accessories" | "Services")
+            }
             className="h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm"
           >
-            <option value="Cars">Cars</option>
-            <option value="Parts">Parts</option>
-            <option value="Services">Services</option>
+            <option value="Parts">Car Parts</option>
+            <option value="Accessories">Car Accessories</option>
+            <option value="Cars">Vehicles</option>
+            <option value="Services">Auto Services</option>
           </select>
         </div>
         <button
@@ -88,75 +88,306 @@ export function CategoriesSection({ db, persistDb }: CategoriesSectionProps) {
         </button>
       </form>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {db.categories.map((cat) => (
-          <div
-            key={cat.id}
-            className="bg-white rounded-[4px] border border-[#DCE3EC] p-5 space-y-4"
-          >
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#DCE3EC]">
-              <div>
-                <span className="px-2 py-0.5 rounded-[4px] bg-[#0054A6]/10 text-[#0054A6] text-[10px] font-bold uppercase">
-                  {cat.vertical}
-                </span>
-                <h3 className="font-heading text-lg font-extrabold uppercase text-[#062A53] mt-1">
-                  {cat.name}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  persistDb(
-                    { ...db, categories: db.categories.filter((c) => c.id !== cat.id) },
-                    `Category "${cat.name}" deleted.`
-                  )
-                }
-                className="p-1.5 rounded-[4px] text-[#D91E2A] hover:bg-red-50 cursor-pointer"
-                aria-label={`Delete ${cat.name}`}
+      <div className="bg-white rounded-[4px] border border-[#DCE3EC] overflow-hidden">
+        <table className="w-full text-sm text-left">
+          <thead className="bg-[#062A53] text-white text-xs uppercase">
+            <tr>
+              <th className="py-3 px-4">Category Name</th>
+              <th className="py-3 px-4">Vertical</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#DCE3EC]">
+            {db.categories.map((cat) => (
+              <tr key={cat.id} className="hover:bg-[#F5F7FA]">
+                <td className="py-3 px-4 font-bold text-[#062A53]">
+                  {editingId === cat.id ? (
+                    <input
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      className="h-9 px-2.5 rounded-[4px] border border-[#0054A6] text-sm w-full max-w-xs"
+                    />
+                  ) : (
+                    cat.name
+                  )}
+                </td>
+                <td className="py-3 px-4">
+                  {editingId === cat.id ? (
+                    <select
+                      value={editVertical}
+                      onChange={(e) =>
+                        setEditVertical(
+                          e.target.value as "Cars" | "Parts" | "Accessories" | "Services"
+                        )
+                      }
+                      className="h-9 px-2.5 rounded-[4px] border border-[#0054A6] bg-white text-xs"
+                    >
+                      <option value="Parts">Parts</option>
+                      <option value="Accessories">Accessories</option>
+                      <option value="Cars">Cars</option>
+                      <option value="Services">Services</option>
+                    </select>
+                  ) : (
+                    <span className="px-2 py-0.5 rounded-[4px] bg-[#0054A6]/10 text-[#0054A6] text-[11px] font-bold uppercase">
+                      {cat.vertical}
+                    </span>
+                  )}
+                </td>
+                <td className="py-3 px-4 text-right space-x-1.5">
+                  {editingId === cat.id ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleSaveEdit(cat.id)}
+                        className="p-1.5 rounded-[4px] bg-emerald-600 text-white cursor-pointer"
+                        aria-label="Save category"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(null)}
+                        className="p-1.5 rounded-[4px] border border-[#DCE3EC] text-slate-500 cursor-pointer"
+                        aria-label="Cancel edit"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingId(cat.id);
+                          setEditName(cat.name);
+                          setEditVertical(cat.vertical);
+                        }}
+                        className="p-1.5 rounded-[4px] border border-[#DCE3EC] text-[#062A53] hover:border-[#0054A6] cursor-pointer"
+                        aria-label={`Edit ${cat.name}`}
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          persistDb(
+                            { ...db, categories: db.categories.filter((c) => c.id !== cat.id) },
+                            `Category "${cat.name}" deleted.`
+                          )
+                        }
+                        className="p-1.5 rounded-[4px] border border-[#DCE3EC] text-[#D91E2A] hover:bg-red-50 cursor-pointer"
+                        aria-label={`Delete ${cat.name}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+export function BrandsSection({ db, persistDb }: CategoriesAndBrandsProps) {
+  const [name, setName] = useState("");
+  const [logo, setLogo] = useState("");
+  const [tagline, setTagline] = useState("");
+  const [country, setCountry] = useState("Japan");
+  const [type, setType] = useState<AdminBrand["type"]>("All");
+  const [showOnHome, setShowOnHome] = useState(true);
+  const [editingBrandId, setEditingBrandId] = useState<string | null>(null);
+
+  const resetForm = () => {
+    setEditingBrandId(null);
+    setName("");
+    setLogo("");
+    setTagline("");
+    setCountry("Japan");
+    setType("All");
+    setShowOnHome(true);
+  };
+
+  const handleSaveBrand = (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    if (editingBrandId) {
+      const brands = db.brands.map((b) =>
+        b.id === editingBrandId
+          ? { ...b, name: name.trim(), logo, tagline: tagline.trim(), country, type, showOnHome }
+          : b
+      );
+      persistDb({ ...db, brands }, `Brand "${name.trim()}" updated.`);
+    } else {
+      const brand: AdminBrand = {
+        id: `brd-${Date.now()}`,
+        name: name.trim(),
+        logo,
+        tagline: tagline.trim() || "Genuine Partner",
+        country: country.trim() || "Global",
+        type,
+        showOnHome,
+        active: true,
+      };
+      persistDb({ ...db, brands: [...db.brands, brand] }, `Brand "${brand.name}" created.`);
+    }
+    resetForm();
+  };
+
+  const handleDeleteBrand = async (brand: AdminBrand) => {
+    await persistDb(
+      { ...db, brands: db.brands.filter((b) => b.id !== brand.id) },
+      `Brand "${brand.name}" deleted.`
+    );
+    if (brand.logo) await deleteUploadedMedia(brand.logo);
+  };
+
+  return (
+    <div className="space-y-6">
+      <form
+        onSubmit={handleSaveBrand}
+        className="bg-white rounded-[4px] border border-[#DCE3EC] p-5 space-y-4"
+      >
+        <div className="flex items-center justify-between">
+          <h3 className="font-heading text-base font-extrabold uppercase text-[#062A53]">
+            {editingBrandId ? "Edit Brand & Logo" : "Add Brand / Homepage Partner Logo"}
+          </h3>
+          {editingBrandId && (
+            <button
+              type="button"
+              onClick={resetForm}
+              className="text-xs font-bold text-slate-500 hover:text-[#D91E2A] cursor-pointer"
+            >
+              Cancel Edit
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-4">
+            <SingleImageUploader
+              label="Brand Logo Image"
+              ratioHint="Square / Wide PNG/WebP"
+              folder="brands"
+              maxWidth={600}
+              previewAspect="aspect-[16/9]"
+              value={logo}
+              onChange={setLogo}
+            />
+          </div>
+
+          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                Brand Name *
+              </label>
+              <input
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. TOYOTA / EICHER / TATA"
+                className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                Scope
+              </label>
+              <select
+                value={type}
+                onChange={(e) => setType(e.target.value as AdminBrand["type"])}
+                className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm"
               >
-                <Trash2 className="w-4 h-4" />
+                <option value="All">All (Vehicles, Parts &amp; Accessories)</option>
+                <option value="Vehicles">Vehicles Only</option>
+                <option value="Parts">Parts Only</option>
+                <option value="Accessories">Accessories Only</option>
+                <option value="Vehicles & Parts">Vehicles &amp; Parts</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                Origin Country
+              </label>
+              <input
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
+              />
+            </div>
+
+            <div className="flex items-end">
+              <label className="flex items-center gap-2 h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] w-full cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showOnHome}
+                  onChange={(e) => setShowOnHome(e.target.checked)}
+                  className="w-4 h-4 accent-[#0054A6]"
+                />
+                <span className="text-xs font-bold text-[#062A53]">Show in জনপ্রিয় ব্র্যান্ডসমূহ</span>
+              </label>
+            </div>
+
+            <div className="sm:col-span-2 flex justify-end">
+              <button
+                type="submit"
+                className="h-10 px-6 rounded-[4px] bg-[#0054A6] hover:bg-[#062A53] text-white font-heading font-bold text-xs uppercase tracking-wider cursor-pointer"
+              >
+                {editingBrandId ? "Save Brand Changes" : "+ Add Brand"}
               </button>
             </div>
+          </div>
+        </div>
+      </form>
 
-            <div className="space-y-2">
-              <p className="text-[11px] font-bold uppercase text-slate-400">
-                Subcategories ({cat.subcategories.length})
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {cat.subcategories.map((sub) => (
-                  <span
-                    key={sub}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[#F5F7FA] border border-[#DCE3EC] text-xs font-semibold text-[#062A53]"
-                  >
-                    <span>{sub}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveSubcategory(cat.id, sub)}
-                      aria-label={`Remove ${sub}`}
-                      className="text-slate-400 hover:text-[#D91E2A] cursor-pointer"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </span>
-                ))}
-              </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        {db.brands.map((brand) => (
+          <div
+            key={brand.id}
+            className="bg-white rounded-[4px] border border-[#DCE3EC] p-4 flex flex-col items-center text-center gap-3"
+          >
+            <div className="relative w-24 h-14 bg-[#F5F7FA] rounded-[4px] border border-[#DCE3EC] flex items-center justify-center overflow-hidden p-1.5">
+              {brand.logo ? (
+                <Image src={brand.logo} alt={brand.name} fill sizes="96px" className="object-contain p-1" />
+              ) : (
+                <span className="font-heading font-extrabold text-xs text-[#0054A6]">
+                  {brand.name}
+                </span>
+              )}
             </div>
-
-            <div className="flex gap-2 pt-2">
-              <input
-                value={subInputs[cat.id] || ""}
-                onChange={(e) =>
-                  setSubInputs((prev) => ({ ...prev, [cat.id]: e.target.value }))
-                }
-                placeholder="Add subcategory..."
-                className="flex-1 h-9 px-3 rounded-[4px] border border-[#DCE3EC] text-xs"
-              />
+            <div className="min-w-0 w-full">
+              <p className="font-heading font-bold text-sm text-[#062A53] truncate">{brand.name}</p>
+              <p className="text-[11px] text-slate-400">{brand.type}</p>
+            </div>
+            <div className="flex items-center gap-1.5 pt-2 border-t border-[#DCE3EC] w-full justify-center">
               <button
                 type="button"
-                onClick={() => handleAddSubcategory(cat.id)}
-                className="h-9 px-3 rounded-[4px] bg-[#062A53] hover:bg-[#0054A6] text-white text-xs font-bold uppercase cursor-pointer"
+                onClick={() => {
+                  setEditingBrandId(brand.id);
+                  setName(brand.name);
+                  setLogo(brand.logo || "");
+                  setTagline(brand.tagline || "");
+                  setCountry(brand.country);
+                  setType(brand.type);
+                  setShowOnHome(brand.showOnHome ?? true);
+                }}
+                className="p-1.5 rounded-[4px] border border-[#DCE3EC] text-[#062A53] hover:border-[#0054A6] cursor-pointer"
+                aria-label={`Edit ${brand.name}`}
               >
-                Add
+                <Pencil className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteBrand(brand)}
+                className="p-1.5 rounded-[4px] border border-[#DCE3EC] text-[#D91E2A] hover:bg-red-50 cursor-pointer"
+                aria-label={`Delete ${brand.name}`}
+              >
+                <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
@@ -166,116 +397,126 @@ export function CategoriesSection({ db, persistDb }: CategoriesSectionProps) {
   );
 }
 
-export function BrandsSection({ db, persistDb }: CategoriesSectionProps) {
-  const [newBrandName, setNewBrandName] = useState("");
-  const [newBrandCountry, setNewBrandCountry] = useState("Japan");
-  const [newBrandType, setNewBrandType] = useState<"Vehicles" | "Parts" | "Vehicles & Parts">(
-    "Vehicles & Parts"
-  );
+export function BodyTypesSection({ db, persistDb }: CategoriesAndBrandsProps) {
+  const [newName, setNewName] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
 
-  const handleAddBrand = (e: FormEvent) => {
+  const handleAdd = (e: FormEvent) => {
     e.preventDefault();
-    if (!newBrandName.trim()) return;
-    const brand: AdminBrand = {
-      id: `brd-${Date.now()}`,
-      name: newBrandName.trim(),
-      country: newBrandCountry.trim() || "Global",
-      type: newBrandType,
+    if (!newName.trim()) return;
+    const bt: AdminBodyType = {
+      id: `bt-${Date.now()}`,
+      name: newName.trim(),
       active: true,
     };
-    persistDb({ ...db, brands: [...db.brands, brand] }, `Brand "${brand.name}" added.`);
-    setNewBrandName("");
+    persistDb({ ...db, bodyTypes: [...db.bodyTypes, bt] }, `Body Type "${bt.name}" created.`);
+    setNewName("");
+  };
+
+  const handleSaveEdit = (id: string) => {
+    if (!editName.trim()) return;
+    const bodyTypes = db.bodyTypes.map((b) =>
+      b.id === id ? { ...b, name: editName.trim() } : b
+    );
+    persistDb({ ...db, bodyTypes }, "Body type updated.");
+    setEditingId(null);
   };
 
   return (
     <div className="space-y-6">
       <form
-        onSubmit={handleAddBrand}
+        onSubmit={handleAdd}
         className="bg-white rounded-[4px] border border-[#DCE3EC] p-5 flex flex-wrap items-end gap-3"
       >
-        <div className="flex-1 min-w-[180px]">
+        <div className="flex-1 min-w-[200px]">
           <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-            Brand Name *
+            Vehicle Body Type Name *
           </label>
           <input
             required
-            value={newBrandName}
-            onChange={(e) => setNewBrandName(e.target.value)}
-            placeholder="e.g. Mitsubishi / Michelin"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="e.g. SUV, Sedan, Pickup Truck, Microbus"
             className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
           />
-        </div>
-        <div>
-          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-            Origin Country
-          </label>
-          <input
-            value={newBrandCountry}
-            onChange={(e) => setNewBrandCountry(e.target.value)}
-            placeholder="Japan"
-            className="h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-            Catalog Scope
-          </label>
-          <select
-            value={newBrandType}
-            onChange={(e) =>
-              setNewBrandType(e.target.value as "Vehicles" | "Parts" | "Vehicles & Parts")
-            }
-            className="h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm"
-          >
-            <option value="Vehicles & Parts">Vehicles &amp; Parts</option>
-            <option value="Vehicles">Vehicles</option>
-            <option value="Parts">Parts</option>
-          </select>
         </div>
         <button
           type="submit"
           className="h-10 px-5 rounded-[4px] bg-[#0054A6] hover:bg-[#062A53] text-white font-heading font-bold text-xs uppercase tracking-wider cursor-pointer"
         >
-          + Add Brand
+          + Add Body Type
         </button>
       </form>
 
-      <div className="bg-white rounded-[4px] border border-[#DCE3EC] overflow-hidden">
+      <div className="bg-white rounded-[4px] border border-[#DCE3EC] overflow-hidden max-w-2xl">
         <table className="w-full text-sm text-left">
           <thead className="bg-[#062A53] text-white text-xs uppercase">
             <tr>
-              <th className="py-3 px-4">Brand</th>
-              <th className="py-3 px-4">Origin</th>
-              <th className="py-3 px-4">Scope</th>
-              <th className="py-3 px-4">Status</th>
-              <th className="py-3 px-4 text-right">Action</th>
+              <th className="py-3 px-4">Body Type</th>
+              <th className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#DCE3EC]">
-            {db.brands.map((b) => (
-              <tr key={b.id} className="hover:bg-[#F5F7FA]">
-                <td className="py-3 px-4 font-bold text-[#062A53]">{b.name}</td>
-                <td className="py-3 px-4 text-slate-600">{b.country}</td>
-                <td className="py-3 px-4 text-xs font-semibold text-[#0054A6]">{b.type}</td>
-                <td className="py-3 px-4">
-                  <span className="px-2 py-0.5 rounded-[4px] bg-emerald-100 text-emerald-700 text-[11px] font-bold">
-                    Active
-                  </span>
+            {db.bodyTypes.map((bt) => (
+              <tr key={bt.id} className="hover:bg-[#F5F7FA]">
+                <td className="py-3 px-4 font-bold text-[#062A53]">
+                  {editingId === bt.id ? (
+                    <input
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      className="h-9 px-2.5 rounded-[4px] border border-[#0054A6] text-sm"
+                    />
+                  ) : (
+                    bt.name
+                  )}
                 </td>
-                <td className="py-3 px-4 text-right">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      persistDb(
-                        { ...db, brands: db.brands.filter((x) => x.id !== b.id) },
-                        `Brand "${b.name}" deleted.`
-                      )
-                    }
-                    className="p-1.5 rounded-[4px] text-[#D91E2A] hover:bg-red-50 cursor-pointer"
-                    aria-label={`Delete ${b.name}`}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                <td className="py-3 px-4 text-right space-x-1.5">
+                  {editingId === bt.id ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleSaveEdit(bt.id)}
+                        className="p-1.5 rounded-[4px] bg-emerald-600 text-white cursor-pointer"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(null)}
+                        className="p-1.5 rounded-[4px] border border-[#DCE3EC] text-slate-500 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingId(bt.id);
+                          setEditName(bt.name);
+                        }}
+                        className="p-1.5 rounded-[4px] border border-[#DCE3EC] text-[#062A53] hover:border-[#0054A6] cursor-pointer"
+                        aria-label={`Edit ${bt.name}`}
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          persistDb(
+                            { ...db, bodyTypes: db.bodyTypes.filter((x) => x.id !== bt.id) },
+                            `Body Type "${bt.name}" deleted.`
+                          )
+                        }
+                        className="p-1.5 rounded-[4px] border border-[#DCE3EC] text-[#D91E2A] hover:bg-red-50 cursor-pointer"
+                        aria-label={`Delete ${bt.name}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  )}
                 </td>
               </tr>
             ))}

@@ -207,16 +207,23 @@ export function CarDetailsClient({ car, relatedCars }: CarDetailsClientProps) {
           );
         })()}
 
-        {/* Terms & Conditions + Inquiry / Call CTA */}
+        {/* Terms & Conditions / Admin Rich Content + Inquiry / Call CTA */}
         <div className="pt-4 border-t border-[#DCE3EC] space-y-5">
-          <div className="space-y-1.5 text-xs text-slate-600">
-            <h3 className="font-bold text-sm text-[#062A53]">শর্তাবলি ও তথ্যাবলি:</h3>
-            <ol className="list-decimal list-inside space-y-1">
-              <li>তেজগাঁও, ঢাকার শোরুমে সরাসরি গাড়ি পরিদর্শন ও টেস্ট ড্রাইভের সুবিধা রয়েছে।</li>
-              <li>সকল গাড়ির কাগজপত্র, বিআরটিএ রেজিস্ট্রেশন ও মালিকানা সংক্রান্ত ডকুমেন্ট যাচাইকৃত।</li>
-              <li>আবেদন সাপেক্ষে ব্যাংক লোন ও কর্পোরেট ফ্লিট সুবিধা পাওয়া যাবে।</li>
-            </ol>
-          </div>
+          {car.richContent && car.richContent.trim().length > 0 ? (
+            <div
+              className="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-[#062A53] [&_ol]:list-decimal [&_ol]:list-inside [&_ol]:space-y-1 [&_ul]:list-disc [&_ul]:list-inside [&_ul]:space-y-1 [&_a]:text-[#0054A6] [&_a]:underline"
+              dangerouslySetInnerHTML={{ __html: car.richContent }}
+            />
+          ) : (
+            <div className="space-y-1.5 text-xs text-slate-600">
+              <h3 className="font-bold text-sm text-[#062A53]">শর্তাবলি ও তথ্যাবলি:</h3>
+              <ol className="list-decimal list-inside space-y-1">
+                <li>তেজগাঁও, ঢাকার শোরুমে সরাসরি গাড়ি পরিদর্শন ও টেস্ট ড্রাইভের সুবিধা রয়েছে।</li>
+                <li>সকল গাড়ির কাগজপত্র, বিআরটিএ রেজিস্ট্রেশন ও মালিকানা সংক্রান্ত ডকুমেন্ট যাচাইকৃত।</li>
+                <li>আবেদন সাপেক্ষে ব্যাংক লোন ও কর্পোরেট ফ্লিট সুবিধা পাওয়া যাবে।</li>
+              </ol>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center gap-3">
             <button

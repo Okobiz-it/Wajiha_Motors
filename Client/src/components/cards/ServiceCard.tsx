@@ -23,7 +23,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
           className="relative aspect-[16/10] bg-[#0B192C] block overflow-hidden border-b border-[#E2E8F0]"
         >
           <Image
-            src={service.image}
+            src={service.thumbnail || service.image}
             alt={service.name}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"

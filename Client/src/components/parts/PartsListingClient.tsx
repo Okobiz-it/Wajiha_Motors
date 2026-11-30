@@ -9,12 +9,12 @@ import {
   X,
 } from "lucide-react";
 import { CAR_PARTS } from "@/data/parts";
-import type { PartCategory } from "@/data/types";
+import type { CarPart, PartCategory, StoreBrand, StoreCategory } from "@/data/types";
 import { PartCard } from "@/components/cards/PartCard";
 import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 
-const CATEGORIES: PartCategory[] = [
+const DEFAULT_CATEGORIES: PartCategory[] = [
   "Wheels & Tires",
   "Brakes & Rotors",
   "Headlights & Lighting",
@@ -23,13 +23,46 @@ const CATEGORIES: PartCategory[] = [
   "Interiors",
 ];
 
-const BRANDS = ["Brembo", "BBS", "OSRAM", "Mobil 1", "Michelin", "Bilstein", "Bosch", "WeatherTech"];
+const DEFAULT_BRANDS = ["Brembo", "BBS", "OSRAM", "Mobil 1", "Michelin", "Bilstein", "Bosch", "WeatherTech"];
 const MAKES = ["Toyota", "BMW", "Honda", "Ford", "Mercedes", "Nissan"];
 const PAGE_SIZE = 9;
 
-export function PartsListingClient() {
+interface PartsListingClientProps {
+  parts?: CarPart[];
+  categories?: StoreCategory[];
+  brands?: StoreBrand[];
+}
+
+export function PartsListingClient({
+  parts = CAR_PARTS,
+  categories = [],
+  brands = [],
+}: PartsListingClientProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
+
+  const categoryList = useMemo(() => {
+    if (categories.length > 0) {
+      const fromAdmin = categories.filter((c) => c.active && c.vertical === "Parts").map((c) => c.name);
+      return Array.from(new Set([...fromAdmin, ...parts.map((p) => p.category)]));
+    }
+    return Array.from(new Set([...DEFAULT_CATEGORIES, ...parts.map((p) => p.category)]));
+  }, [categories, parts]);
+
+  const brandList = useMemo(() => {
+    if (brands.length > 0) {
+      const fromAdmin = brands
+        .filter((b) => b.active && (b.type === "Parts" || b.type === "Vehicles & Parts" || b.type === "All"))
+        .map((b) => b.name);
+      return Array.from(new Set([...fromAdmin, ...parts.map((p) => p.brand)]));
+    }
+    return Array.from(new Set([...DEFAULT_BRANDS, ...parts.map((p) => p.brand)]));
+  }, [brands, parts]);
+
+  const sliderMax = useMemo(
+    () => Math.max(1500, ...parts.map((p) => Math.ceil(p.price / 100) * 100)),
+    [parts]
+  );
 
   const initialMake = (() => {
     const m = searchParams.get("make");
@@ -43,10 +76,10 @@ export function PartsListingClient() {
   const [keyword, setKeyword] = useState(() => searchParams.get("q") || "");
   const [selectedCategories, setSelectedCategories] = useState<PartCategory[]>(() => {
     const cat = searchParams.get("category") as PartCategory | null;
-    return cat && CATEGORIES.includes(cat) ? [cat] : [];
+    return cat ? [cat] : [];
   });
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
-  const [maxPrice, setMaxPrice] = useState(1500);
+  const [maxPrice, setMaxPrice] = useState(sliderMax);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
   const [currentPage, setCurrentPage] = useState(1);
@@ -57,7 +90,7 @@ export function PartsListingClient() {
     setKeyword("");
     setSelectedCategories([]);
     setSelectedBrands([]);
-    setMaxPrice(1500);
+    setMaxPrice(sliderMax);
     setInStockOnly(false);
     setSortBy("featured");
     setCurrentPage(1);
@@ -70,7 +103,7 @@ export function PartsListingClient() {
   };
 
   const filteredParts = useMemo(() => {
-    let list = CAR_PARTS.filter((part) => {
+    let list = parts.filter((part) => {
       if (keyword.trim()) {
         const q = keyword.trim().toLowerCase();
         const hay = `${part.name} ${part.brand} ${part.category} ${part.sku}`.toLowerCase();
@@ -78,7 +111,7 @@ export function PartsListingClient() {
       }
       if (selectedCategories.length > 0 && !selectedCategories.includes(part.category)) return false;
       if (selectedBrands.length > 0 && !selectedBrands.includes(part.brand)) return false;
-      if (maxPrice < 1500 && part.price > maxPrice) return false;
+      if (maxPrice < sliderMax && part.price > maxPrice) return false;
       if (inStockOnly && !part.inStock) return false;
 
       if (appliedMake && !part.compatibleMakes.includes(appliedMake)) return false;
@@ -97,10 +130,12 @@ export function PartsListingClient() {
 
     return list;
   }, [
+    parts,
     keyword,
     selectedCategories,
     selectedBrands,
     maxPrice,
+    sliderMax,
     inStockOnly,
     appliedMake,
     sortBy,
@@ -153,7 +188,7 @@ export function PartsListingClient() {
           ক্যাটাগরি
         </h3>
         <div className="space-y-2">
-          {CATEGORIES.map((cat) => (
+          {categoryList.map((cat) => (
             <label key={cat} className="flex items-center gap-2.5 text-sm text-[#0B192C] cursor-pointer">
               <input
                 type="checkbox"
@@ -173,7 +208,7 @@ export function PartsListingClient() {
           ব্র্যান্ড
         </h3>
         <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-          {BRANDS.map((brand) => (
+          {brandList.map((brand) => (
             <label key={brand} className="flex items-center gap-2 text-[13px] text-[#0B192C] cursor-pointer">
               <input
                 type="checkbox"
@@ -192,13 +227,13 @@ export function PartsListingClient() {
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-xs font-bold tracking-wider text-slate-500">সর্বোচ্চ মূল্য</h3>
           <span className="text-xs font-bold text-[#D91E2A]">
-            {maxPrice >= 1500 ? "৳১,৫০০+" : `৳${maxPrice}`}
+            {maxPrice >= sliderMax ? `৳${sliderMax.toLocaleString()}+` : `৳${maxPrice.toLocaleString()}`}
           </span>
         </div>
         <input
           type="range"
           min={25}
-          max={1500}
+          max={sliderMax}
           step={25}
           value={maxPrice}
           aria-label="সর্বোচ্চ পার্টস মূল্য"

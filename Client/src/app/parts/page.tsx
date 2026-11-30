@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { connection } from "next/server";
+import { getStorefrontData } from "@/lib/storefront";
 import { PartsListingClient } from "@/components/parts/PartsListingClient";
 
 export const metadata: Metadata = {
@@ -7,6 +9,18 @@ export const metadata: Metadata = {
   description:
     "অরিজিনাল ব্রেক রোটার, অ্যালয় হুইল, এলইডি হেডলাইট, সিনথেটিক অয়েল, সাসপেনশন কিট ও গাড়ি অ্যাক্সেসরিজ কিনুন।",
 };
+
+async function PartsListingLoader() {
+  await connection();
+  const storefront = await getStorefrontData();
+  return (
+    <PartsListingClient
+      parts={storefront.parts}
+      categories={storefront.categories}
+      brands={storefront.brands}
+    />
+  );
+}
 
 export default function PartsPage() {
   return (
@@ -17,7 +31,7 @@ export default function PartsPage() {
         </div>
       }
     >
-      <PartsListingClient />
+      <PartsListingLoader />
     </Suspense>
   );
 }

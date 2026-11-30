@@ -18,13 +18,34 @@ export function ContactClient() {
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
+  const [submitting, setSubmitting] = useState(false);
+
   useAfterInteractionValidation(formRef, !submitted);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!formRef.current?.checkValidity()) {
+    if (!formRef.current?.checkValidity() || submitting) {
       formRef.current?.reportValidity();
       return;
+    }
+    setSubmitting(true);
+    try {
+      await fetch("/api/inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: name,
+          phone,
+          email,
+          type: "Contact Message",
+          subject: subject ? `[${department}] ${subject}` : department,
+          message,
+        }),
+      });
+    } catch {
+      // ignore offline error
+    } finally {
+      setSubmitting(false);
     }
     setSubmitted(true);
     showToast("আপনার বার্তা ওয়াজিহা মোটরস টিমের কাছে পৌঁছেছে!");

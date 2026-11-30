@@ -1,20 +1,20 @@
 export interface HeroSlide {
   id: string;
-  badge: string;
-  title: string;
-  subtitle: string;
-  ctaLabel: string;
-  ctaHref: string;
   image: string;
   active: boolean;
   order: number;
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
 }
 
 export interface AdminCategory {
   id: string;
   name: string;
   slug: string;
-  vertical: "Cars" | "Parts" | "Services";
+  vertical: "Cars" | "Parts" | "Accessories" | "Services";
   active: boolean;
   subcategories: string[];
 }
@@ -22,51 +22,93 @@ export interface AdminCategory {
 export interface AdminBrand {
   id: string;
   name: string;
+  tagline?: string;
+  logo?: string;
   country: string;
-  type: "Vehicles" | "Parts" | "Vehicles & Parts";
+  type: "Vehicles" | "Parts" | "Accessories" | "Vehicles & Parts" | "All";
+  showOnHome?: boolean;
+  active: boolean;
+}
+
+export interface AdminBodyType {
+  id: string;
+  name: string;
   active: boolean;
 }
 
 export interface AdminCar {
   id: string;
+  slug: string;
   name: string;
   year: number;
   make: string;
   model: string;
+  usageType: "Passenger" | "Commercial";
   condition: "New" | "Refurbished";
   vehicleType: string;
+  price?: number;
   mileage: number;
   transmission: "Automatic" | "Manual";
   fuelType: string;
   engine: string;
+  drivetrain: string;
   horsepower: string;
-  image: string;
+  exteriorColor: string;
+  interiorColor: string;
+  vin: string;
+  warranty: string;
+  featured: boolean;
+  images: string[];
+  thumbnail: string;
+  image?: string;
+  specs: Record<string, string>;
+  richContent: string;
+  description: string;
   active: boolean;
 }
 
 export interface AdminPart {
   id: string;
+  slug: string;
   name: string;
+  subtitle: string;
   sku: string;
   brand: string;
   category: string;
   subcategory?: string;
   price: number;
   mrp: number;
+  discountPercent: number;
   stockCount: number;
   inStock: boolean;
-  image: string;
+  featured: boolean;
+  images: string[];
+  thumbnail: string;
+  image?: string;
+  specs: Record<string, string>;
+  richContent: string;
+  compatibleMakes?: string[];
+  compatibleModels?: string[];
+  compatibleEngines?: string[];
 }
 
 export interface AdminService {
   id: string;
+  slug: string;
   name: string;
+  subtitle: string;
   category: string;
   badge: string;
   basePrice: number;
   duration: string;
   warranty: string;
-  image: string;
+  recommendedInterval: string;
+  images: string[];
+  thumbnail: string;
+  image?: string;
+  specs: Record<string, string>;
+  richContent: string;
+  featured: boolean;
   active: boolean;
 }
 
@@ -75,7 +117,12 @@ export interface AdminInquiry {
   customerName: string;
   phone: string;
   email: string;
-  type: string;
+  address?: string;
+  carModel?: string;
+  carRegNo?: string;
+  preferredDate?: string;
+  preferredTime?: string;
+  type: "Car Booking" | "Test Drive" | "Service Booking" | "Contact Message" | string;
   subject: string;
   message: string;
   status: "NEW" | "IN_PROGRESS" | "RESOLVED";
@@ -87,10 +134,15 @@ export interface AdminOrder {
   customerName: string;
   phone: string;
   zone: "Inside Dhaka" | "Outside Dhaka";
+  division?: string;
   area: string;
+  address?: string;
   paymentMethod: "bKash" | "Nagad";
   trxId: string;
   itemsSummary: string;
+  subtotal?: number;
+  discountAmount?: number;
+  deliveryFee?: number;
   total: number;
   status: "PENDING_VERIFICATION" | "DISPATCHED" | "DELIVERED";
   createdAt: string;
@@ -114,8 +166,10 @@ export interface AdminDatabase {
   heroSlides: HeroSlide[];
   categories: AdminCategory[];
   brands: AdminBrand[];
+  bodyTypes: AdminBodyType[];
   cars: AdminCar[];
   parts: AdminPart[];
+  accessories: AdminPart[];
   services: AdminService[];
   inquiries: AdminInquiry[];
   orders: AdminOrder[];

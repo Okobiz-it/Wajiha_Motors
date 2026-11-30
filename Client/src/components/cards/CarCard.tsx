@@ -26,7 +26,7 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
       <article className="w-full bg-white rounded-[4px] border border-[#E2E8F0] hover:border-slate-300 overflow-hidden shadow-[0_1px_3px_rgba(11,25,44,0.05)] hover:shadow-[0_12px_24px_-8px_rgba(11,25,44,0.12)] transition-all flex flex-col md:flex-row">
         <div className="relative md:w-80 h-56 md:h-auto shrink-0 bg-[#F4F6F9]">
           <Image
-            src={car.images[0]}
+            src={car.thumbnail || car.images[0]}
             alt={`${car.year} ${car.name}`}
             fill
             sizes="(max-width: 768px) 100vw, 320px"
@@ -101,7 +101,7 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
     >
       <Link href={`/cars/${car.slug}`} className="relative aspect-[16/10] bg-[#F4F6F9] block overflow-hidden border-b border-[#E2E8F0]">
         <Image
-          src={car.images[0]}
+          src={car.thumbnail || car.images[0]}
           alt={`${car.year} ${car.name}`}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

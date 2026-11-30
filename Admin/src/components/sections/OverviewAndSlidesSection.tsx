@@ -5,14 +5,15 @@ import {
   Award,
   Car,
   Cog,
-  FolderTree,
   MessageSquare,
+  Package,
   Pencil,
   Plus,
   Trash2,
   Wrench,
 } from "lucide-react";
 import type { AdminDatabase, HeroSlide } from "@/types/admin";
+import { deleteUploadedMedia } from "../ui/ImageUploader";
 
 interface OverviewSectionProps {
   db: AdminDatabase;
@@ -37,8 +38,8 @@ export function OverviewSection({
           Welcome to WAJIAH MOTORS Admin
         </h2>
         <p className="text-sm text-blue-100 mt-1 max-w-2xl">
-          Manage homepage hero slides, categories &amp; subcategories, automotive brands,
-          vehicles, genuine OEM parts, service combos, customer inquiries, and bKash/Nagad orders.
+          Manage homepage hero banners, partner brands, vehicle body types, cars, genuine parts,
+          accessories, auto services, customer bookings, and bKash/Nagad orders.
         </p>
         <div className="flex flex-wrap gap-2.5 mt-5">
           <button
@@ -69,8 +70,8 @@ export function OverviewSection({
         {[
           { label: "Vehicles", value: db.cars.length, Icon: Car, color: "bg-blue-50 text-[#0054A6]" },
           { label: "Car Parts", value: db.parts.length, Icon: Cog, color: "bg-indigo-50 text-indigo-600" },
+          { label: "Accessories", value: db.accessories.length, Icon: Package, color: "bg-cyan-50 text-cyan-700" },
           { label: "Services", value: db.services.length, Icon: Wrench, color: "bg-emerald-50 text-emerald-600" },
-          { label: "Categories", value: db.categories.length, Icon: FolderTree, color: "bg-amber-50 text-amber-600" },
           { label: "Brands", value: db.brands.length, Icon: Award, color: "bg-purple-50 text-purple-600" },
           { label: "Inquiries", value: db.inquiries.length, Icon: MessageSquare, color: "bg-red-50 text-[#D91E2A]" },
         ].map(({ label, value, Icon, color }) => (
@@ -95,7 +96,7 @@ export function OverviewSection({
         <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-heading text-lg font-extrabold uppercase text-[#062A53]">
-              Recent Customer Inquiries
+              Recent Bookings &amp; Messages
             </h3>
             <button
               type="button"
@@ -137,7 +138,7 @@ export function OverviewSection({
         <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-heading text-lg font-extrabold uppercase text-[#062A53]">
-              Active Hero Slides
+              Active Hero Banners
             </h3>
             <button
               type="button"
@@ -154,16 +155,14 @@ export function OverviewSection({
                 className="p-3 rounded-[4px] bg-[#F5F7FA] border border-[#DCE3EC] flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative w-14 h-10 rounded-[4px] overflow-hidden shrink-0 border border-[#DCE3EC]">
-                    <Image src={slide.image} alt={slide.title} fill sizes="56px" className="object-cover" />
+                  <div className="relative w-20 h-9 rounded-[4px] overflow-hidden shrink-0 border border-[#DCE3EC]">
+                    <Image src={slide.image} alt={`Slide ${slide.order}`} fill sizes="80px" className="object-cover" />
                   </div>
                   <div className="min-w-0">
                     <p className="font-bold text-xs sm:text-sm text-[#062A53] truncate">
-                      {slide.title}
+                      Homepage Banner #{slide.order}
                     </p>
-                    <p className="text-[11px] text-slate-500">
-                      Order #{slide.order} • CTA: {slide.ctaLabel}
-                    </p>
+                    <p className="text-[11px] text-slate-500">16:5 Wide Banner</p>
                   </div>
                 </div>
                 <span
@@ -189,15 +188,23 @@ interface SlidesSectionProps {
 }
 
 export function SlidesSection({ db, persistDb, onEditSlide }: SlidesSectionProps) {
+  const handleDeleteSlide = async (slide: HeroSlide) => {
+    await persistDb(
+      { ...db, heroSlides: db.heroSlides.filter((s) => s.id !== slide.id) },
+      "Hero banner removed."
+    );
+    await deleteUploadedMedia(slide.image);
+  };
+
   return (
     <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-xl font-extrabold uppercase text-[#062A53]">
-            Homepage Sliding Banners
+            Homepage Hero Banners
           </h2>
           <p className="text-xs text-slate-500">
-            Manage static image banners sliding across the WAJIAH MOTORS Client homepage.
+            Image-only wide banners. Recommended upload ratio: <strong>16:5 (1920 × 600 px)</strong>.
           </p>
         </div>
         <button
@@ -206,33 +213,29 @@ export function SlidesSection({ db, persistDb, onEditSlide }: SlidesSectionProps
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[#0054A6] hover:bg-[#062A53] text-white font-heading font-bold text-xs uppercase tracking-wider cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          Add Hero Slide
+          Upload Banner
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {db.heroSlides.map((slide) => (
           <div
             key={slide.id}
             className="rounded-[4px] border border-[#DCE3EC] overflow-hidden bg-[#F5F7FA] flex flex-col justify-between"
           >
-            <div>
-              <div className="relative h-40 bg-[#062A53]">
-                <Image src={slide.image} alt={slide.title} fill sizes="360px" className="object-cover" />
-                <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-[4px] bg-[#D91E2A] text-white text-[10px] font-bold uppercase">
-                  {slide.badge}
-                </span>
-              </div>
-              <div className="p-4 space-y-1.5">
-                <p className="font-heading text-lg font-bold text-[#062A53] leading-snug">
-                  {slide.title}
-                </p>
-                <p className="text-xs text-slate-600 line-clamp-2">{slide.subtitle}</p>
-                <p className="text-[11px] font-mono text-slate-500 pt-1">
-                  Link: {slide.ctaHref} ({slide.ctaLabel})
-                </p>
-              </div>
+            <div className="relative aspect-[16/5] bg-white">
+              <Image
+                src={slide.image}
+                alt={`Homepage Banner #${slide.order}`}
+                fill
+                sizes="640px"
+                className="object-contain"
+              />
+              <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-[4px] bg-[#062A53]/85 text-white text-[10px] font-bold uppercase">
+                Order #{slide.order}
+              </span>
             </div>
+
             <div className="px-4 py-3 bg-white border-t border-[#DCE3EC] flex items-center justify-between gap-2">
               <button
                 type="button"
@@ -244,37 +247,29 @@ export function SlidesSection({ db, persistDb, onEditSlide }: SlidesSectionProps
                         s.id === slide.id ? { ...s, active: !s.active } : s
                       ),
                     },
-                    "Slide status updated."
+                    "Banner status updated."
                   )
                 }
                 className={`px-2.5 py-1 rounded-[4px] text-[11px] font-bold uppercase cursor-pointer ${
                   slide.active ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"
                 }`}
               >
-                {slide.active ? "Active" : "Inactive"}
+                {slide.active ? "Active" : "Paused"}
               </button>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => onEditSlide(slide)}
-                  aria-label="Edit slide"
                   className="p-1.5 rounded-[4px] border border-[#DCE3EC] text-[#062A53] hover:border-[#0054A6] cursor-pointer"
+                  aria-label="Edit banner"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    persistDb(
-                      {
-                        ...db,
-                        heroSlides: db.heroSlides.filter((s) => s.id !== slide.id),
-                      },
-                      "Slide deleted."
-                    )
-                  }
-                  aria-label="Delete slide"
+                  onClick={() => handleDeleteSlide(slide)}
                   className="p-1.5 rounded-[4px] border border-[#DCE3EC] text-[#D91E2A] hover:bg-red-50 cursor-pointer"
+                  aria-label="Delete banner"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

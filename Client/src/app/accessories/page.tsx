@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { connection } from "next/server";
+import { getStorefrontData } from "@/lib/storefront";
 import { AccessoriesListingClient } from "@/components/accessories/AccessoriesListingClient";
 
 export const metadata: Metadata = {
@@ -7,6 +9,18 @@ export const metadata: Metadata = {
   description:
     "স্মার্ট ড্যাশক্যাম, ৩ডি ফ্লোর ম্যাট, এয়ার পিউরিফায়ার, সিট কভার ও গাড়ির প্রিমিয়াম অ্যাক্সেসরিজ কিনুন।",
 };
+
+async function AccessoriesListingLoader() {
+  await connection();
+  const storefront = await getStorefrontData();
+  return (
+    <AccessoriesListingClient
+      accessories={storefront.accessories}
+      categories={storefront.categories}
+      brands={storefront.brands}
+    />
+  );
+}
 
 export default function AccessoriesPage() {
   return (
@@ -17,7 +31,7 @@ export default function AccessoriesPage() {
         </div>
       }
     >
-      <AccessoriesListingClient />
+      <AccessoriesListingLoader />
     </Suspense>
   );
 }

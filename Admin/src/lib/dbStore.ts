@@ -1,0 +1,158 @@
+import { promises as fs } from "fs";
+import path from "path";
+import type { AdminDatabase } from "@/types/admin";
+import { connectMongo, isMongoConfigured } from "./mongodb";
+import { StoreModel } from "./models";
+
+const DB_PATH = path.resolve(process.cwd(), "..", "shared-data", "db.json");
+
+const DEFAULT_BODY_TYPES = [
+  { id: "bt-1", name: "SUV", active: true },
+  { id: "bt-2", name: "Sedan", active: true },
+  { id: "bt-3", name: "Hatchback", active: true },
+  { id: "bt-4", name: "Truck", active: true },
+  { id: "bt-5", name: "Coupe", active: true },
+];
+
+const DEFAULT_HERO_SLIDES = [
+  {
+    id: "slide-1",
+    image: "/images/hero-banner.jpg",
+    active: true,
+    order: 1,
+    badge: "Showroom 2026",
+    title: "ওয়াজিহা মোটরস - সার্ভিস, জেনুইন পার্টস ও এক্সপার্ট কেয়ার",
+  },
+];
+
+function normalizeDb(raw: Partial<AdminDatabase>): AdminDatabase {
+  const siteSettings = raw.siteSettings || {
+    brandName: "WAJIAH MOTORS",
+    tagline: "Bangladesh Auto Hub",
+    hotline: "০১৭১৫-৭৯৬৭৮১",
+    phone: "+880 1715-796781",
+    email: "support@wajiahmotors.com",
+    address: "ওয়াজিহা মোটরস সেন্টার, ৯৭ শহীদ তাজউদ্দীন আহমদ সরণি, তেজগাঁও শিল্প এলাকা, ঢাকা ১২০৮",
+    bkashMerchant: "01715-796781",
+    nagadMerchant: "01715-796781",
+    insideDhakaFee: 60,
+    outsideDhakaFee: 120,
+  };
+
+  return {
+    siteSettings,
+    heroSlides: raw.heroSlides && raw.heroSlides.length > 0 ? raw.heroSlides : DEFAULT_HERO_SLIDES,
+    categories: raw.categories || [],
+    brands: raw.brands || [],
+    bodyTypes: raw.bodyTypes && raw.bodyTypes.length > 0 ? raw.bodyTypes : DEFAULT_BODY_TYPES,
+    cars: (raw.cars || []).map((c) => {
+      const images = c.images && c.images.length > 0 ? c.images : c.image ? [c.image] : [];
+      const thumbnail = c.thumbnail || c.image || images[0] || "";
+      return {
+        ...c,
+        slug: c.slug || c.id,
+        usageType: c.usageType || (c.vehicleType === "Truck" ? "Commercial" : "Passenger"),
+        featured: Boolean(c.featured),
+        images,
+        thumbnail,
+        specs: c.specs || {},
+        richContent: c.richContent || "",
+        description: c.description || "",
+        drivetrain: c.drivetrain || "FWD",
+        exteriorColor: c.exteriorColor || "Pearl White",
+        interiorColor: c.interiorColor || "Black",
+        vin: c.vin || "N/A",
+        warranty: c.warranty || "1 Year Official Warranty",
+      };
+    }),
+    parts: (raw.parts || []).map((p) => {
+      const images = p.images && p.images.length > 0 ? p.images : p.image ? [p.image] : [];
+      const thumbnail = p.thumbnail || p.image || images[0] || "";
+      return {
+        ...p,
+        slug: p.slug || p.id,
+        subtitle: p.subtitle || "",
+        discountPercent:
+          p.discountPercent ?? (p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0),
+        featured: Boolean(p.featured),
+        images,
+        thumbnail,
+        specs: p.specs || {},
+        richContent: p.richContent || "",
+      };
+    }),
+    accessories: (raw.accessories || []).map((a) => {
+      const images = a.images && a.images.length > 0 ? a.images : a.image ? [a.image] : [];
+      const thumbnail = a.thumbnail || a.image || images[0] || "";
+      return {
+        ...a,
+        slug: a.slug || a.id,
+        subtitle: a.subtitle || "",
+        discountPercent:
+          a.discountPercent ?? (a.mrp > a.price ? Math.round(((a.mrp - a.price) / a.mrp) * 100) : 0),
+        featured: Boolean(a.featured),
+        images,
+        thumbnail,
+        specs: a.specs || {},
+        richContent: a.richContent || "",
+      };
+    }),
+    services: (raw.services || []).map((s) => {
+      const images = s.images && s.images.length > 0 ? s.images : s.image ? [s.image] : [];
+      const thumbnail = s.thumbnail || s.image || images[0] || "";
+      return {
+        ...s,
+        slug: s.slug || s.id,
+        subtitle: s.subtitle || "",
+        recommendedInterval: s.recommendedInterval || "Every 6 Months",
+        images,
+        thumbnail,
+        specs: s.specs || {},
+        richContent: s.richContent || "",
+        featured: Boolean(s.featured),
+      };
+    }),
+    inquiries: raw.inquiries || [],
+    orders: raw.orders || [],
+  };
+}
+
+export async function readDatabase(): Promise<AdminDatabase> {
+  if (isMongoConfigured()) {
+    await connectMongo();
+    const doc = await StoreModel.findOne({ key: "wajiha-motors-main" }).lean();
+    if (doc?.data) {
+      return normalizeDb(doc.data);
+    }
+  }
+
+  const raw = (await fs.readFile(DB_PATH, "utf-8")).replace(/^\uFEFF/, "");
+  const parsed = JSON.parse(raw) as Partial<AdminDatabase>;
+  const normalized = normalizeDb(parsed);
+
+  if (isMongoConfigured()) {
+    await StoreModel.findOneAndUpdate(
+      { key: "wajiha-motors-main" },
+      { key: "wajiha-motors-main", data: normalized },
+      { upsert: true, new: true }
+    );
+  }
+
+  return normalized;
+}
+
+export async function writeDatabase(next: AdminDatabase): Promise<void> {
+  const normalized = normalizeDb(next);
+
+  if (isMongoConfigured()) {
+    await connectMongo();
+    await StoreModel.findOneAndUpdate(
+      { key: "wajiha-motors-main" },
+      { key: "wajiha-motors-main", data: normalized },
+      { upsert: true, new: true }
+    );
+  }
+
+  // Always keep shared-data/db.json synced for zero-config fallback
+  await fs.writeFile(DB_PATH, JSON.stringify(normalized, null, 2), "utf-8");
+}

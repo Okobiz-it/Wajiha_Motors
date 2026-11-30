@@ -18,9 +18,10 @@ import { ServiceCard } from "@/components/cards/ServiceCard";
 
 interface ServiceDetailsClientProps {
   service: AutoService;
+  otherServices?: AutoService[];
 }
 
-export function ServiceDetailsClient({ service }: ServiceDetailsClientProps) {
+export function ServiceDetailsClient({ service, otherServices }: ServiceDetailsClientProps) {
   const { openBookingModal } = useFixTurbo();
   const [activeImageIdx, setActiveImageIdx] = useState(0);
 
@@ -32,7 +33,8 @@ export function ServiceDetailsClient({ service }: ServiceDetailsClientProps) {
   const nextImage = () =>
     setActiveImageIdx((i) => (i === galleryImages.length - 1 ? 0 : i + 1));
 
-  const otherServices = AUTO_SERVICES.filter((s) => s.id !== service.id).slice(0, 3);
+  const relatedServices =
+    otherServices ?? AUTO_SERVICES.filter((s) => s.id !== service.id).slice(0, 3);
 
   return (
     <div className="bg-white">
@@ -137,21 +139,27 @@ export function ServiceDetailsClient({ service }: ServiceDetailsClientProps) {
           <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#062A53]">
             {service.name}
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-3xl leading-relaxed">
-            {service.shortDescription}
-          </p>
+          {(service.subtitle || service.shortDescription) && (
+            <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-3xl leading-relaxed">
+              {service.subtitle || service.shortDescription}
+            </p>
+          )}
         </div>
 
         <div className="space-y-8">
           {(() => {
-            const specEntries: [string, string][] = [
-              ["বিভাগ", service.category],
-              ["শুরুর মূল্য", `৳${service.basePrice.toLocaleString()}`],
-              ["আনুমানিক সময়", service.duration],
-              ["প্রস্তাবিত সময়কাল", service.recommendedInterval],
-              ["সার্ভিস ওয়ারেন্টি", service.warranty],
-              ["টেকনিশিয়ান মানদণ্ড", "ASE সার্টিফাইড মাস্টার ইঞ্জিনিয়ার"],
-            ];
+            const customSpecs = service.specs ? Object.entries(service.specs) : [];
+            const specEntries: [string, string][] =
+              customSpecs.length > 0
+                ? customSpecs
+                : [
+                    ["বিভাগ", service.category],
+                    ["শুরুর মূল্য", `৳${service.basePrice.toLocaleString()}`],
+                    ["আনুমানিক সময়", service.duration],
+                    ["প্রস্তাবিত সময়কাল", service.recommendedInterval],
+                    ["সার্ভিস ওয়ারেন্টি", service.warranty],
+                    ["টেকনিশিয়ান মানদণ্ড", "ASE সার্টিফাইড মাস্টার ইঞ্জিনিয়ার"],
+                  ];
             const mid = Math.ceil(specEntries.length / 2);
             const columns = [specEntries.slice(0, mid), specEntries.slice(mid)];
 
@@ -193,11 +201,18 @@ export function ServiceDetailsClient({ service }: ServiceDetailsClientProps) {
             <h2 className="font-heading text-lg font-extrabold text-[#0054A6] underline underline-offset-4">
               সার্ভিসের আওতাভুক্ত সুবিধাসমূহ
             </h2>
-            <ol className="list-decimal list-inside space-y-2 text-sm text-slate-700 leading-relaxed">
-              {service.includedItems.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ol>
+            {service.richContent && service.richContent.trim().length > 0 ? (
+              <div
+                className="text-sm text-slate-700 leading-relaxed space-y-2 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-[#062A53] [&_ol]:list-decimal [&_ol]:list-inside [&_ol]:space-y-1.5 [&_ul]:list-disc [&_ul]:list-inside [&_ul]:space-y-1.5 [&_a]:text-[#0054A6] [&_a]:underline"
+                dangerouslySetInnerHTML={{ __html: service.richContent }}
+              />
+            ) : (
+              <ol className="list-decimal list-inside space-y-2 text-sm text-slate-700 leading-relaxed">
+                {service.includedItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ol>
+            )}
           </div>
         </div>
 
@@ -236,7 +251,7 @@ export function ServiceDetailsClient({ service }: ServiceDetailsClientProps) {
             </Link>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {otherServices.map((srv) => (
+            {relatedServices.map((srv) => (
               <ServiceCard key={srv.id} service={srv} />
             ))}
           </div>

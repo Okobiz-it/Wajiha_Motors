@@ -1,6 +1,9 @@
 ﻿import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { AUTO_SERVICES } from "@/data/services";
+import { getStorefrontData } from "@/lib/storefront";
 import { ServiceDetailsClient } from "@/components/services/ServiceDetailsClient";
 
 export function generateStaticParams() {
@@ -13,7 +16,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const service = AUTO_SERVICES.find((s) => s.slug === slug);
+  const storefront = await getStorefrontData();
+  const service = storefront.services.find((s) => s.slug === slug);
   if (!service) return { title: "Service Not Found | WAJIAH MOTORS" };
   return {
     title: `${service.name} | WAJIAH MOTORS Auto Care`,
@@ -21,14 +25,32 @@ export async function generateMetadata({
   };
 }
 
-export default async function ServiceDetailsPage({
+async function ServiceDetailsLoader({ params }: { params: Promise<{ slug: string }> }) {
+  await connection();
+  const { slug } = await params;
+  const storefront = await getStorefrontData();
+  const service = storefront.services.find((s) => s.slug === slug);
+  if (!service) notFound();
+
+  const otherServices = storefront.services.filter((s) => s.id !== service.id).slice(0, 3);
+
+  return <ServiceDetailsClient service={service} otherServices={otherServices} />;
+}
+
+export default function ServiceDetailsPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-  const service = AUTO_SERVICES.find((s) => s.slug === slug);
-  if (!service) notFound();
-
-  return <ServiceDetailsClient service={service} />;
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto px-4 py-20 text-center text-slate-500">
+          সার্ভিসের তথ্য লোড হচ্ছে...
+        </div>
+      }
+    >
+      <ServiceDetailsLoader params={params} />
+    </Suspense>
+  );
 }

@@ -1,0 +1,245 @@
+"use client";
+
+import Image from "next/image";
+import { ChangeEvent, useState } from "react";
+import { ImagePlus, Loader2, Star, Trash2 } from "lucide-react";
+
+async function uploadToServer(file: File, folder: string, maxWidth: number): Promise<string> {
+  const fd = new FormData();
+  fd.append("file", file);
+  fd.append("folder", folder);
+  fd.append("maxWidth", String(maxWidth));
+  const res = await fetch("/api/upload", { method: "POST", body: fd });
+  if (!res.ok) throw new Error("Upload failed");
+  const data = (await res.json()) as { url: string };
+  return data.url;
+}
+
+export async function deleteUploadedMedia(urls: string | string[]) {
+  const list = Array.isArray(urls) ? urls.filter(Boolean) : [urls].filter(Boolean);
+  if (list.length === 0) return;
+  await fetch("/api/upload", {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ urls: list }),
+  }).catch(() => undefined);
+}
+
+interface SingleImageUploaderProps {
+  label: string;
+  ratioHint?: string;
+  folder: string;
+  maxWidth?: number;
+  value: string;
+  onChange: (url: string) => void;
+  previewAspect?: string;
+}
+
+/**
+ * Single-image Sharp+Cloudinary uploader with ratio guidance & delete sync.
+ */
+export function SingleImageUploader({
+  label,
+  ratioHint,
+  folder,
+  maxWidth = 1920,
+  value,
+  onChange,
+  previewAspect = "aspect-[16/5]",
+}: SingleImageUploaderProps) {
+  const [uploading, setUploading] = useState(false);
+
+  const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const previous = value;
+      const url = await uploadToServer(file, folder, maxWidth);
+      onChange(url);
+      if (previous && previous !== url) {
+        await deleteUploadedMedia(previous);
+      }
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleRemove = async () => {
+    const prev = value;
+    onChange("");
+    if (prev) await deleteUploadedMedia(prev);
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-bold uppercase text-slate-500">{label}</span>
+        {ratioHint && (
+          <span className="px-2 py-0.5 rounded-[4px] bg-blue-50 border border-blue-200 text-[#0054A6] text-[11px] font-bold">
+            {ratioHint}
+          </span>
+        )}
+      </div>
+
+      {value ? (
+        <div className="relative rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] overflow-hidden">
+          <div className={`relative w-full ${previewAspect}`}>
+            <Image src={value} alt={label} fill sizes="640px" className="object-contain bg-white" />
+          </div>
+          <div className="p-2.5 bg-white border-t border-[#DCE3EC] flex items-center justify-between gap-2">
+            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-[#DCE3EC] hover:border-[#0054A6] text-xs font-bold text-[#062A53] cursor-pointer">
+              {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
+              <span>{uploading ? "Compressing..." : "Replace Image"}</span>
+              <input type="file" accept="image/*" onChange={handleFile} className="hidden" disabled={uploading} />
+            </label>
+            <button
+              type="button"
+              onClick={handleRemove}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[4px] text-xs font-bold text-[#D91E2A] hover:bg-red-50 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Delete</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <label className="flex flex-col items-center justify-center gap-2 py-8 px-4 rounded-[4px] border-2 border-dashed border-[#DCE3EC] hover:border-[#0054A6] bg-[#F5F7FA] cursor-pointer transition-colors">
+          {uploading ? (
+            <Loader2 className="w-7 h-7 text-[#0054A6] animate-spin" />
+          ) : (
+            <ImagePlus className="w-7 h-7 text-[#0054A6]" />
+          )}
+          <span className="text-xs font-bold text-[#062A53]">
+            {uploading ? "Compressing with Sharp & uploading..." : "Click to upload image (Compressed via Sharp)"}
+          </span>
+          <input type="file" accept="image/*" onChange={handleFile} className="hidden" disabled={uploading} />
+        </label>
+      )}
+    </div>
+  );
+}
+
+interface MultiImageUploaderProps {
+  folder: string;
+  images: string[];
+  thumbnail: string;
+  onChange: (images: string[], thumbnail: string) => void;
+}
+
+/**
+ * Multi-image gallery uploader with Card Thumbnail selection (first image by default)
+ * and automatic Cloudinary/local deletion when removing an image.
+ */
+export function MultiImageUploader({
+  folder,
+  images,
+  thumbnail,
+  onChange,
+}: MultiImageUploaderProps) {
+  const [uploading, setUploading] = useState(false);
+
+  const handleFiles = async (e: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setUploading(true);
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of files) {
+        const url = await uploadToServer(file, folder, 1400);
+        uploadedUrls.push(url);
+      }
+      const nextImages = [...images, ...uploadedUrls];
+      const nextThumb = thumbnail || nextImages[0] || "";
+      onChange(nextImages, nextThumb);
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleRemove = async (targetUrl: string) => {
+    const nextImages = images.filter((u) => u !== targetUrl);
+    const nextThumb = thumbnail === targetUrl ? nextImages[0] || "" : thumbnail;
+    onChange(nextImages, nextThumb);
+    await deleteUploadedMedia(targetUrl);
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-bold uppercase text-slate-500">
+          Product Gallery &amp; Card Thumbnail *
+        </span>
+        <span className="text-[11px] text-slate-500">
+          Click <strong className="text-[#0054A6]">Thumbnail</strong> to choose the card cover (1st image by default)
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {images.map((url, idx) => {
+          const isThumb = (thumbnail || images[0]) === url;
+          return (
+            <div
+              key={`${url}-${idx}`}
+              className={`rounded-[4px] border-2 overflow-hidden bg-white ${
+                isThumb ? "border-[#0054A6] shadow-sm" : "border-[#DCE3EC]"
+              }`}
+            >
+              <div className="relative aspect-[4/3] bg-[#F5F7FA]">
+                <Image src={url} alt={`Gallery ${idx + 1}`} fill sizes="200px" className="object-cover" />
+                {isThumb && (
+                  <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-[4px] bg-[#0054A6] text-white text-[10px] font-bold">
+                    Thumbnail
+                  </span>
+                )}
+              </div>
+              <div className="p-1.5 flex items-center justify-between gap-1 bg-white border-t border-[#DCE3EC]">
+                <button
+                  type="button"
+                  onClick={() => onChange(images, url)}
+                  className={`flex-1 inline-flex items-center justify-center gap-1 py-1 rounded-[4px] text-[10px] font-bold cursor-pointer ${
+                    isThumb
+                      ? "bg-[#0054A6]/10 text-[#0054A6]"
+                      : "text-slate-600 hover:bg-[#F5F7FA]"
+                  }`}
+                >
+                  <Star className={`w-3 h-3 ${isThumb ? "fill-current" : ""}`} />
+                  <span>{isThumb ? "Cover" : "Set Thumb"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRemove(url)}
+                  aria-label="Remove image"
+                  className="p-1 rounded-[4px] text-[#D91E2A] hover:bg-red-50 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          );
+        })}
+
+        <label className="aspect-[4/3] rounded-[4px] border-2 border-dashed border-[#DCE3EC] hover:border-[#0054A6] bg-[#F5F7FA] flex flex-col items-center justify-center gap-1.5 p-3 text-center cursor-pointer transition-colors">
+          {uploading ? (
+            <Loader2 className="w-6 h-6 text-[#0054A6] animate-spin" />
+          ) : (
+            <ImagePlus className="w-6 h-6 text-[#0054A6]" />
+          )}
+          <span className="text-[11px] font-bold text-[#062A53]">
+            {uploading ? "Uploading..." : "+ Upload Images"}
+          </span>
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleFiles}
+            className="hidden"
+            disabled={uploading}
+          />
+        </label>
+      </div>
+    </div>
+  );
+}

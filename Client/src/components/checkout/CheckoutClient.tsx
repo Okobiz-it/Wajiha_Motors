@@ -87,7 +87,7 @@ export function CheckoutClient() {
   const deliveryFee = cartItems.length * perProductDeliveryFee;
   const grandTotal = Math.round((initialSubtotal - discountAmount + deliveryFee) * 100) / 100;
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!formRef.current?.checkValidity()) {
       formRef.current?.reportValidity();
@@ -95,6 +95,35 @@ export function CheckoutClient() {
     }
 
     const orderId = `WM-${Math.floor(100000 + Math.random() * 900000)}`;
+    const itemsSummary = cartItems
+      .map(({ part, quantity }) => `${part.name} (x${quantity})`)
+      .join(", ");
+
+    try {
+      await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: orderId,
+          customerName: fullName,
+          phone,
+          zone: deliveryZone === "inside-dhaka" ? "Inside Dhaka" : "Outside Dhaka",
+          division,
+          area: cityArea,
+          address,
+          paymentMethod: paymentMethod === "bkash" ? "bKash" : "Nagad",
+          trxId: trxId.toUpperCase(),
+          itemsSummary,
+          subtotal: initialSubtotal,
+          discountAmount,
+          deliveryFee,
+          total: grandTotal,
+        }),
+      });
+    } catch {
+      // ignore offline error
+    }
+
     const confirmedReceipt: OrderReceipt = {
       orderId,
       customerName: fullName,

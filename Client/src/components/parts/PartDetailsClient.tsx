@@ -162,9 +162,11 @@ export function PartDetailsClient({
           <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#062A53]">
             {part.name}
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
-            {part.shortDescription}
-          </p>
+          {(part.subtitle || part.shortDescription) && (
+            <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
+              {part.subtitle || part.shortDescription}
+            </p>
+          )}
         </div>
 
         {/* Specifications Table (2-column split) */}
@@ -217,13 +219,20 @@ export function PartDetailsClient({
           <h2 className="font-heading text-lg font-extrabold text-[#0054A6] underline underline-offset-4">
             বৈশিষ্ট্য ও ফিটমেন্ট তথ্য
           </h2>
-          <ol className="list-decimal list-inside space-y-2 text-sm text-slate-700 leading-relaxed">
-            <li>শতভাগ আসল ও কারখানা-পরীক্ষিত {part.brand} ব্র্যান্ডের পণ্য।</li>
-            <li>মানানসই ব্র্যান্ড: {part.compatibleMakes.join(", ")}।</li>
-            <li>উপযোগী মডেলসমূহ: {part.compatibleModels.join(", ")}।</li>
-            <li>উপযোগী ইঞ্জিন: {part.compatibleEngines.join(", ")}।</li>
-            <li>ওয়াজিহা মোটরস-এর অরিজিনাল পণ্যের নিশ্চয়তা ও রিপ্লেসমেন্ট গ্যারান্টি।</li>
-          </ol>
+          {part.richContent && part.richContent.trim().length > 0 ? (
+            <div
+              className="text-sm text-slate-700 leading-relaxed space-y-2 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-[#062A53] [&_ol]:list-decimal [&_ol]:list-inside [&_ol]:space-y-1.5 [&_ul]:list-disc [&_ul]:list-inside [&_ul]:space-y-1.5 [&_a]:text-[#0054A6] [&_a]:underline"
+              dangerouslySetInnerHTML={{ __html: part.richContent }}
+            />
+          ) : (
+            <ol className="list-decimal list-inside space-y-2 text-sm text-slate-700 leading-relaxed">
+              <li>শতভাগ আসল ও কারখানা-পরীক্ষিত {part.brand} ব্র্যান্ডের পণ্য।</li>
+              <li>মানানসই ব্র্যান্ড: {part.compatibleMakes.join(", ")}।</li>
+              <li>উপযোগী মডেলসমূহ: {part.compatibleModels.join(", ")}।</li>
+              <li>উপযোগী ইঞ্জিন: {part.compatibleEngines.join(", ")}।</li>
+              <li>ওয়াজিহা মোটরস-এর অরিজিনাল পণ্যের নিশ্চয়তা ও রিপ্লেসমেন্ট গ্যারান্টি।</li>
+            </ol>
+          )}
         </div>
 
         {/* Very Bottom: Pricing & Buy Now Bar */}

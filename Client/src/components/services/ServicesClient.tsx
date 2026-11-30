@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { AUTO_SERVICES } from "@/data/services";
-import type { ServiceCategory } from "@/data/types";
+import type { AutoService, ServiceCategory } from "@/data/types";
 import { ServiceCard } from "@/components/cards/ServiceCard";
 import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
 
@@ -17,7 +17,7 @@ const TABS: { id: CategoryTab; label: string }[] = [
   { id: "Value Combos", label: "সাশ্রয়ী কম্বো" },
 ];
 
-export function ServicesClient() {
+export function ServicesClient({ services = AUTO_SERVICES }: { services?: AutoService[] }) {
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<CategoryTab>(() => {
     const cat = searchParams.get("category") as ServiceCategory | null;
@@ -26,8 +26,8 @@ export function ServicesClient() {
 
   const filteredServices =
     activeTab === "All Packages"
-      ? AUTO_SERVICES
-      : AUTO_SERVICES.filter((srv) => srv.category === activeTab);
+      ? services
+      : services.filter((srv) => srv.category === activeTab);
 
   return (
     <div className="bg-white">

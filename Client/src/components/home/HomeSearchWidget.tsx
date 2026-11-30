@@ -7,9 +7,36 @@ import { Car, Cog, Search, Wrench } from "lucide-react";
 import { OilBottleIcon } from "@/components/icons/OilBottleIcon";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 
+import type { StoreBrand, StoreCategory } from "@/data/types";
+
 type SearchTab = "cars" | "parts" | "accessories" | "services";
 
-export function HomeSearchWidget() {
+interface HomeSearchWidgetProps {
+  brands?: StoreBrand[];
+  categories?: StoreCategory[];
+}
+
+export function HomeSearchWidget({ brands = [], categories = [] }: HomeSearchWidgetProps) {
+  const carMakesList =
+    brands.length > 0
+      ? Array.from(
+          new Set(
+            brands
+              .filter((b) => b.active && (b.type === "Vehicles" || b.type === "Vehicles & Parts" || b.type === "All"))
+              .map((b) => b.name)
+          )
+        )
+      : ["Toyota", "BMW", "Honda", "Ford", "Mercedes", "Nissan"];
+
+  const partCategoryList =
+    categories.length > 0
+      ? categories.filter((c) => c.active && c.vertical === "Parts").map((c) => c.name)
+      : ["Brakes & Rotors", "Wheels & Tires", "Headlights & Lighting", "Fluids & Chemicals", "Suspension", "Interiors"];
+
+  const accCategoryList =
+    categories.length > 0
+      ? categories.filter((c) => c.active && c.vertical === "Accessories").map((c) => c.name)
+      : ["Interiors", "Headlights & Lighting", "Wheels & Tires"];
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<SearchTab>("cars");
 
@@ -35,8 +62,8 @@ export function HomeSearchWidget() {
     e.preventDefault();
     if (activeTab === "cars") {
       const params = new URLSearchParams();
-      if (carCategoryType === "Commercial") params.set("type", "Truck");
-      if (carCategoryType === "Passenger") params.set("type", "SUV");
+      if (carCategoryType === "Commercial") params.set("usage", "Commercial");
+      if (carCategoryType === "Passenger") params.set("usage", "Passenger");
       if (carMake) params.set("brand", carMake);
       if (carCondition) params.set("condition", carCondition);
       const q = params.toString();
@@ -133,12 +160,11 @@ export function HomeSearchWidget() {
                   className="w-full h-[44px] px-3.5 rounded-[4px] border border-[#E2E8F0] bg-[#F4F6F9] text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A]"
                 >
                   <option value="">সকল ব্র্যান্ড</option>
-                  <option value="Toyota">Toyota</option>
-                  <option value="BMW">BMW</option>
-                  <option value="Honda">Honda</option>
-                  <option value="Ford">Ford</option>
-                  <option value="Mercedes">Mercedes</option>
-                  <option value="Nissan">Nissan</option>
+                  {carMakesList.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
                 </CustomSelect>
               </div>
 
@@ -183,12 +209,11 @@ export function HomeSearchWidget() {
                   className="w-full h-[44px] px-3.5 rounded-[4px] border border-[#E2E8F0] bg-[#F4F6F9] text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A]"
                 >
                   <option value="">সকল ক্যাটাগরি</option>
-                  <option value="Brakes & Rotors">ব্রেক ও রোটার</option>
-                  <option value="Wheels & Tires">হুইল ও টায়ার</option>
-                  <option value="Headlights & Lighting">হেডলাইট ও লাইটিং</option>
-                  <option value="Fluids & Chemicals">অয়েল ও ফ্লুইডস</option>
-                  <option value="Suspension">সাসপেনশন</option>
-                  <option value="Interiors">ইন্টেরিয়র</option>
+                  {partCategoryList.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
                 </CustomSelect>
               </div>
 
@@ -203,12 +228,11 @@ export function HomeSearchWidget() {
                   className="w-full h-[44px] px-3.5 rounded-[4px] border border-[#E2E8F0] bg-[#F4F6F9] text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A]"
                 >
                   <option value="">সকল ব্র্যান্ড</option>
-                  <option value="Toyota">Toyota</option>
-                  <option value="BMW">BMW</option>
-                  <option value="Honda">Honda</option>
-                  <option value="Ford">Ford</option>
-                  <option value="Mercedes">Mercedes</option>
-                  <option value="Nissan">Nissan</option>
+                  {carMakesList.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
                 </CustomSelect>
               </div>
 
@@ -251,9 +275,11 @@ export function HomeSearchWidget() {
                   className="w-full h-[44px] px-3.5 rounded-[4px] border border-[#E2E8F0] bg-[#F4F6F9] text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A]"
                 >
                   <option value="">সকল অ্যাক্সেসরিজ</option>
-                  <option value="Interiors">ইন্টেরিয়র ও গ্যাজেটস</option>
-                  <option value="Headlights & Lighting">অ্যাম্বিয়েন্ট লাইটিং</option>
-                  <option value="Wheels & Tires">টায়ার ইনফ্লেটর ও কেয়ার</option>
+                  {accCategoryList.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
                 </CustomSelect>
               </div>
 

@@ -8,31 +8,64 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { CAR_ACCESSORIES } from "@/data/accessories";
-import type { PartCategory } from "@/data/types";
+import type { CarPart, PartCategory, StoreBrand, StoreCategory } from "@/data/types";
 import { PartCard } from "@/components/cards/PartCard";
 import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 
-const CATEGORIES: PartCategory[] = [
+const DEFAULT_CATEGORIES: PartCategory[] = [
   "Interiors",
   "Headlights & Lighting",
   "Wheels & Tires",
 ];
 
-const BRANDS = ["70mai", "WeatherTech", "Baseus", "Philips", "Wajiah Custom", "OSRAM"];
+const DEFAULT_BRANDS = ["70mai", "WeatherTech", "Baseus", "Philips", "Wajiah Custom", "OSRAM"];
 const PAGE_SIZE = 9;
 
-export function AccessoriesListingClient() {
+interface AccessoriesListingClientProps {
+  accessories?: CarPart[];
+  categories?: StoreCategory[];
+  brands?: StoreBrand[];
+}
+
+export function AccessoriesListingClient({
+  accessories = CAR_ACCESSORIES,
+  categories = [],
+  brands = [],
+}: AccessoriesListingClientProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
+
+  const categoryList = useMemo(() => {
+    if (categories.length > 0) {
+      const fromAdmin = categories.filter((c) => c.active && c.vertical === "Accessories").map((c) => c.name);
+      return Array.from(new Set([...fromAdmin, ...accessories.map((a) => a.category)]));
+    }
+    return Array.from(new Set([...DEFAULT_CATEGORIES, ...accessories.map((a) => a.category)]));
+  }, [categories, accessories]);
+
+  const brandList = useMemo(() => {
+    if (brands.length > 0) {
+      const fromAdmin = brands
+        .filter((b) => b.active && (b.type === "Accessories" || b.type === "Parts" || b.type === "All"))
+        .map((b) => b.name);
+      return Array.from(new Set([...fromAdmin, ...accessories.map((a) => a.brand)]));
+    }
+    return Array.from(new Set([...DEFAULT_BRANDS, ...accessories.map((a) => a.brand)]));
+  }, [brands, accessories]);
+
+  const sliderMax = useMemo(
+    () => Math.max(20000, ...accessories.map((a) => Math.ceil(a.price / 500) * 500)),
+    [accessories]
+  );
 
   const [keyword, setKeyword] = useState(() => searchParams.get("q") || "");
   const [selectedCategories, setSelectedCategories] = useState<PartCategory[]>(() => {
     const cat = searchParams.get("category") as PartCategory | null;
-    return cat && CATEGORIES.includes(cat) ? [cat] : [];
+    return cat ? [cat] : [];
   });
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
-  const [maxPrice, setMaxPrice] = useState(20000);
+  const [maxPrice, setMaxPrice] = useState(sliderMax);
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc">("featured");
   const [currentPage, setCurrentPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -41,7 +74,7 @@ export function AccessoriesListingClient() {
     setKeyword("");
     setSelectedCategories([]);
     setSelectedBrands([]);
-    setMaxPrice(20000);
+    setMaxPrice(sliderMax);
     setSortBy("featured");
     setCurrentPage(1);
     router.replace("/accessories", { scroll: false });
@@ -53,7 +86,7 @@ export function AccessoriesListingClient() {
   };
 
   const filteredItems = useMemo(() => {
-    let list = CAR_ACCESSORIES.filter((item) => {
+    let list = accessories.filter((item) => {
       if (keyword.trim()) {
         const q = keyword.trim().toLowerCase();
         const hay = `${item.name} ${item.brand} ${item.category}`.toLowerCase();
@@ -61,7 +94,7 @@ export function AccessoriesListingClient() {
       }
       if (selectedCategories.length > 0 && !selectedCategories.includes(item.category)) return false;
       if (selectedBrands.length > 0 && !selectedBrands.includes(item.brand)) return false;
-      if (maxPrice < 20000 && item.price > maxPrice) return false;
+      if (maxPrice < sliderMax && item.price > maxPrice) return false;
       return true;
     });
 
@@ -73,7 +106,7 @@ export function AccessoriesListingClient() {
       list = [...list].sort((a, b) => Number(Boolean(b.trending)) - Number(Boolean(a.trending)));
     }
     return list;
-  }, [keyword, selectedCategories, selectedBrands, maxPrice, sortBy]);
+  }, [accessories, keyword, selectedCategories, selectedBrands, maxPrice, sliderMax, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
@@ -118,7 +151,7 @@ export function AccessoriesListingClient() {
       <div>
         <h3 className="text-xs font-bold tracking-wider text-slate-500 mb-2.5">ক্যাটাগরি</h3>
         <div className="space-y-2">
-          {CATEGORIES.map((cat) => (
+          {categoryList.map((cat) => (
             <label key={cat} className="flex items-center gap-2.5 text-sm text-[#0B192C] cursor-pointer">
               <input
                 type="checkbox"
@@ -135,7 +168,7 @@ export function AccessoriesListingClient() {
       <div>
         <h3 className="text-xs font-bold tracking-wider text-slate-500 mb-2.5">ব্র্যান্ড</h3>
         <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-          {BRANDS.map((brand) => (
+          {brandList.map((brand) => (
             <label key={brand} className="flex items-center gap-2 text-[13px] text-[#0B192C] cursor-pointer">
               <input
                 type="checkbox"
@@ -153,13 +186,13 @@ export function AccessoriesListingClient() {
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-xs font-bold tracking-wider text-slate-500">সর্বোচ্চ মূল্য</h3>
           <span className="text-xs font-bold text-[#D91E2A]">
-            {maxPrice >= 20000 ? "৳২০,০০০+" : `৳${maxPrice.toLocaleString()}`}
+            {maxPrice >= sliderMax ? `৳${sliderMax.toLocaleString()}+` : `৳${maxPrice.toLocaleString()}`}
           </span>
         </div>
         <input
           type="range"
           min={2000}
-          max={20000}
+          max={sliderMax}
           step={500}
           value={maxPrice}
           aria-label="সর্বোচ্চ অ্যাক্সেসরিজ মূল্য"

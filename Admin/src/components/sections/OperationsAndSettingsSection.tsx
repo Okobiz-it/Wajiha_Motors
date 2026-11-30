@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { AdminDatabase } from "@/types/admin";
 
 interface OperationsSectionProps {
@@ -7,57 +8,113 @@ interface OperationsSectionProps {
   persistDb: (next: AdminDatabase, message: string) => void;
 }
 
-export function InquiriesSection({ db, persistDb }: OperationsSectionProps) {
-  return (
-    <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-4">
-      <h2 className="font-heading text-xl font-extrabold uppercase text-[#062A53]">
-        Customer Vehicle &amp; Service Inquiries
-      </h2>
-      <div className="space-y-3">
-        {db.inquiries.map((inq) => (
-          <div
-            key={inq.id}
-            className="p-4 rounded-[4px] bg-[#F5F7FA] border border-[#DCE3EC] flex flex-col md:flex-row md:items-center justify-between gap-4"
-          >
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-xs font-bold text-[#0054A6]">{inq.id}</span>
-                <span className="font-bold text-sm text-[#062A53]">{inq.customerName}</span>
-                <span className="text-xs text-slate-500">
-                  • {inq.phone} • {inq.email}
-                </span>
-              </div>
-              <p className="text-xs font-bold uppercase text-[#D91E2A]">
-                {inq.type}: {inq.subject}
-              </p>
-              <p className="text-sm text-slate-700">{inq.message}</p>
-            </div>
+type InquiryFilter = "ALL" | "CAR" | "SERVICE" | "CONTACT";
 
-            <select
-              aria-label={`Update status for ${inq.id}`}
-              value={inq.status}
-              onChange={(e) =>
-                persistDb(
-                  {
-                    ...db,
-                    inquiries: db.inquiries.map((x) =>
-                      x.id === inq.id
-                        ? { ...x, status: e.target.value as typeof inq.status }
-                        : x
-                    ),
-                  },
-                  `Inquiry ${inq.id} updated.`
-                )
-              }
-              className="h-9 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-xs font-bold text-[#062A53]"
+export function InquiriesSection({ db, persistDb }: OperationsSectionProps) {
+  const [filter, setFilter] = useState<InquiryFilter>("ALL");
+
+  const filtered = db.inquiries.filter((inq) => {
+    if (filter === "ALL") return true;
+    const t = inq.type.toLowerCase();
+    if (filter === "CAR") return t.includes("car") || t.includes("vehicle") || t.includes("test") || t.includes("trade");
+    if (filter === "SERVICE") return t.includes("service");
+    return t.includes("contact");
+  });
+
+  return (
+    <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-xl font-extrabold uppercase text-[#062A53]">
+            Bookings &amp; Contact Messages
+          </h2>
+          <p className="text-xs text-slate-500">
+            All vehicle inquiries, test-drive bookings, car service bookings, and /contact form messages.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            { id: "ALL" as const, label: "All" },
+            { id: "CAR" as const, label: "Car Bookings" },
+            { id: "SERVICE" as const, label: "Service Bookings" },
+            { id: "CONTACT" as const, label: "Contact Messages" },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id)}
+              className={`px-3 py-1.5 rounded-[4px] text-xs font-bold cursor-pointer transition-colors ${
+                filter === tab.id
+                  ? "bg-[#0054A6] text-white"
+                  : "bg-[#F5F7FA] border border-[#DCE3EC] text-[#062A53] hover:border-[#0054A6]"
+              }`}
             >
-              <option value="NEW">NEW</option>
-              <option value="IN_PROGRESS">IN PROGRESS</option>
-              <option value="RESOLVED">RESOLVED</option>
-            </select>
-          </div>
-        ))}
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {filtered.length === 0 ? (
+        <p className="text-sm text-slate-500 py-8 text-center">No entries found for this filter.</p>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((inq) => (
+            <div
+              key={inq.id}
+              className="p-4 rounded-[4px] bg-[#F5F7FA] border border-[#DCE3EC] flex flex-col md:flex-row md:items-start justify-between gap-4"
+            >
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-[#0054A6]">{inq.id}</span>
+                  <span className="font-bold text-sm text-[#062A53]">{inq.customerName}</span>
+                  <span className="text-xs text-slate-500">
+                    • {inq.phone}
+                    {inq.email ? ` • ${inq.email}` : ""}
+                  </span>
+                  <span className="text-[11px] text-slate-400">({inq.createdAt})</span>
+                </div>
+                <p className="text-xs font-bold uppercase text-[#D91E2A]">
+                  {inq.type}: {inq.subject}
+                </p>
+                {(inq.carModel || inq.carRegNo || inq.address || inq.preferredDate) && (
+                  <p className="text-xs text-[#062A53] font-medium">
+                    {inq.carModel ? `Model: ${inq.carModel} • ` : ""}
+                    {inq.carRegNo ? `Reg: ${inq.carRegNo} • ` : ""}
+                    {inq.preferredDate ? `Date: ${inq.preferredDate} ${inq.preferredTime || ""} • ` : ""}
+                    {inq.address ? `Address: ${inq.address}` : ""}
+                  </p>
+                )}
+                <p className="text-sm text-slate-700">{inq.message}</p>
+              </div>
+
+              <select
+                aria-label={`Update status for ${inq.id}`}
+                value={inq.status}
+                onChange={(e) =>
+                  persistDb(
+                    {
+                      ...db,
+                      inquiries: db.inquiries.map((x) =>
+                        x.id === inq.id
+                          ? { ...x, status: e.target.value as typeof inq.status }
+                          : x
+                      ),
+                    },
+                    `Inquiry ${inq.id} updated.`
+                  )
+                }
+                className="h-9 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-xs font-bold text-[#062A53] shrink-0"
+              >
+                <option value="NEW">NEW</option>
+                <option value="IN_PROGRESS">IN PROGRESS</option>
+                <option value="RESOLVED">RESOLVED</option>
+              </select>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -66,7 +123,7 @@ export function OrdersSection({ db, persistDb }: OperationsSectionProps) {
   return (
     <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-4">
       <h2 className="font-heading text-xl font-extrabold uppercase text-[#062A53]">
-        Parts Orders (bKash / Nagad &amp; Dhaka Delivery)
+        Parts &amp; Accessories Orders
       </h2>
       <div className="overflow-x-auto border border-[#DCE3EC] rounded-[4px]">
         <table className="w-full text-sm text-left">
@@ -74,7 +131,7 @@ export function OrdersSection({ db, persistDb }: OperationsSectionProps) {
             <tr>
               <th className="py-3 px-4">Order ID</th>
               <th className="py-3 px-4">Customer</th>
-              <th className="py-3 px-4">Zone</th>
+              <th className="py-3 px-4">Location</th>
               <th className="py-3 px-4">Payment / TrxID</th>
               <th className="py-3 px-4">Total</th>
               <th className="py-3 px-4">Status</th>
@@ -152,7 +209,7 @@ export function SettingsSection({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-            Hotline Shortcode
+            Hotline Number
           </label>
           <input
             value={db.siteSettings.hotline}
@@ -257,9 +314,9 @@ export function SettingsSection({
       </div>
       <button
         type="submit"
-        className="h-11 px-6 rounded-[4px] bg-[#0054A6] hover:bg-[#062A53] text-white font-heading font-bold text-xs uppercase tracking-wider cursor-pointer"
+        className="px-6 py-2.5 rounded-[4px] bg-[#0054A6] hover:bg-[#062A53] text-white font-heading font-bold text-xs uppercase tracking-wider cursor-pointer"
       >
-        Save Site Settings
+        Save Settings
       </button>
     </form>
   );

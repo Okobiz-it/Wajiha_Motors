@@ -1,17 +1,22 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import {
   Award,
   Car,
   CheckCircle2,
+  ChevronLeft,
+  ChevronsRight,
   Cog,
   ExternalLink,
   FolderTree,
   Images,
+  Layers,
   LayoutDashboard,
   Menu,
   MessageSquare,
+  Package,
   Settings,
   ShoppingBag,
   Wrench,
@@ -23,17 +28,18 @@ import type {
   AdminService,
   HeroSlide,
 } from "@/types/admin";
+import { CarFormModal } from "@/components/modals/CarFormModal";
+import { ProductFormModal } from "@/components/modals/ProductFormModal";
 import {
-  CarFormModal,
-  PartFormModal,
   ServiceFormModal,
   SlideFormModal,
-} from "@/components/CatalogModals";
+} from "@/components/modals/ServiceAndSlideModals";
 import {
   OverviewSection,
   SlidesSection,
 } from "@/components/sections/OverviewAndSlidesSection";
 import {
+  BodyTypesSection,
   BrandsSection,
   CategoriesSection,
 } from "@/components/sections/CategoriesAndBrandsSection";
@@ -51,53 +57,45 @@ import {
 type SectionId =
   | "overview"
   | "slides"
-  | "categories"
   | "brands"
+  | "bodyTypes"
+  | "categories"
   | "cars"
   | "parts"
+  | "accessories"
   | "services"
   | "inquiries"
   | "orders"
   | "settings";
 
-const NAV_GROUPS: {
-  group: string;
-  items: { id: SectionId; label: string; Icon: typeof LayoutDashboard }[];
-}[] = [
-  {
-    group: "MANAGEMENT",
-    items: [{ id: "overview", label: "Overview", Icon: LayoutDashboard }],
-  },
-  {
-    group: "CATALOG & CMS",
-    items: [
-      { id: "slides", label: "Hero Slides", Icon: Images },
-      { id: "categories", label: "Categories & Subcategories", Icon: FolderTree },
-      { id: "brands", label: "Brands", Icon: Award },
-      { id: "cars", label: "Vehicles (Cars)", Icon: Car },
-      { id: "parts", label: "Car Parts", Icon: Cog },
-      { id: "services", label: "Auto Services", Icon: Wrench },
-    ],
-  },
-  {
-    group: "OPERATIONS",
-    items: [
-      { id: "inquiries", label: "Inquiries & Leads", Icon: MessageSquare },
-      { id: "orders", label: "Parts Orders", Icon: ShoppingBag },
-      { id: "settings", label: "Site Settings", Icon: Settings },
-    ],
-  },
+const NAV_ITEMS: { id: SectionId; label: string; Icon: typeof LayoutDashboard }[] = [
+  { id: "overview", label: "Overview", Icon: LayoutDashboard },
+  { id: "slides", label: "Hero Slides", Icon: Images },
+  { id: "brands", label: "Brands", Icon: Award },
+  { id: "bodyTypes", label: "Body Types", Icon: Layers },
+  { id: "categories", label: "Categories", Icon: FolderTree },
+  { id: "cars", label: "Vehicles (Cars)", Icon: Car },
+  { id: "parts", label: "Car Parts", Icon: Cog },
+  { id: "accessories", label: "Car Accessories", Icon: Package },
+  { id: "services", label: "Auto Services", Icon: Wrench },
+  { id: "inquiries", label: "Bookings & Messages", Icon: MessageSquare },
+  { id: "orders", label: "Orders", Icon: ShoppingBag },
+  { id: "settings", label: "Site Settings", Icon: Settings },
 ];
 
 export function AdminShell() {
   const [db, setDb] = useState<AdminDatabase | null>(null);
   const [activeTab, setActiveTab] = useState<SectionId>("overview");
+  const [collapsed, setCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
 
   const [carModal, setCarModal] = useState<{ open: boolean; item?: AdminCar | null }>({ open: false });
   const [partModal, setPartModal] = useState<{ open: boolean; item?: AdminPart | null }>({ open: false });
+  const [accessoryModal, setAccessoryModal] = useState<{ open: boolean; item?: AdminPart | null }>({
+    open: false,
+  });
   const [serviceModal, setServiceModal] = useState<{ open: boolean; item?: AdminService | null }>({
     open: false,
   });
@@ -153,6 +151,15 @@ export function AdminShell() {
     setPartModal({ open: false });
   };
 
+  const handleSaveAccessory = (acc: AdminPart) => {
+    const exists = db.accessories.some((a) => a.id === acc.id);
+    const accessories = exists
+      ? db.accessories.map((a) => (a.id === acc.id ? acc : a))
+      : [acc, ...db.accessories];
+    persistDb({ ...db, accessories }, exists ? "Accessory updated." : "New accessory added.");
+    setAccessoryModal({ open: false });
+  };
+
   const handleSaveService = (srv: AdminService) => {
     const exists = db.services.some((s) => s.id === srv.id);
     const services = exists
@@ -167,86 +174,133 @@ export function AdminShell() {
     const heroSlides = exists
       ? db.heroSlides.map((s) => (s.id === slide.id ? slide : s))
       : [...db.heroSlides, slide];
-    persistDb({ ...db, heroSlides }, exists ? "Hero slide updated." : "New hero slide added.");
+    persistDb({ ...db, heroSlides }, exists ? "Hero banner updated." : "New hero banner added.");
     setSlideModal({ open: false });
   };
 
-  const currentNavLabel =
-    NAV_GROUPS.flatMap((g) => g.items).find((i) => i.id === activeTab)?.label || "Dashboard";
+  const currentNavLabel = NAV_ITEMS.find((i) => i.id === activeTab)?.label || "Dashboard";
 
-  const sidebarContent = (
-    <div className="h-full flex flex-col justify-between bg-white border-r border-[#DCE3EC]">
-      <div>
-        <div className="h-16 px-5 border-b border-[#DCE3EC] flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[4px] bg-[#0054A6] flex items-center justify-center text-white font-heading font-extrabold">
-            FT
-          </div>
-          <div>
-            <span className="font-heading text-lg font-extrabold tracking-tight text-[#062A53] block leading-none">
-              WAJIAH<span className="text-[#D91E2A]"> MOTORS</span>
-            </span>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-              Admin CMS
-            </span>
-          </div>
-        </div>
+  const renderSidebar = (isMobile = false) => {
+    const isCollapsed = !isMobile && collapsed;
+    return (
+      <div className="relative h-full flex flex-col justify-between bg-white border-r border-[#DCE3EC]">
+        {/* Collapse toggle button on the right edge of desktop sidebar */}
+        {!isMobile && !isCollapsed && (
+          <button
+            type="button"
+            onClick={() => setCollapsed(true)}
+            aria-label="Collapse sidebar"
+            title="Collapse sidebar"
+            className="hidden lg:flex items-center justify-center w-6 h-6 rounded-[4px] bg-white border border-[#DCE3EC] text-[#062A53] hover:border-[#0054A6] hover:text-[#0054A6] shadow-xs absolute -right-3 top-5 z-40 cursor-pointer transition-colors"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+        )}
 
-        <nav className="p-3 space-y-5 overflow-y-auto">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.group}>
-              <p className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                {group.group}
-              </p>
-              <div className="space-y-0.5">
-                {group.items.map(({ id, label, Icon }) => {
-                  const active = activeTab === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => {
-                        setActiveTab(id);
-                        setMobileNavOpen(false);
-                        setSearchTerm("");
-                      }}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer ${
-                        active
-                          ? "bg-[#0054A6] text-white"
-                          : "text-slate-600 hover:bg-[#F5F7FA] hover:text-[#062A53]"
-                      }`}
-                    >
-                      <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{label}</span>
-                    </button>
-                  );
-                })}
+        <div className="flex flex-col min-h-0 flex-1">
+          {/* Sidebar Header Logo */}
+          <div className="h-16 px-4 border-b border-[#DCE3EC] flex items-center justify-center shrink-0">
+            {isCollapsed ? (
+              <button
+                type="button"
+                onClick={() => setCollapsed(false)}
+                title="Expand sidebar"
+                aria-label="Expand sidebar"
+                className="group relative w-10 h-10 rounded-[4px] flex items-center justify-center bg-[#F5F7FA] border border-[#DCE3EC] hover:border-[#0054A6] cursor-pointer overflow-hidden"
+              >
+                <Image
+                  src="/images/wm-icon.png"
+                  alt="WAJIAH MOTORS"
+                  width={32}
+                  height={32}
+                  className="w-7 h-7 object-contain group-hover:opacity-0 transition-opacity duration-150"
+                />
+                <ChevronsRight
+                  className="w-5 h-5 text-[#0054A6] absolute opacity-0 group-hover:opacity-100 transition-opacity duration-150"
+                  aria-hidden="true"
+                />
+              </button>
+            ) : (
+              <div className="w-full flex items-center">
+                <Image
+                  src="/images/wm-logo.png"
+                  alt="WAJIAH MOTORS Admin"
+                  width={175}
+                  height={46}
+                  className="h-10 w-auto object-contain"
+                />
               </div>
-            </div>
-          ))}
-        </nav>
-      </div>
-
-      <div className="p-4 border-t border-[#DCE3EC] bg-[#F5F7FA]">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[4px] bg-[#062A53] text-white font-bold text-xs flex items-center justify-center">
-            SA
+            )}
           </div>
-          <div className="min-w-0">
-            <p className="text-xs font-bold text-[#062A53] truncate">Super Admin</p>
-            <p className="text-[11px] text-slate-500 truncate">Tejgaon HQ • Dhaka</p>
+
+          {/* Single MANAGEMENT Group */}
+          <nav className="p-3 space-y-2 overflow-y-auto flex-1">
+            {!isCollapsed && (
+              <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                MANAGEMENT
+              </p>
+            )}
+            <div className="space-y-0.5">
+              {NAV_ITEMS.map(({ id, label, Icon }) => {
+                const active = activeTab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    title={isCollapsed ? label : undefined}
+                    onClick={() => {
+                      setActiveTab(id);
+                      setMobileNavOpen(false);
+                      setSearchTerm("");
+                    }}
+                    className={`w-full flex items-center ${
+                      isCollapsed ? "justify-center px-2" : "gap-2.5 px-3"
+                    } py-2.5 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer ${
+                      active
+                        ? "bg-[#0054A6] text-white"
+                        : "text-slate-600 hover:bg-[#F5F7FA] hover:text-[#062A53]"
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    {!isCollapsed && <span className="truncate">{label}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        </div>
+
+        {/* Footer Admin Badge */}
+        <div className="p-3 border-t border-[#DCE3EC] bg-[#F5F7FA]">
+          <div className={`flex items-center ${isCollapsed ? "justify-center" : "gap-2.5"}`}>
+            <div className="w-8 h-8 rounded-[4px] bg-[#062A53] text-white font-bold text-xs flex items-center justify-center shrink-0">
+              SA
+            </div>
+            {!isCollapsed && (
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#062A53] truncate">Super Admin</p>
+                <p className="text-[11px] text-slate-500 truncate">Tejgaon HQ • Dhaka</p>
+              </div>
+            )}
           </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="min-h-screen flex bg-[#F5F7FA]">
-      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">{sidebarContent}</aside>
+      <aside
+        className={`hidden lg:block shrink-0 sticky top-0 h-screen transition-all duration-200 ${
+          collapsed ? "w-[74px]" : "w-64"
+        }`}
+      >
+        {renderSidebar(false)}
+      </aside>
 
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="w-64 h-full">{sidebarContent}</div>
+          <div className="w-64 h-full">{renderSidebar(true)}</div>
           <div className="flex-1 bg-black/40" onClick={() => setMobileNavOpen(false)} />
         </div>
       )}
@@ -300,8 +354,9 @@ export function AdminShell() {
               onEditSlide={(item) => setSlideModal({ open: true, item })}
             />
           )}
-          {activeTab === "categories" && <CategoriesSection db={db} persistDb={persistDb} />}
           {activeTab === "brands" && <BrandsSection db={db} persistDb={persistDb} />}
+          {activeTab === "bodyTypes" && <BodyTypesSection db={db} persistDb={persistDb} />}
+          {activeTab === "categories" && <CategoriesSection db={db} persistDb={persistDb} />}
           {activeTab === "cars" && (
             <CarsTableSection
               db={db}
@@ -313,11 +368,22 @@ export function AdminShell() {
           )}
           {activeTab === "parts" && (
             <PartsTableSection
+              mode="parts"
               db={db}
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
               persistDb={persistDb}
-              onEditPart={(item) => setPartModal({ open: true, item })}
+              onEditItem={(item) => setPartModal({ open: true, item })}
+            />
+          )}
+          {activeTab === "accessories" && (
+            <PartsTableSection
+              mode="accessories"
+              db={db}
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              persistDb={persistDb}
+              onEditItem={(item) => setAccessoryModal({ open: true, item })}
             />
           )}
           {activeTab === "services" && (
@@ -339,22 +405,42 @@ export function AdminShell() {
         <CarFormModal
           initial={carModal.item}
           brands={db.brands}
+          bodyTypes={db.bodyTypes}
+          featuredCount={db.cars.filter((c) => c.featured && c.id !== carModal.item?.id).length}
           onSave={handleSaveCar}
           onClose={() => setCarModal({ open: false })}
         />
       )}
       {partModal.open && (
-        <PartFormModal
+        <ProductFormModal
+          mode="parts"
           initial={partModal.item}
           categories={db.categories}
           brands={db.brands}
+          featuredCount={db.parts.filter((p) => p.featured && p.id !== partModal.item?.id).length}
           onSave={handleSavePart}
           onClose={() => setPartModal({ open: false })}
+        />
+      )}
+      {accessoryModal.open && (
+        <ProductFormModal
+          mode="accessories"
+          initial={accessoryModal.item}
+          categories={db.categories}
+          brands={db.brands}
+          featuredCount={
+            db.accessories.filter((a) => a.featured && a.id !== accessoryModal.item?.id).length
+          }
+          onSave={handleSaveAccessory}
+          onClose={() => setAccessoryModal({ open: false })}
         />
       )}
       {serviceModal.open && (
         <ServiceFormModal
           initial={serviceModal.item}
+          featuredCount={
+            db.services.filter((s) => s.featured && s.id !== serviceModal.item?.id).length
+          }
           onSave={handleSaveService}
           onClose={() => setServiceModal({ open: false })}
         />

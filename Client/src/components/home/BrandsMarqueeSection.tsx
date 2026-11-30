@@ -1,10 +1,12 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import type { StoreBrand } from "@/data/types";
 
 interface BrandLogoItem {
   name: string;
   tag: string;
-  svg: ReactNode;
+  logo?: string;
+  svg?: ReactNode;
 }
 
 const BRAND_LOGOS: BrandLogoItem[] = [
@@ -118,7 +120,21 @@ const BRAND_LOGOS: BrandLogoItem[] = [
   },
 ];
 
-export function BrandsMarqueeSection() {
+export function BrandsMarqueeSection({ brands }: { brands?: StoreBrand[] }) {
+  const svgByName = new Map(BRAND_LOGOS.map((b) => [b.name.toLowerCase(), b.svg]));
+
+  const displayBrands: BrandLogoItem[] =
+    brands && brands.length > 0
+      ? brands
+          .filter((b) => b.active !== false && b.showOnHome !== false)
+          .map((b) => ({
+            name: b.name,
+            tag: b.tagline || b.country || "",
+            logo: b.logo,
+            svg: b.logo ? undefined : svgByName.get(b.name.toUpperCase().toLowerCase()),
+          }))
+      : BRAND_LOGOS;
+
   return (
     <section className="py-12 bg-[#F5F7FA] border-y border-[#DCE3EC]">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 mb-8 flex items-center gap-4">
@@ -136,12 +152,28 @@ export function BrandsMarqueeSection() {
 
       <div className="max-w-[1080px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-          {BRAND_LOGOS.map((brand) => (
+          {displayBrands.map((brand) => (
             <div
               key={brand.name}
               className="ft-brand-card bg-white rounded-[4px] border border-[#DCE3EC] px-4 py-6 flex flex-col items-center justify-center text-center gap-3 shadow-2xs cursor-pointer"
             >
-              <div className="h-14 flex items-center justify-center">{brand.svg}</div>
+              <div className="h-14 flex items-center justify-center">
+                {brand.logo ? (
+                  <Image
+                    src={brand.logo}
+                    alt={brand.name}
+                    width={120}
+                    height={56}
+                    className="w-24 h-12 object-contain shrink-0"
+                  />
+                ) : brand.svg ? (
+                  brand.svg
+                ) : (
+                  <div className="w-14 h-12 rounded-[4px] bg-[#0054A6]/10 text-[#0054A6] font-heading font-extrabold text-base flex items-center justify-center uppercase">
+                    {brand.name.slice(0, 2)}
+                  </div>
+                )}
+              </div>
               <p className="w-full font-heading text-xs sm:text-sm font-extrabold text-[#062A53] truncate">
                 {brand.name}
               </p>

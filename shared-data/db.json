@@ -14,36 +14,38 @@
   "heroSlides": [
     {
       "id": "slide-1",
+      "image": "/images/hero-banner.jpg",
+      "active": true,
+      "order": 1,
       "badge": "Showroom 2026",
-      "title": "New & 180-Point Certified Vehicles",
-      "subtitle": "Explore SUVs, Sedans, Trucks & Coupes with transparent inspection reports.",
-      "ctaLabel": "Browse Vehicles",
-      "ctaHref": "/cars",
-      "image": "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1600&q=80",
-      "active": true,
-      "order": 1
+      "title": "ওয়াজিহা মোটরস - সার্ভিস, জেনুইন পার্টস ও এক্সপার্ট কেয়ার"
+    }
+  ],
+  "bodyTypes": [
+    {
+      "id": "bt-1",
+      "name": "SUV",
+      "active": true
     },
     {
-      "id": "slide-2",
-      "badge": "Genuine OEM Parts",
-      "title": "Performance Brakes, Wheels & LED Lighting",
-      "subtitle": "Guaranteed vehicle fitment with Inside & Outside Dhaka courier delivery.",
-      "ctaLabel": "Shop Auto Parts",
-      "ctaHref": "/parts",
-      "image": "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1600&q=80",
-      "active": true,
-      "order": 2
+      "id": "bt-2",
+      "name": "Sedan",
+      "active": true
     },
     {
-      "id": "slide-3",
-      "badge": "Master Service Bays",
-      "title": "Express Car Wash & Preventive Combos",
-      "subtitle": "ASE-certified engineers, Mobil 1 synthetics, and transparent Taka packages.",
-      "ctaLabel": "Explore Combos",
-      "ctaHref": "/services",
-      "image": "https://plus.unsplash.com/premium_photo-1661575449486-48a42993f78a?auto=format&fit=crop&w=1600&q=80",
-      "active": true,
-      "order": 3
+      "id": "bt-3",
+      "name": "Hatchback",
+      "active": true
+    },
+    {
+      "id": "bt-4",
+      "name": "Truck",
+      "active": true
+    },
+    {
+      "id": "bt-5",
+      "name": "Coupe",
+      "active": true
     }
   ],
   "categories": [
@@ -53,7 +55,13 @@
       "slug": "cars",
       "vertical": "Cars",
       "active": true,
-      "subcategories": ["SUV", "Sedan", "Hatchback", "Truck", "Coupe"]
+      "subcategories": [
+        "SUV",
+        "Sedan",
+        "Hatchback",
+        "Truck",
+        "Coupe"
+      ]
     },
     {
       "id": "cat-2",
@@ -61,7 +69,12 @@
       "slug": "brakes-rotors",
       "vertical": "Parts",
       "active": true,
-      "subcategories": ["Drilled Rotors", "Ceramic Pads", "Calipers", "Brake Fluid"]
+      "subcategories": [
+        "Drilled Rotors",
+        "Ceramic Pads",
+        "Calipers",
+        "Brake Fluid"
+      ]
     },
     {
       "id": "cat-3",
@@ -69,7 +82,11 @@
       "slug": "wheels-tires",
       "vertical": "Parts",
       "active": true,
-      "subcategories": ["Alloy Wheels", "Performance Tires", "All-Season Tires"]
+      "subcategories": [
+        "Alloy Wheels",
+        "Performance Tires",
+        "All-Season Tires"
+      ]
     },
     {
       "id": "cat-4",
@@ -77,7 +94,11 @@
       "slug": "headlights-lighting",
       "vertical": "Parts",
       "active": true,
-      "subcategories": ["Matrix LED", "HID Bulbs", "Fog Lamps"]
+      "subcategories": [
+        "Matrix LED",
+        "HID Bulbs",
+        "Fog Lamps"
+      ]
     },
     {
       "id": "cat-5",
@@ -85,28 +106,1738 @@
       "slug": "fluids-chemicals",
       "vertical": "Parts",
       "active": true,
-      "subcategories": ["Synthetic Motor Oil", "Coolant", "Ceramic Detailers"]
+      "subcategories": [
+        "Synthetic Motor Oil",
+        "Coolant",
+        "Ceramic Detailers"
+      ]
     },
     {
       "id": "cat-6",
+      "name": "Suspension",
+      "slug": "suspension",
+      "vertical": "Parts",
+      "active": true,
+      "subcategories": [
+        "Coilovers",
+        "Shock Absorbers",
+        "Control Arms"
+      ]
+    },
+    {
+      "id": "cat-7",
+      "name": "Interiors",
+      "slug": "interiors",
+      "vertical": "Accessories",
+      "active": true,
+      "subcategories": [
+        "3D Floor Mats",
+        "Seat Covers",
+        "Dash Cameras",
+        "Air Purifiers"
+      ]
+    },
+    {
+      "id": "cat-8",
+      "name": "Headlights & Lighting",
+      "slug": "acc-lighting",
+      "vertical": "Accessories",
+      "active": true,
+      "subcategories": [
+        "LED Strips",
+        "Fog Lights",
+        "Ambient Light"
+      ]
+    },
+    {
+      "id": "cat-9",
+      "name": "Wheels & Tires",
+      "slug": "acc-wheels",
+      "vertical": "Accessories",
+      "active": true,
+      "subcategories": [
+        "Tire Inflators",
+        "TPMS Sensors",
+        "Wheel Caps"
+      ]
+    },
+    {
+      "id": "cat-10",
       "name": "Auto Services & Combos",
       "slug": "services",
       "vertical": "Services",
       "active": true,
-      "subcategories": ["Car Wash", "Detailing & Wax", "Mechanical Service", "Value Combos"]
+      "subcategories": [
+        "Car Wash",
+        "Detailing & Wax",
+        "Mechanical Service",
+        "Value Combos"
+      ]
     }
   ],
   "brands": [
-    { "id": "brd-1", "name": "Toyota", "country": "Japan", "type": "Vehicles & Parts", "active": true },
-    { "id": "brd-2", "name": "BMW", "country": "Germany", "type": "Vehicles & Parts", "active": true },
-    { "id": "brd-3", "name": "Honda", "country": "Japan", "type": "Vehicles & Parts", "active": true },
-    { "id": "brd-4", "name": "Ford", "country": "USA", "type": "Vehicles", "active": true },
-    { "id": "brd-5", "name": "Mercedes-Benz", "country": "Germany", "type": "Vehicles", "active": true },
-    { "id": "brd-6", "name": "Nissan", "country": "Japan", "type": "Vehicles", "active": true },
-    { "id": "brd-7", "name": "Brembo", "country": "Italy", "type": "Parts", "active": true },
-    { "id": "brd-8", "name": "OSRAM", "country": "Germany", "type": "Parts", "active": true },
-    { "id": "brd-9", "name": "Mobil 1", "country": "USA", "type": "Parts", "active": true },
-    { "id": "brd-10", "name": "Bosch", "country": "Germany", "type": "Parts", "active": true }
+    {
+      "id": "brd-1",
+      "name": "TATA MOTORS",
+      "tagline": "Commercial & EV",
+      "country": "India",
+      "type": "Vehicles",
+      "showOnHome": true,
+      "active": true
+    },
+    {
+      "id": "brd-2",
+      "name": "MAHINDRA",
+      "tagline": "SUV & Utility",
+      "country": "India",
+      "type": "Vehicles",
+      "showOnHome": true,
+      "active": true
+    },
+    {
+      "id": "brd-3",
+      "name": "ASHOK LEYLAND",
+      "tagline": "Heavy Fleet",
+      "country": "India",
+      "type": "Vehicles",
+      "showOnHome": true,
+      "active": true
+    },
+    {
+      "id": "brd-4",
+      "name": "Toyota",
+      "tagline": "Vehicles & OEM",
+      "country": "Japan",
+      "type": "Vehicles & Parts",
+      "showOnHome": true,
+      "active": true
+    },
+    {
+      "id": "brd-5",
+      "name": "Honda",
+      "tagline": "Genuine Parts",
+      "country": "Japan",
+      "type": "Vehicles & Parts",
+      "showOnHome": true,
+      "active": true
+    },
+    {
+      "id": "brd-6",
+      "name": "MITSUBISHI",
+      "tagline": "4x4 & Commercial",
+      "country": "Japan",
+      "type": "Vehicles & Parts",
+      "showOnHome": true,
+      "active": true
+    },
+    {
+      "id": "brd-7",
+      "name": "ISUZU",
+      "tagline": "Diesel & Trucks",
+      "country": "Japan",
+      "type": "Vehicles",
+      "showOnHome": true,
+      "active": true
+    },
+    {
+      "id": "brd-8",
+      "name": "HINO",
+      "tagline": "Heavy Transport",
+      "country": "Japan",
+      "type": "Vehicles",
+      "showOnHome": true,
+      "active": true
+    },
+    {
+      "id": "brd-9",
+      "name": "SUZUKI",
+      "tagline": "Compact & Hybrid",
+      "country": "Japan",
+      "type": "Vehicles & Parts",
+      "showOnHome": true,
+      "active": true
+    },
+    {
+      "id": "brd-10",
+      "name": "EICHER",
+      "tagline": "Commercial & Trucks",
+      "logo": "/images/eicher-logo.png",
+      "country": "India",
+      "type": "Vehicles",
+      "showOnHome": true,
+      "active": true
+    },
+    {
+      "id": "brd-11",
+      "name": "BMW",
+      "tagline": "Luxury & Performance",
+      "country": "Germany",
+      "type": "Vehicles & Parts",
+      "showOnHome": false,
+      "active": true
+    },
+    {
+      "id": "brd-12",
+      "name": "Ford",
+      "tagline": "SUV & Pickup",
+      "country": "USA",
+      "type": "Vehicles",
+      "showOnHome": false,
+      "active": true
+    },
+    {
+      "id": "brd-13",
+      "name": "Mercedes-Benz",
+      "tagline": "Executive Luxury",
+      "country": "Germany",
+      "type": "Vehicles",
+      "showOnHome": false,
+      "active": true
+    },
+    {
+      "id": "brd-14",
+      "name": "Nissan",
+      "tagline": "Hybrid & Sedan",
+      "country": "Japan",
+      "type": "Vehicles",
+      "showOnHome": false,
+      "active": true
+    },
+    {
+      "id": "brd-15",
+      "name": "Brembo",
+      "tagline": "Performance Braking",
+      "country": "Italy",
+      "type": "Parts",
+      "showOnHome": false,
+      "active": true
+    },
+    {
+      "id": "brd-16",
+      "name": "BBS",
+      "tagline": "Forged Alloy Wheels",
+      "country": "Germany",
+      "type": "Parts",
+      "showOnHome": false,
+      "active": true
+    },
+    {
+      "id": "brd-17",
+      "name": "OSRAM",
+      "tagline": "Automotive Lighting",
+      "country": "Germany",
+      "type": "All",
+      "showOnHome": false,
+      "active": true
+    },
+    {
+      "id": "brd-18",
+      "name": "Mobil 1",
+      "tagline": "Synthetic Lubricants",
+      "country": "USA",
+      "type": "Parts",
+      "showOnHome": false,
+      "active": true
+    },
+    {
+      "id": "brd-19",
+      "name": "Michelin",
+      "tagline": "Tires & Mobility",
+      "country": "France",
+      "type": "Parts",
+      "showOnHome": false,
+      "active": true
+    },
+    {
+      "id": "brd-20",
+      "name": "Bilstein",
+      "tagline": "Suspension Systems",
+      "country": "Germany",
+      "type": "Parts",
+      "showOnHome": false,
+      "active": true
+    },
+    {
+      "id": "brd-21",
+      "name": "Bosch",
+      "tagline": "OEM Sensors & Ignition",
+      "country": "Germany",
+      "type": "Parts",
+      "showOnHome": false,
+      "active": true
+    },
+    {
+      "id": "brd-22",
+      "name": "70mai",
+      "tagline": "Smart Dashcams",
+      "country": "China",
+      "type": "Accessories",
+      "showOnHome": false,
+      "active": true
+    },
+    {
+      "id": "brd-23",
+      "name": "WeatherTech",
+      "tagline": "Interior Protection",
+      "country": "USA",
+      "type": "All",
+      "showOnHome": false,
+      "active": true
+    },
+    {
+      "id": "brd-24",
+      "name": "Baseus",
+      "tagline": "Cabin Electronics",
+      "country": "China",
+      "type": "Accessories",
+      "showOnHome": false,
+      "active": true
+    },
+    {
+      "id": "brd-25",
+      "name": "Philips",
+      "tagline": "LED & Cabin Care",
+      "country": "Netherlands",
+      "type": "Accessories",
+      "showOnHome": false,
+      "active": true
+    }
+  ],
+  "cars": [
+    {
+      "id": "car-1",
+      "slug": "toyota-rav4-hybrid-xle-2024",
+      "name": "Toyota RAV4 Hybrid XLE",
+      "year": 2024,
+      "make": "Toyota",
+      "model": "RAV4",
+      "usageType": "Passenger",
+      "condition": "New",
+      "vehicleType": "SUV",
+      "price": 34900,
+      "mileage": 18,
+      "transmission": "Automatic",
+      "fuelType": "Hybrid",
+      "engine": "2.5L 4-Cyl Hybrid",
+      "drivetrain": "AWD",
+      "horsepower": "219 HP",
+      "exteriorColor": "Magnetic Gray Metallic",
+      "interiorColor": "Black SofTex",
+      "vin": "2T3RWRFV7RW104821",
+      "warranty": "3 Yr / 36,000 Mi Bumper-to-Bumper + 10 Yr Hybrid Battery",
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1641161544904-afccf9fb7dac?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Engine": "2.5L Dynamic Force 4-Cyl Hybrid",
+        "Transmission": "eCVT Electronically Controlled",
+        "Drivetrain": "Electronic On-Demand AWD",
+        "Fuel Economy": "41 City / 38 Hwy MPG",
+        "Seating": "5 Passengers",
+        "Cargo Volume": "37.6 cu ft"
+      },
+      "richContent": "",
+      "description": "Brand-new 2024 Toyota RAV4 Hybrid XLE combining rugged SUV versatility with class-leading 41 MPG urban efficiency and standard all-wheel drive.",
+      "active": true
+    },
+    {
+      "id": "car-2",
+      "slug": "bmw-330i-m-sport-2022",
+      "name": "BMW 330i M Sport",
+      "year": 2022,
+      "make": "BMW",
+      "model": "330i",
+      "usageType": "Passenger",
+      "condition": "Refurbished",
+      "vehicleType": "Sedan",
+      "price": 36800,
+      "mileage": 22400,
+      "transmission": "Automatic",
+      "fuelType": "Gasoline",
+      "engine": "2.0L TwinPower Turbo I4",
+      "drivetrain": "RWD",
+      "horsepower": "255 HP",
+      "exteriorColor": "Alpine White",
+      "interiorColor": "Cognac Vernasca Leather",
+      "vin": "3MW5R1J09N8C44102",
+      "warranty": "24-Month WAJIAH MOTORS Certified Powertrain Warranty",
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1641161544904-afccf9fb7dac?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Engine": "2.0L TwinPower Turbo Inline-4",
+        "Transmission": "8-Speed Sport Steptronic",
+        "Drivetrain": "Rear-Wheel Drive",
+        "0-60 mph": "5.4 Seconds",
+        "Seating": "5 Passengers",
+        "Wheels": "19-inch M Double-Spoke Bi-Color"
+      },
+      "richContent": "",
+      "description": "Meticulously refurbished 2022 BMW 330i M Sport backed by our 180-point master technician inspection, fresh tires, and comprehensive 24-month warranty.",
+      "active": true
+    },
+    {
+      "id": "car-3",
+      "slug": "mercedes-amg-gt-coupe-2024",
+      "name": "Mercedes-AMG C43 Coupe",
+      "year": 2024,
+      "make": "Mercedes",
+      "model": "AMG C43",
+      "usageType": "Passenger",
+      "condition": "New",
+      "vehicleType": "Coupe",
+      "price": 68900,
+      "mileage": 12,
+      "transmission": "Automatic",
+      "fuelType": "Gasoline",
+      "engine": "2.0L Handcrafted AMG Turbo",
+      "drivetrain": "4MATIC AWD",
+      "horsepower": "402 HP",
+      "exteriorColor": "Obsidian Black",
+      "interiorColor": "Red Pepper Nappa Leather",
+      "vin": "W1KWJ6EB5RF082194",
+      "warranty": "4 Yr / 50,000 Mi Mercedes-Benz Factory Warranty",
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Engine": "2.0L M139l Handcrafted Turbo + 48V",
+        "Transmission": "AMG SPEEDSHIFT MCT 9-Speed",
+        "Drivetrain": "AMG Performance 4MATIC",
+        "0-60 mph": "4.3 Seconds",
+        "Top Speed": "155 mph (electronically limited)",
+        "Seating": "4 Passengers"
+      },
+      "richContent": "",
+      "description": "Uncompromising precision meets sculpted coupe styling. Brand-new 2024 Mercedes-AMG C43 with Formula 1-derived electric exhaust-gas turbocharger.",
+      "active": true
+    },
+    {
+      "id": "car-4",
+      "slug": "honda-civic-type-r-2023",
+      "name": "Honda Civic Type R",
+      "year": 2023,
+      "make": "Honda",
+      "model": "Civic Type R",
+      "usageType": "Passenger",
+      "condition": "Refurbished",
+      "vehicleType": "Hatchback",
+      "price": 42400,
+      "mileage": 11200,
+      "transmission": "Manual",
+      "fuelType": "Gasoline",
+      "engine": "2.0L VTEC Turbocharged I4",
+      "drivetrain": "FWD",
+      "horsepower": "315 HP",
+      "exteriorColor": "Rallye Red",
+      "interiorColor": "Type R Suede Red/Black",
+      "vin": "JHMFL5G44PX001948",
+      "warranty": "24-Month WAJIAH MOTORS Performance Warranty",
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Engine": "2.0L K20C1 VTEC Turbo",
+        "Transmission": "6-Speed Manual with Rev-Match",
+        "Drivetrain": "Front-Wheel Drive w/ Helical LSD",
+        "0-60 mph": "4.9 Seconds",
+        "Curb Weight": "3,188 lbs",
+        "Wheels": "19-inch Matte Black Forged Alloy"
+      },
+      "richContent": "",
+      "description": "Track-honed 2023 Honda Civic Type R in Rallye Red. Certified refurbished by WAJIAH MOTORS performance engineers with fresh Brembo rotors and fluid service.",
+      "active": true
+    },
+    {
+      "id": "car-5",
+      "slug": "ford-f150-lariat-powerboost-2024",
+      "name": "Ford F-150 Lariat 4x4",
+      "year": 2024,
+      "make": "Ford",
+      "model": "F-150",
+      "usageType": "Commercial",
+      "condition": "New",
+      "vehicleType": "Truck",
+      "price": 59800,
+      "mileage": 24,
+      "transmission": "Automatic",
+      "fuelType": "Hybrid",
+      "engine": "3.5L PowerBoost Full Hybrid V6",
+      "drivetrain": "4WD",
+      "horsepower": "430 HP",
+      "exteriorColor": "Antimatter Blue",
+      "interiorColor": "Slate ActiveX Leather",
+      "vin": "1FTFW5LD8RFA29301",
+      "warranty": "5 Yr / 60,000 Mi Powertrain Factory Warranty",
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1602200059552-39ed78989991?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Engine": "3.5L PowerBoost Full Hybrid V6",
+        "Transmission": "10-Speed Modular Hybrid SelectShift",
+        "Drivetrain": "4x4 Electronic Shift-On-The-Fly",
+        "Torque": "570 lb-ft",
+        "Max Towing": "12,700 lbs",
+        "Bed Length": "5.5 ft Crew Cab"
+      },
+      "richContent": "",
+      "description": "The 2024 Ford F-150 Lariat PowerBoost pairs 570 lb-ft of hybrid torque with a mobile 7.2kW generator, built for both jobsite duty and family touring.",
+      "active": true
+    },
+    {
+      "id": "car-6",
+      "slug": "nissan-z-performance-2023",
+      "name": "Nissan Z Performance",
+      "year": 2023,
+      "make": "Nissan",
+      "model": "Z",
+      "usageType": "Passenger",
+      "condition": "Refurbished",
+      "vehicleType": "Coupe",
+      "price": 45900,
+      "mileage": 8900,
+      "transmission": "Manual",
+      "fuelType": "Gasoline",
+      "engine": "3.0L Twin-Turbo V6",
+      "drivetrain": "RWD",
+      "horsepower": "400 HP",
+      "exteriorColor": "Passion Red TriCoat",
+      "interiorColor": "Graphite Leather & Alcantara",
+      "vin": "JN1BZ4BH2PM301844",
+      "warranty": "24-Month WAJIAH MOTORS Certified Warranty",
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Engine": "3.0L Twin-Turbo DOHC V6",
+        "Transmission": "6-Speed Manual w/ SynchroRev Match",
+        "Drivetrain": "Rear-Wheel Drive w/ LSD",
+        "0-60 mph": "4.5 Seconds",
+        "Brakes": "Akebono 4-Piston Front / 2-Piston Rear",
+        "Audio": "8-Speaker Bose Performance Audio"
+      },
+      "richContent": "",
+      "description": "Pure twin-turbo V6 rear-drive heritage. Refurbished 2023 Nissan Z Performance with RAYS forged wheels, Akebono brakes, and a crisp 6-speed manual.",
+      "active": true
+    },
+    {
+      "id": "car-7",
+      "slug": "toyota-camry-xse-2022",
+      "name": "Toyota Camry XSE",
+      "year": 2022,
+      "make": "Toyota",
+      "model": "Camry",
+      "usageType": "Passenger",
+      "condition": "Refurbished",
+      "vehicleType": "Sedan",
+      "price": 25900,
+      "mileage": 31500,
+      "transmission": "Automatic",
+      "fuelType": "Gasoline",
+      "engine": "2.5L Dynamic Force I4",
+      "drivetrain": "FWD",
+      "horsepower": "206 HP",
+      "exteriorColor": "Supersonic Red",
+      "interiorColor": "Cockpit Red Leather",
+      "vin": "4T1K61AK7NU671204",
+      "warranty": "18-Month WAJIAH MOTORS Certified Warranty",
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1602200059552-39ed78989991?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Engine": "2.5L 4-Cylinder DOHC 16-Valve",
+        "Transmission": "8-Speed Direct-Shift Automatic",
+        "Drivetrain": "Front-Wheel Drive",
+        "Fuel Economy": "27 City / 38 Hwy MPG",
+        "Seating": "5 Passengers",
+        "Safety": "Blind Spot Monitor & Rear Cross-Traffic"
+      },
+      "richContent": "",
+      "description": "Sporty styling meets Toyota dependability. This 2022 Camry XSE has passed our full mechanical reconditioning and interior ozone detailing.",
+      "active": true
+    },
+    {
+      "id": "car-8",
+      "slug": "bmw-x5-xdrive40i-2024",
+      "name": "BMW X5 xDrive40i",
+      "year": 2024,
+      "make": "BMW",
+      "model": "X5",
+      "usageType": "Passenger",
+      "condition": "New",
+      "vehicleType": "SUV",
+      "price": 69400,
+      "mileage": 15,
+      "transmission": "Automatic",
+      "fuelType": "Hybrid",
+      "engine": "3.0L TwinPower Turbo I6 + 48V",
+      "drivetrain": "AWD",
+      "horsepower": "375 HP",
+      "exteriorColor": "Brooklyn Gray Metallic",
+      "interiorColor": "Silverstone Sensafin",
+      "vin": "5UX23EU02R9T54820",
+      "warranty": "4 Yr / 50,000 Mi BMW Factory Warranty",
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1641161544904-afccf9fb7dac?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Engine": "3.0L B58 TwinPower Turbo + 48V Mild Hybrid",
+        "Transmission": "8-Speed Sport Automatic",
+        "Drivetrain": "xDrive Intelligent All-Wheel Drive",
+        "0-60 mph": "5.3 Seconds",
+        "Max Towing": "7,200 lbs",
+        "Seating": "5 Passengers"
+      },
+      "richContent": "",
+      "description": "Flagship luxury SUV performance. The 2024 BMW X5 xDrive40i delivers 375 horsepower with effortless highway refinement and executive cabin tech.",
+      "active": true
+    },
+    {
+      "id": "car-9",
+      "slug": "honda-crv-sport-touring-2022",
+      "name": "Honda CR-V Hybrid Touring",
+      "year": 2022,
+      "make": "Honda",
+      "model": "CR-V",
+      "usageType": "Passenger",
+      "condition": "Refurbished",
+      "vehicleType": "SUV",
+      "price": 29400,
+      "mileage": 28600,
+      "transmission": "Automatic",
+      "fuelType": "Hybrid",
+      "engine": "2.0L Two-Motor Hybrid",
+      "drivetrain": "AWD",
+      "horsepower": "212 HP",
+      "exteriorColor": "Sonic Gray Pearl",
+      "interiorColor": "Black Perforated Leather",
+      "vin": "7FARW2H99NE028471",
+      "warranty": "18-Month WAJIAH MOTORS Certified Warranty",
+      "featured": false,
+      "images": [
+        "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Engine": "2.0L DOHC i-VTEC Two-Motor Hybrid",
+        "Transmission": "eCVT",
+        "Drivetrain": "Real Time AWD",
+        "Fuel Economy": "40 City / 35 Hwy MPG",
+        "Seating": "5 Passengers",
+        "Cargo Volume": "33.2 cu ft"
+      },
+      "richContent": "",
+      "description": "Refined, spacious, and ultra-efficient 2022 Honda CR-V Hybrid Touring with verified 98.4% hybrid battery health and certified service history.",
+      "active": true
+    },
+    {
+      "id": "car-10",
+      "slug": "ford-mustang-gt-premium-2024",
+      "name": "Ford Mustang GT Premium",
+      "year": 2024,
+      "make": "Ford",
+      "model": "Mustang GT",
+      "usageType": "Passenger",
+      "condition": "New",
+      "vehicleType": "Coupe",
+      "price": 48700,
+      "mileage": 9,
+      "transmission": "Manual",
+      "fuelType": "Gasoline",
+      "engine": "5.0L Ti-VCT Coyote V8",
+      "drivetrain": "RWD",
+      "horsepower": "480 HP",
+      "exteriorColor": "Race Red",
+      "interiorColor": "Ebony Leather",
+      "vin": "1FA6P8CF6R5402193",
+      "warranty": "3 Yr / 36,000 Mi Factory Warranty",
+      "featured": false,
+      "images": [
+        "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Engine": "5.0L Ti-VCT Coyote V8",
+        "Transmission": "6-Speed Manual w/ Rev Matching",
+        "Drivetrain": "Rear-Wheel Drive w/ Torsen 3.73 Diff",
+        "0-60 mph": "4.2 Seconds",
+        "Exhaust": "Quad-Tip Active Valve",
+        "Seating": "4 Passengers"
+      },
+      "richContent": "",
+      "description": "Unmistakable naturally aspirated V8 thunder. Brand-new 2024 Mustang GT Premium equipped with a 6-speed manual and Active Valve quad exhaust.",
+      "active": true
+    },
+    {
+      "id": "car-11",
+      "slug": "mercedes-e350-4matic-2022",
+      "name": "Mercedes-Benz E 350 4MATIC",
+      "year": 2022,
+      "make": "Mercedes",
+      "model": "E 350",
+      "usageType": "Passenger",
+      "condition": "Refurbished",
+      "vehicleType": "Sedan",
+      "price": 43900,
+      "mileage": 26800,
+      "transmission": "Automatic",
+      "fuelType": "Gasoline",
+      "engine": "2.0L Inline-4 Turbo",
+      "drivetrain": "AWD",
+      "horsepower": "255 HP",
+      "exteriorColor": "Selenite Gray",
+      "interiorColor": "Macchiato Beige Leather",
+      "vin": "W1KZF8EB1NB062911",
+      "warranty": "24-Month WAJIAH MOTORS Certified Executive Warranty",
+      "featured": false,
+      "images": [
+        "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Engine": "2.0L Turbocharged Inline-4",
+        "Transmission": "9G-TRONIC 9-Speed Automatic",
+        "Drivetrain": "4MATIC All-Wheel Drive",
+        "Fuel Economy": "23 City / 31 Hwy MPG",
+        "Seating": "5 Passengers",
+        "Audio": "Burmester Surround Sound"
+      },
+      "richContent": "",
+      "description": "Executive serenity and 4MATIC all-weather confidence. Our 2022 E 350 includes complete Mercedes Service B reconditioning and new Continental tires.",
+      "active": true
+    },
+    {
+      "id": "car-12",
+      "slug": "nissan-leaf-sv-plus-2023",
+      "name": "Nissan Ariya Engage e-4ORCE",
+      "year": 2023,
+      "make": "Nissan",
+      "model": "Ariya",
+      "usageType": "Passenger",
+      "condition": "Refurbished",
+      "vehicleType": "Hatchback",
+      "price": 28500,
+      "mileage": 14200,
+      "transmission": "Automatic",
+      "fuelType": "Electric",
+      "engine": "Dual-Motor 87 kWh EV",
+      "drivetrain": "AWD",
+      "horsepower": "335 HP",
+      "exteriorColor": "Northern Lights Metallic",
+      "interiorColor": "Charcoal Leatherette",
+      "vin": "JN1DF0BB1PM710294",
+      "warranty": "24-Month WAJIAH MOTORS EV + 8 Yr Battery Warranty",
+      "featured": false,
+      "images": [
+        "https://images.unsplash.com/photo-1602200059552-39ed78989991?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1602200059552-39ed78989991?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Powertrain": "Dual AC Synchronous Electric Motors",
+        "Battery": "87 kWh Liquid-Cooled Lithium-Ion",
+        "Drivetrain": "e-4ORCE All-Wheel Drive",
+        "Range": "272 Miles",
+        "Fast Charge": "10–80% in 35 mins (130kW DC)",
+        "Seating": "5 Passengers"
+      },
+      "richContent": "",
+      "description": "Whisper-quiet electric crossover with 335 HP e-4ORCE all-wheel control and 99% verified battery state of health.",
+      "active": true
+    },
+    {
+      "id": "car-13",
+      "slug": "toyota-tacoma-trd-pro-2024",
+      "name": "Toyota Tacoma TRD Off-Road",
+      "year": 2024,
+      "make": "Toyota",
+      "model": "Tacoma",
+      "usageType": "Commercial",
+      "condition": "New",
+      "vehicleType": "Truck",
+      "price": 46500,
+      "mileage": 14,
+      "transmission": "Automatic",
+      "fuelType": "Gasoline",
+      "engine": "2.4L i-FORCE Turbo I4",
+      "drivetrain": "4WD",
+      "horsepower": "278 HP",
+      "exteriorColor": "Solar Octane",
+      "interiorColor": "Boulder Fabric",
+      "vin": "3TYLB5JN7RT019482",
+      "warranty": "3 Yr / 36,000 Mi Factory Warranty",
+      "featured": false,
+      "images": [
+        "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Engine": "2.4L i-FORCE Turbocharged Inline-4",
+        "Transmission": "8-Speed Electronically Controlled",
+        "Drivetrain": "4WDemand Part-Time 4WD",
+        "Torque": "317 lb-ft",
+        "Max Towing": "6,500 lbs",
+        "Clearance": "9.5 Inches"
+      },
+      "richContent": "",
+      "description": "All-new 2024 Toyota Tacoma TRD Off-Road built on the TNGA-F boxed steel frame with Bilstein monotube dampers and locking rear differential.",
+      "active": true
+    },
+    {
+      "id": "car-14",
+      "slug": "honda-civic-hatchback-sport-2021",
+      "name": "Honda Civic Hatchback Sport",
+      "year": 2021,
+      "make": "Honda",
+      "model": "Civic",
+      "usageType": "Passenger",
+      "condition": "Refurbished",
+      "vehicleType": "Hatchback",
+      "price": 19800,
+      "mileage": 38400,
+      "transmission": "Manual",
+      "fuelType": "Gasoline",
+      "engine": "1.5L Turbocharged I4",
+      "drivetrain": "FWD",
+      "horsepower": "180 HP",
+      "exteriorColor": "Polished Metal Metallic",
+      "interiorColor": "Black Sport Cloth",
+      "vin": "SHHFK7G40MU204910",
+      "warranty": "12-Month WAJIAH MOTORS Certified Warranty",
+      "featured": false,
+      "images": [
+        "https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Engine": "1.5L DOHC Turbocharged I4",
+        "Transmission": "6-Speed Manual",
+        "Drivetrain": "Front-Wheel Drive",
+        "Fuel Economy": "29 City / 37 Hwy MPG",
+        "Cargo Space": "25.7 cu ft",
+        "Seating": "5 Passengers"
+      },
+      "richContent": "",
+      "description": "Clean, nimble, and budget-friendly 2021 Civic Hatchback Sport with a rare 6-speed manual transmission and verified single-owner maintenance.",
+      "active": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "part-1",
+      "slug": "brembo-drilled-performance-brake-rotors",
+      "name": "Brembo Xtra Drilled Brake Rotor Pair",
+      "subtitle": "Cross-drilled high-carbon vented front brake rotors engineered for superior heat dissipation, wet-weather bite, and zero brake fade.",
+      "sku": "FT-BRK-0941",
+      "brand": "Brembo",
+      "category": "Brakes & Rotors",
+      "price": 189.99,
+      "mrp": 249,
+      "discountPercent": 24,
+      "stockCount": 18,
+      "inStock": true,
+      "featured": true,
+      "images": [
+        "https://plus.unsplash.com/premium_photo-1683141586561-778441f982d0?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://plus.unsplash.com/premium_photo-1683141586561-778441f982d0?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Rotor Diameter": "340 mm (13.4 in)",
+        "Material": "High-Carbon UV-Coated Cast Iron",
+        "VaneType": "Directional Pillar Vented",
+        "Position": "Front Axle (Pair)",
+        "Certification": "ECE R90 & ISO 9001",
+        "Warranty": "24 Months / 24,000 Miles"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "BMW",
+        "Toyota",
+        "Honda",
+        "Ford",
+        "Mercedes",
+        "Nissan"
+      ],
+      "compatibleModels": [
+        "330i",
+        "RAV4",
+        "Civic Type R",
+        "Camry",
+        "F-150",
+        "Mustang GT",
+        "Z"
+      ],
+      "compatibleEngines": [
+        "2.0L Turbo",
+        "2.5L Hybrid",
+        "3.0L Twin-Turbo",
+        "5.0L V8"
+      ]
+    },
+    {
+      "id": "part-2",
+      "slug": "bbs-forged-19-inch-alloy-wheels",
+      "name": "BBS Flow-Formed 19\" Matte Alloy Wheels (Set of 4)",
+      "subtitle": "Lightweight flow-formed 19x8.5 motorsport alloy wheels reducing unsprung mass by 22% for sharper turn-in and braking response.",
+      "sku": "FT-WHL-2204",
+      "brand": "BBS",
+      "category": "Wheels & Tires",
+      "price": 1299,
+      "mrp": 1599,
+      "discountPercent": 19,
+      "stockCount": 7,
+      "inStock": true,
+      "featured": true,
+      "images": [
+        "https://plus.unsplash.com/premium_photo-1663039886835-72e12078815b?auto=format&fit=crop&w=1200&q=80",
+        "https://plus.unsplash.com/premium_photo-1673208484517-deeab27359b4?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://plus.unsplash.com/premium_photo-1663039886835-72e12078815b?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Size": "19 x 8.5 Inches",
+        "Bolt Pattern": "5x112 / 5x114.3 Hub-Centric",
+        "Offset": "+35 mm",
+        "Weight": "19.8 lbs per wheel",
+        "Finish": "Satin Anthracite Powder Coat",
+        "LoadRating": "725 kg per wheel (JWL/VIA)"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "BMW",
+        "Mercedes",
+        "Honda",
+        "Toyota",
+        "Nissan"
+      ],
+      "compatibleModels": [
+        "330i",
+        "AMG C43",
+        "E 350",
+        "Civic Type R",
+        "Camry",
+        "Z"
+      ],
+      "compatibleEngines": [
+        "2.0L Turbo",
+        "2.5L I4",
+        "3.0L Twin-Turbo"
+      ]
+    },
+    {
+      "id": "part-3",
+      "slug": "osram-matrix-led-projector-headlights",
+      "name": "OSRAM Night Breaker Matrix LED Headlight Kit",
+      "subtitle": "Plug-and-play 6000K pure-white projector LED assemblies delivering +220% road illumination with sharp DOT/SAE beam cutoff.",
+      "sku": "FT-LGT-4012",
+      "brand": "OSRAM",
+      "category": "Headlights & Lighting",
+      "price": 349.5,
+      "mrp": 429,
+      "discountPercent": 19,
+      "stockCount": 24,
+      "inStock": true,
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1641161544904-afccf9fb7dac?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1641161544904-afccf9fb7dac?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Color Temperature": "6000K Cool Daylight",
+        "Luminosity": "6,400 Lumens (Combined)",
+        "Waterproof": "IP68 Sealed Housing",
+        "Connector": "OEM CANBUS Error-Free Plug",
+        "Lifespan": "50,000+ Operating Hours",
+        "Approval": "DOT / SAE FMVSS-108 Compliant"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "Toyota",
+        "Honda",
+        "Ford",
+        "Nissan",
+        "BMW"
+      ],
+      "compatibleModels": [
+        "RAV4",
+        "Camry",
+        "Tacoma",
+        "F-150",
+        "Civic",
+        "CR-V"
+      ],
+      "compatibleEngines": [
+        "2.5L Hybrid",
+        "2.4L Turbo",
+        "3.5L EcoBoost",
+        "1.5L Turbo"
+      ]
+    },
+    {
+      "id": "part-4",
+      "slug": "mobil1-advanced-full-synthetic-5w30",
+      "name": "Mobil 1 Extended Performance 5W-30 Synthetic (6-Qt Kit)",
+      "subtitle": "Triple-action full synthetic motor oil paired with a high-efficiency OEM spin-on oil filter for 20,000-mile sludge protection.",
+      "sku": "FT-FLD-1180",
+      "brand": "Mobil 1",
+      "category": "Fluids & Chemicals",
+      "price": 54.99,
+      "mrp": 72,
+      "discountPercent": 24,
+      "stockCount": 65,
+      "inStock": true,
+      "featured": true,
+      "images": [
+        "https://plus.unsplash.com/premium_photo-1682141708282-3a4f7023e1bb?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://plus.unsplash.com/premium_photo-1682141708282-3a4f7023e1bb?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Viscosity": "SAE 5W-30 Full Synthetic",
+        "Rating": "API SP / ILSAC GF-6A / ACEA C3",
+        "Volume": "6 Quarts + OEM Filter Included",
+        "Thermal Stability": "Up to 500°F",
+        "Interval": "Up to 20,000 Miles / 1 Year"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "Toyota",
+        "BMW",
+        "Honda",
+        "Ford",
+        "Mercedes",
+        "Nissan"
+      ],
+      "compatibleModels": [
+        "RAV4",
+        "Camry",
+        "330i",
+        "X5",
+        "Civic",
+        "CR-V",
+        "F-150",
+        "Tacoma"
+      ],
+      "compatibleEngines": [
+        "2.0L Turbo",
+        "2.5L Hybrid",
+        "3.0L Twin-Turbo",
+        "3.5L EcoBoost",
+        "5.0L V8"
+      ]
+    },
+    {
+      "id": "part-5",
+      "slug": "michelin-pilot-sport-4s-tires",
+      "name": "Michelin Pilot Sport 4S Ultra-High Performance Tire",
+      "subtitle": "Dual-compound summer performance tire engineered with dynamic response aramid-nylon belts for track-grade dry and wet grip.",
+      "sku": "FT-WHL-2285",
+      "brand": "Michelin",
+      "category": "Wheels & Tires",
+      "price": 279,
+      "mrp": 325,
+      "discountPercent": 14,
+      "stockCount": 32,
+      "inStock": true,
+      "featured": true,
+      "images": [
+        "https://plus.unsplash.com/premium_photo-1673208484517-deeab27359b4?auto=format&fit=crop&w=1200&q=80",
+        "https://plus.unsplash.com/premium_photo-1663039886835-72e12078815b?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://plus.unsplash.com/premium_photo-1673208484517-deeab27359b4?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Tire Size": "245/35ZR19 (93Y) XL",
+        "Treadwear": "300 AA A",
+        "Speed Rating": "Y (186+ mph)",
+        "Season": "Max Performance Summer",
+        "Warranty": "30,000-Mile Treadlife"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "BMW",
+        "Mercedes",
+        "Honda",
+        "Ford",
+        "Nissan"
+      ],
+      "compatibleModels": [
+        "330i",
+        "AMG C43",
+        "Civic Type R",
+        "Mustang GT",
+        "Z"
+      ],
+      "compatibleEngines": [
+        "2.0L Turbo",
+        "3.0L Twin-Turbo",
+        "5.0L V8"
+      ]
+    },
+    {
+      "id": "part-6",
+      "slug": "bilstein-b8-performance-coilover-kit",
+      "name": "Bilstein B14 PSS Monotube Coilover Suspension Kit",
+      "subtitle": "Nürburgring-tuned zinc-coated monotube gas-pressure coilovers offering 30–50mm ride-height adjustability without sacrificing comfort.",
+      "sku": "FT-SUS-3310",
+      "brand": "Bilstein",
+      "category": "Suspension",
+      "price": 1140,
+      "mrp": 1380,
+      "discountPercent": 17,
+      "stockCount": 5,
+      "inStock": true,
+      "featured": false,
+      "images": [
+        "https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=1200&q=80",
+        "https://plus.unsplash.com/premium_photo-1661575449486-48a42993f78a?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Adjustment": "30–50mm Threaded Body Drop",
+        "Damper Type": "Monotube Gas-Pressure",
+        "Coating": "Triple-C-Technology Zinc",
+        "Spring Rate": "Progressive Motorsport Linear",
+        "Warranty": "Limited Lifetime"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "BMW",
+        "Honda",
+        "Nissan",
+        "Ford"
+      ],
+      "compatibleModels": [
+        "330i",
+        "Civic Type R",
+        "Civic",
+        "Z",
+        "Mustang GT"
+      ],
+      "compatibleEngines": [
+        "2.0L Turbo",
+        "1.5L Turbo",
+        "3.0L Twin-Turbo",
+        "5.0L V8"
+      ]
+    },
+    {
+      "id": "part-7",
+      "slug": "bosch-quietcast-ceramic-brake-pads",
+      "name": "Bosch QuietCast Premium Ceramic Brake Pad Set",
+      "subtitle": "Copper-free OE ceramic formulation with molded rubber-core shims for ultra-low dust, silent stops, and consistent pedal feel.",
+      "sku": "FT-BRK-0822",
+      "brand": "Bosch",
+      "category": "Brakes & Rotors",
+      "price": 68.5,
+      "mrp": 89.99,
+      "discountPercent": 24,
+      "stockCount": 41,
+      "inStock": true,
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1200&q=80",
+        "https://plus.unsplash.com/premium_photo-1683141586561-778441f982d0?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Compound": "Copper-Free OE Ceramic",
+        "Shim Tech": "Multi-Layer Molded Rubber Core",
+        "Hardware": "Stainless Clips & Synthetic Lube Included",
+        "DustLevel": "Ultra-Low (90% cleaner wheels)"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "Toyota",
+        "Honda",
+        "Nissan",
+        "Ford"
+      ],
+      "compatibleModels": [
+        "RAV4",
+        "Camry",
+        "CR-V",
+        "Civic",
+        "Ariya",
+        "F-150",
+        "Tacoma"
+      ],
+      "compatibleEngines": [
+        "2.5L Hybrid",
+        "2.0L Hybrid",
+        "2.4L Turbo",
+        "3.5L EcoBoost"
+      ]
+    },
+    {
+      "id": "part-8",
+      "slug": "weathertech-all-weather-floor-liners",
+      "name": "WeatherTech Laser-Measured FloorLiner Set (Front & Rear)",
+      "subtitle": "3D digital laser-fit interior floor protection with high perimeter walls and fluid channels that lock away mud, snow, and spills.",
+      "sku": "FT-INT-7715",
+      "brand": "WeatherTech",
+      "category": "Interiors",
+      "price": 179.95,
+      "mrp": 215,
+      "discountPercent": 16,
+      "stockCount": 29,
+      "inStock": true,
+      "featured": false,
+      "images": [
+        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Material": "Patented High-Density Tri-Extruded (HDTE)",
+        "Coverage": "1st & 2nd Row Complete Set",
+        "Retention": "OEM Anchor Post Locks",
+        "Color": "Matte Charcoal Black"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "Toyota",
+        "BMW",
+        "Honda",
+        "Ford",
+        "Mercedes",
+        "Nissan"
+      ],
+      "compatibleModels": [
+        "RAV4",
+        "X5",
+        "CR-V",
+        "F-150",
+        "Tacoma",
+        "E 350",
+        "Ariya"
+      ],
+      "compatibleEngines": [
+        "All Engines"
+      ]
+    },
+    {
+      "id": "part-9",
+      "slug": "bosch-aerotwin-beam-wiper-ceramic-washer",
+      "name": "WAJIAH MOTORS Ceramic Detailer & Rain-Shield Fluid Bundle",
+      "subtitle": "SiO2 hydrophobic quick-detailing spray paired with streak-free all-season windshield concentrate and microfiber towels.",
+      "sku": "FT-FLD-1540",
+      "brand": "Bosch",
+      "category": "Fluids & Chemicals",
+      "price": 38,
+      "mrp": 52,
+      "discountPercent": 27,
+      "stockCount": 0,
+      "inStock": false,
+      "featured": false,
+      "images": [
+        "https://plus.unsplash.com/premium_photo-1661501041641-3e731115e687?auto=format&fit=crop&w=1200&q=80",
+        "https://plus.unsplash.com/premium_photo-1663013309657-8b3a2a00849e?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://plus.unsplash.com/premium_photo-1661501041641-3e731115e687?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Formula": "SiO2 Polymer Ceramic Sealant",
+        "Hydrophobicity": "6-Month Water Beading",
+        "Includes": "16 oz Detailer + 32 oz Glass Shield + 2 Towels"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "Toyota",
+        "BMW",
+        "Honda",
+        "Ford",
+        "Mercedes",
+        "Nissan"
+      ],
+      "compatibleModels": [
+        "All Models"
+      ],
+      "compatibleEngines": [
+        "All Engines"
+      ]
+    },
+    {
+      "id": "part-10",
+      "slug": "alcantara-flat-bottom-sport-steering-wheel",
+      "name": "M-Style Perforated Leather & Carbon Steering Wheel",
+      "subtitle": "Hand-stitched perforated Nappa leather & 3K twill carbon fiber flat-bottom steering wheel with red 12-o'clock centering stripe.",
+      "sku": "FT-INT-8802",
+      "brand": "BBS",
+      "category": "Interiors",
+      "price": 549,
+      "mrp": 680,
+      "discountPercent": 19,
+      "stockCount": 4,
+      "inStock": true,
+      "featured": false,
+      "images": [
+        "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Trim": "Gloss 3K Twill Carbon + Nappa Leather",
+        "Stitching": "WAJIAH MOTORS Crimson Red",
+        "Airbag": "Reuses Factory OEM Airbag & Controls",
+        "Grip": "Contoured 10-and-2 Thumb Rests"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "BMW",
+        "Mercedes",
+        "Nissan",
+        "Ford"
+      ],
+      "compatibleModels": [
+        "330i",
+        "AMG C43",
+        "Z",
+        "Mustang GT"
+      ],
+      "compatibleEngines": [
+        "2.0L Turbo",
+        "3.0L Twin-Turbo",
+        "5.0L V8"
+      ]
+    }
+  ],
+  "accessories": [
+    {
+      "id": "acc-1",
+      "slug": "70mai-4k-dual-dashcam-pro",
+      "name": "70mai 4K Dual-Channel Smart Dashcam",
+      "subtitle": "আল্ট্রা-এইচডি 4K ফ্রন্ট ও রিয়ার নাইট-ভিশন ড্যাশক্যাম, বিল্ট-ইন জিপিএস ও পার্কিং মনিটরসহ।",
+      "sku": "WM-ACC-101",
+      "brand": "70mai",
+      "category": "Interiors",
+      "price": 12500,
+      "mrp": 14500,
+      "discountPercent": 14,
+      "stockCount": 15,
+      "inStock": true,
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Resolution": "3840 × 2160 (4K UHD)",
+        "NightVision": "Sony STARVIS Night Vision",
+        "GPS": "Built-in Speed & Route Logger",
+        "Storage": "Up to 256GB microSD",
+        "Warranty": "12 Months Official Warranty"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "Toyota",
+        "BMW",
+        "Honda",
+        "Ford",
+        "Mercedes",
+        "Nissan"
+      ],
+      "compatibleModels": [
+        "All Models"
+      ],
+      "compatibleEngines": [
+        "All Engines"
+      ]
+    },
+    {
+      "id": "acc-2",
+      "slug": "weathertech-3d-all-weather-floor-mats",
+      "name": "WeatherTech 3D All-Weather Floor Liner Set",
+      "subtitle": "ওয়াটারপ্রুফ ও অ্যান্টি-স্লিপ ৩ডি কার ফ্লোর ম্যাট—বর্ষা ও কাদা থেকে গাড়ির ফ্লোর রাখে সম্পূর্ণ সুরক্ষিত।",
+      "sku": "WM-ACC-102",
+      "brand": "WeatherTech",
+      "category": "Interiors",
+      "price": 6800,
+      "mrp": 7900,
+      "discountPercent": 14,
+      "stockCount": 22,
+      "inStock": true,
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Material": "Odorless TPE Polymer",
+        "Coverage": "Front + Rear 5-Piece Set",
+        "Waterproof": "100% Spill & Mud Resistant",
+        "Cleaning": "Quick Hose-Off Washable"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "Toyota",
+        "Honda",
+        "Nissan",
+        "BMW",
+        "Mercedes"
+      ],
+      "compatibleModels": [
+        "RAV4",
+        "Camry",
+        "CR-V",
+        "Civic",
+        "330i"
+      ],
+      "compatibleEngines": [
+        "All Engines"
+      ]
+    },
+    {
+      "id": "acc-3",
+      "slug": "baseus-digital-portable-tyre-inflator",
+      "name": "Baseus Digital Auto-Stop Tyre Inflator (150 PSI)",
+      "subtitle": "রিচার্জেবল ডিজিটাল এয়ার কম্প্রেসর ও প্রেশার গেজ—দীর্ঘ ভ্রমণে যেকোনো সময় টায়ার প্রেশার ঠিক রাখার জন্য।",
+      "sku": "WM-ACC-103",
+      "brand": "Baseus",
+      "category": "Wheels & Tires",
+      "price": 3850,
+      "mrp": 4500,
+      "discountPercent": 14,
+      "stockCount": 30,
+      "inStock": true,
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "MaxPressure": "150 PSI Digital Preset",
+        "Power": "USB-C + 12V Car Socket",
+        "Light": "Built-in Emergency SOS LED",
+        "AutoStop": "Smart Preset Cut-Off"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "Toyota",
+        "BMW",
+        "Honda",
+        "Ford",
+        "Mercedes",
+        "Nissan"
+      ],
+      "compatibleModels": [
+        "All Models"
+      ],
+      "compatibleEngines": [
+        "All Engines"
+      ]
+    },
+    {
+      "id": "acc-4",
+      "slug": "philips-gopure-hepa-car-air-purifier",
+      "name": "Philips GoPure HEPA Car Air Purifier",
+      "subtitle": "শহরের ধুলাবালি, ধোঁয়া ও অ্যালার্জি দূর করে গাড়ির ভেতরের বাতাস রাখে ৯৯% বিশুদ্ধ ও সতেজ।",
+      "sku": "WM-ACC-104",
+      "brand": "Philips",
+      "category": "Interiors",
+      "price": 5900,
+      "mrp": 6900,
+      "discountPercent": 14,
+      "stockCount": 14,
+      "inStock": true,
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Filter": "SelectFilter Plus HEPA + Carbon",
+        "Coverage": "Sedan, SUV & Microbus Cabins",
+        "NoiseLevel": "Ultra-Quiet 45 dB",
+        "Power": "12V DC / USB Adapter"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "Toyota",
+        "BMW",
+        "Honda",
+        "Ford",
+        "Mercedes",
+        "Nissan"
+      ],
+      "compatibleModels": [
+        "All Models"
+      ],
+      "compatibleEngines": [
+        "All Engines"
+      ]
+    },
+    {
+      "id": "acc-5",
+      "slug": "nappa-leather-ergonomic-seat-cover-set",
+      "name": "Nappa Leather Ergonomic Full Seat Cover Set",
+      "subtitle": "এয়ারব্যাগ-কম্প্যাটিবল ব্রিদেবল ন্যাপা লেদার সিট কভার—প্রিমিয়াম লুক ও আরামদায়ক ড্রাইভিং অভিজ্ঞতার জন্য।",
+      "sku": "WM-ACC-105",
+      "brand": "Wajiah Custom",
+      "category": "Interiors",
+      "price": 14500,
+      "mrp": 16800,
+      "discountPercent": 14,
+      "stockCount": 9,
+      "inStock": true,
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Material": "Perforated Nappa PU Leather",
+        "AirbagSafe": "Side Airbag Stitch Compatible",
+        "SetIncludes": "2 Front + Rear Bench + Headrests"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "Toyota",
+        "Honda",
+        "Nissan",
+        "BMW",
+        "Ford"
+      ],
+      "compatibleModels": [
+        "All Models"
+      ],
+      "compatibleEngines": [
+        "All Engines"
+      ]
+    },
+    {
+      "id": "acc-6",
+      "slug": "osram-led-ambient-interior-strip-kit",
+      "name": "OSRAM LED Cabin Ambient Lighting Kit",
+      "subtitle": "মোবাইল অ্যাপ নিয়ন্ত্রিত ৬৪-রঙের কেবিন অ্যাম্বিয়েন্ট লাইটিং কিট—আপনার গাড়ির ইন্টেরিয়রে আনবে আধুনিক আভিজাত্য।",
+      "sku": "WM-ACC-106",
+      "brand": "OSRAM",
+      "category": "Headlights & Lighting",
+      "price": 4200,
+      "mrp": 4950,
+      "discountPercent": 15,
+      "stockCount": 19,
+      "inStock": true,
+      "featured": true,
+      "images": [
+        "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "Control": "Bluetooth App + Compact Remote",
+        "Colors": "64 RGB + Music Sync Mode",
+        "Installation": "Hidden 12V Plug & Play"
+      },
+      "richContent": "",
+      "compatibleMakes": [
+        "Toyota",
+        "BMW",
+        "Honda",
+        "Ford",
+        "Mercedes",
+        "Nissan"
+      ],
+      "compatibleModels": [
+        "All Models"
+      ],
+      "compatibleEngines": [
+        "All Engines"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "id": "srv-1",
+      "slug": "standard-car-wash",
+      "name": "Standard Express Car Wash",
+      "subtitle": "pH-neutral snow-foam exterior wash, spotless RO rinse, tire satin shine, and rapid interior vacuum for an everyday showroom refresh.",
+      "category": "Car Wash",
+      "badge": "Quick Clean",
+      "basePrice": 1200,
+      "duration": "30 Mins",
+      "warranty": "Spot-Free Guarantee",
+      "recommendedInterval": "Every 1–2 Weeks",
+      "images": [
+        "https://plus.unsplash.com/premium_photo-1661501041641-3e731115e687?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://plus.unsplash.com/premium_photo-1661501041641-3e731115e687?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "সার্ভিস সময়": "30 Mins",
+        "ওয়ারেন্টি": "Spot-Free Guarantee",
+        "পরবর্তী ইন্টারভাল": "Every 1–2 Weeks",
+        "প্যাকেজ ট্যাগ": "Quick Clean"
+      },
+      "richContent": "",
+      "featured": true,
+      "active": true
+    },
+    {
+      "id": "srv-2",
+      "slug": "major-mechanical-service",
+      "name": "Major Preventive Service",
+      "subtitle": "Complete full-synthetic oil & OEM filter change, 45-point safety inspection, brake measurement, fluid top-off, and OBD-II ECU scan.",
+      "category": "Mechanical Service",
+      "badge": "OEM Certified",
+      "basePrice": 4500,
+      "duration": "90 Mins",
+      "warranty": "12-Mo / 15,000 km",
+      "recommendedInterval": "Every 10,000 km",
+      "images": [
+        "https://plus.unsplash.com/premium_photo-1661575449486-48a42993f78a?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://plus.unsplash.com/premium_photo-1661575449486-48a42993f78a?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "সার্ভিস সময়": "90 Mins",
+        "ওয়ারেন্টি": "12-Mo / 15,000 km",
+        "পরবর্তী ইন্টারভাল": "Every 10,000 km",
+        "প্যাকেজ ট্যাগ": "OEM Certified"
+      },
+      "richContent": "",
+      "featured": true,
+      "active": true
+    },
+    {
+      "id": "srv-3",
+      "slug": "ultimate-wash-and-service-combo",
+      "name": "Ultimate Wash & Service Combo",
+      "subtitle": "Our flagship all-in-one bundle combining full-synthetic Major Mechanical Service with Deluxe Interior/Exterior Wash & SiO2 Sealant.",
+      "category": "Value Combos",
+      "badge": "Best Value",
+      "basePrice": 6500,
+      "duration": "2.5 Hours",
+      "warranty": "12-Mo / 15,000 km",
+      "recommendedInterval": "Every 6 Months",
+      "images": [
+        "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "সার্ভিস সময়": "2.5 Hours",
+        "ওয়ারেন্টি": "12-Mo / 15,000 km",
+        "পরবর্তী ইন্টারভাল": "Every 6 Months",
+        "প্যাকেজ ট্যাগ": "Best Value"
+      },
+      "richContent": "",
+      "featured": true,
+      "active": true
+    },
+    {
+      "id": "srv-4",
+      "slug": "detox-interior-exterior-combo",
+      "name": "Detox Wash & Cabin Combo",
+      "subtitle": "Deep exterior foam wash, iron fallout wheel detox, steam cabin sanitization, and matte UV interior trim restoration.",
+      "category": "Value Combos",
+      "badge": "Popular Combo",
+      "basePrice": 2800,
+      "duration": "75 Mins",
+      "warranty": "60-Day Shine",
+      "recommendedInterval": "Every 1–2 Months",
+      "images": [
+        "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "সার্ভিস সময়": "75 Mins",
+        "ওয়ারেন্টি": "60-Day Shine",
+        "পরবর্তী ইন্টারভাল": "Every 1–2 Months",
+        "প্যাকেজ ট্যাগ": "Popular Combo"
+      },
+      "richContent": "",
+      "featured": false,
+      "active": true
+    },
+    {
+      "id": "srv-5",
+      "slug": "elite-combo-wash-and-wax",
+      "name": "Elite Combo Wash & Wax",
+      "subtitle": "Full clay-bar decontamination, single-stage machine gloss polish, Brazilian Carnauba & SiO2 hybrid wax, and full leather conditioning.",
+      "category": "Detailing & Wax",
+      "badge": "Showroom Shine",
+      "basePrice": 5500,
+      "duration": "2 Hours",
+      "warranty": "6-Month Gloss",
+      "recommendedInterval": "Every 4–6 Months",
+      "images": [
+        "https://plus.unsplash.com/premium_photo-1663013309657-8b3a2a00849e?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://plus.unsplash.com/premium_photo-1663013309657-8b3a2a00849e?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "সার্ভিস সময়": "2 Hours",
+        "ওয়ারেন্টি": "6-Month Gloss",
+        "পরবর্তী ইন্টারভাল": "Every 4–6 Months",
+        "প্যাকেজ ট্যাগ": "Showroom Shine"
+      },
+      "richContent": "",
+      "featured": false,
+      "active": true
+    },
+    {
+      "id": "srv-6",
+      "slug": "brake-suspension-overhaul",
+      "name": "Brake & Suspension Diagnostics",
+      "subtitle": "Precision DOT 4 brake fluid flush, caliper slide lubrication, rotor runout dial-gauge check, and shock/bushing safety inspection.",
+      "category": "Mechanical Service",
+      "badge": "Safety First",
+      "basePrice": 4800,
+      "duration": "90 Mins",
+      "warranty": "12-Mo Workmanship",
+      "recommendedInterval": "Every 15,000 km",
+      "images": [
+        "https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&w=1200&q=80",
+      "specs": {
+        "সার্ভিস সময়": "90 Mins",
+        "ওয়ারেন্টি": "12-Mo Workmanship",
+        "পরবর্তী ইন্টারভাল": "Every 15,000 km",
+        "প্যাকেজ ট্যাগ": "Safety First"
+      },
+      "richContent": "",
+      "featured": false,
+      "active": true
+    }
   ],
   "inquiries": [
     {

@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { CARS } from "@/data/cars";
-import type { CarCondition, VehicleType } from "@/data/types";
+import type { Car, CarCondition, StoreBodyType, StoreBrand, VehicleType } from "@/data/types";
 import { CarCard } from "@/components/cards/CarCard";
 import { useFixTurbo } from "@/context/FixTurboContext";
 import { CustomSelect } from "@/components/ui/CustomSelect";
@@ -23,20 +23,50 @@ const CAR_USAGE_TYPES = [
 ] as const;
 type CarUsageType = (typeof CAR_USAGE_TYPES)[number]["id"];
 
-const BRANDS = ["Toyota", "BMW", "Honda", "Ford", "Mercedes", "Nissan"] as const;
-const VEHICLE_TYPES: VehicleType[] = ["SUV", "Sedan", "Hatchback", "Truck", "Coupe"];
+const DEFAULT_BRANDS = ["Toyota", "BMW", "Honda", "Ford", "Mercedes", "Nissan"];
+const DEFAULT_VEHICLE_TYPES: VehicleType[] = ["SUV", "Sedan", "Hatchback", "Truck", "Coupe"];
 const CONDITIONS: CarCondition[] = ["New", "Refurbished"];
 const PAGE_SIZE = 9;
 
-export function CarsListingClient() {
+interface CarsListingClientProps {
+  cars?: Car[];
+  brands?: StoreBrand[];
+  bodyTypes?: StoreBodyType[];
+}
+
+export function CarsListingClient({
+  cars = CARS,
+  brands = [],
+  bodyTypes = [],
+}: CarsListingClientProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { openBookingModal } = useFixTurbo();
 
+  const brandList = useMemo(() => {
+    if (brands.length > 0) {
+      const fromBrands = brands
+        .filter((b) => b.active && (b.type === "Vehicles" || b.type === "Vehicles & Parts" || b.type === "All"))
+        .map((b) => b.name);
+      return Array.from(new Set([...fromBrands, ...cars.map((c) => c.make)]));
+    }
+    return Array.from(new Set([...DEFAULT_BRANDS, ...cars.map((c) => c.make)]));
+  }, [brands, cars]);
+
+  const vehicleTypeList = useMemo(() => {
+    if (bodyTypes.length > 0) {
+      const fromAdmin = bodyTypes.filter((b) => b.active).map((b) => b.name);
+      return Array.from(new Set([...fromAdmin, ...cars.map((c) => c.vehicleType)]));
+    }
+    return Array.from(new Set([...DEFAULT_VEHICLE_TYPES, ...cars.map((c) => c.vehicleType)]));
+  }, [bodyTypes, cars]);
+
   const [selectedUsageTypes, setSelectedUsageTypes] = useState<CarUsageType[]>(() => {
+    const u = searchParams.get("usage");
+    if (u === "Commercial" || u === "Passenger") return [u];
     const t = searchParams.get("type");
     if (t === "Truck") return ["Commercial"];
-    if (t && VEHICLE_TYPES.includes(t as VehicleType)) return ["Passenger"];
+    if (t) return ["Passenger"];
     return [];
   });
   const [selectedConditions, setSelectedConditions] = useState<CarCondition[]>(() => {
@@ -45,11 +75,11 @@ export function CarsListingClient() {
   });
   const [selectedTypes, setSelectedTypes] = useState<VehicleType[]>(() => {
     const t = searchParams.get("type") as VehicleType | null;
-    return t && VEHICLE_TYPES.includes(t) ? [t] : [];
+    return t ? [t] : [];
   });
   const [selectedBrands, setSelectedBrands] = useState<string[]>(() => {
     const b = searchParams.get("brand");
-    return b && BRANDS.includes(b as (typeof BRANDS)[number]) ? [b] : [];
+    return b ? [b] : [];
   });
   const [sortBy, setSortBy] = useState<"featured" | "year-desc" | "mileage-asc">("featured");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -72,9 +102,10 @@ export function CarsListingClient() {
   };
 
   const filteredCars = useMemo(() => {
-    let list = CARS.filter((car) => {
+    let list = cars.filter((car) => {
       if (selectedUsageTypes.length > 0) {
-        const usage: CarUsageType = car.vehicleType === "Truck" ? "Commercial" : "Passenger";
+        const usage: CarUsageType =
+          car.usageType || (car.vehicleType === "Truck" ? "Commercial" : "Passenger");
         if (!selectedUsageTypes.includes(usage)) return false;
       }
       if (selectedConditions.length > 0 && !selectedConditions.includes(car.condition)) return false;
@@ -93,6 +124,7 @@ export function CarsListingClient() {
 
     return list;
   }, [
+    cars,
     selectedUsageTypes,
     selectedConditions,
     selectedTypes,
@@ -171,7 +203,7 @@ export function CarsListingClient() {
           ব্র্যান্ড
         </h3>
         <div className="grid grid-cols-2 gap-2">
-          {BRANDS.map((brand) => (
+          {brandList.map((brand) => (
             <label key={brand} className="flex items-center gap-2 text-sm text-[#0B192C] cursor-pointer">
               <input
                 type="checkbox"
@@ -191,7 +223,7 @@ export function CarsListingClient() {
           বডি টাইপ
         </h3>
         <div className="space-y-2">
-          {VEHICLE_TYPES.map((type) => (
+          {vehicleTypeList.map((type) => (
             <label key={type} className="flex items-center gap-2.5 text-sm text-[#0B192C] cursor-pointer">
               <input
                 type="checkbox"

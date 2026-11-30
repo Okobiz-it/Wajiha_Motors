@@ -17,7 +17,12 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "WAJIAH MOTORS Admin | Automotive CMS & Control Dashboard",
   description:
-    "Manage WAJIAH MOTORS vehicle inventory, genuine OEM parts, service combos, categories, brands, hero banners, inquiries, and orders.",
+    "Manage WAJIAH MOTORS vehicle inventory, genuine OEM parts, accessories, service combos, categories, brands, hero banners, inquiries, and orders.",
+  icons: {
+    icon: "/images/wm-icon.png?v=2",
+    shortcut: "/images/wm-icon.png?v=2",
+    apple: "/images/wm-icon.png?v=2",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -32,7 +32,7 @@ export function PartCard({ part, basePath = "/parts" }: PartCardProps) {
       <div className="relative aspect-[16/11] bg-[#F4F6F9] overflow-hidden border-b border-[#E2E8F0]">
         <Link href={`${basePath}/${part.slug}`} className="block w-full h-full">
           <Image
-            src={part.images[0]}
+            src={part.thumbnail || part.images[0]}
             alt={part.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

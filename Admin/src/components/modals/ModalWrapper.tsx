@@ -5,10 +5,16 @@ import { X } from "lucide-react";
 interface ModalWrapperProps {
   title: string;
   onClose: () => void;
+  maxWidth?: string;
   children: React.ReactNode;
 }
 
-export function ModalWrapper({ title, onClose, children }: ModalWrapperProps) {
+export function ModalWrapper({
+  title,
+  onClose,
+  maxWidth = "max-w-lg",
+  children,
+}: ModalWrapperProps) {
   return (
     <div
       role="dialog"
@@ -16,7 +22,9 @@ export function ModalWrapper({ title, onClose, children }: ModalWrapperProps) {
       aria-label={title}
       className="fixed inset-0 z-50 bg-[#062A53]/60 backdrop-blur-xs flex items-center justify-center p-4"
     >
-      <div className="w-full max-w-lg bg-white rounded-[4px] border border-[#DCE3EC] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div
+        className={`w-full ${maxWidth} bg-white rounded-[4px] border border-[#DCE3EC] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col`}
+      >
         <div className="bg-[#0054A6] text-white px-5 py-4 flex items-center justify-between">
           <h2 className="font-heading text-lg font-extrabold uppercase tracking-wide">{title}</h2>
           <button

@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import {
   ArrowRight,
   FileCheck2,
@@ -8,9 +10,7 @@ import {
   Truck,
   Users,
 } from "lucide-react";
-import { CAR_ACCESSORIES } from "@/data/accessories";
-import { CAR_PARTS } from "@/data/parts";
-import { AUTO_SERVICES } from "@/data/services";
+import { getStorefrontData } from "@/lib/storefront";
 import { TESTIMONIALS } from "@/data/testimonials";
 import { HomeSearchWidget } from "@/components/home/HomeSearchWidget";
 import { HeroBannerSlider } from "@/components/home/HeroBannerSlider";
@@ -21,22 +21,51 @@ import { ServiceCard } from "@/components/cards/ServiceCard";
 import { StaggerGrid, StaggerItem } from "@/components/motion/MotionPrimitives";
 
 export default function HomePage() {
-  const trendingParts = CAR_PARTS.filter((p) => p.trending).slice(0, 6);
-  const trendingAccessories = CAR_ACCESSORIES.slice(0, 6);
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-white flex items-center justify-center text-slate-500">
+          ওয়াজিহা মোটরস লোড হচ্ছে...
+        </div>
+      }
+    >
+      <HomeContent />
+    </Suspense>
+  );
+}
 
-  const homePricingServices = [
-    AUTO_SERVICES.find((s) => s.slug === "standard-car-wash")!,
-    AUTO_SERVICES.find((s) => s.slug === "major-mechanical-service")!,
-    AUTO_SERVICES.find((s) => s.slug === "ultimate-wash-and-service-combo")!,
-  ];
+async function HomeContent() {
+  await connection();
+  const storefront = await getStorefrontData();
+
+  const heroSlides = storefront.heroSlides.map((s) => ({
+    id: s.id,
+    title: s.title || "ওয়াজিহা মোটরস - সার্ভিস, জেনুইন পার্টস ও এক্সপার্ট কেয়ার",
+    image: s.image,
+  }));
+
+  const featuredPartsPool = storefront.parts.filter((p) => p.trending);
+  const trendingParts = (
+    featuredPartsPool.length > 0 ? featuredPartsPool : storefront.parts
+  ).slice(0, 6);
+
+  const featuredAccPool = storefront.accessories.filter((a) => a.trending);
+  const trendingAccessories = (
+    featuredAccPool.length > 0 ? featuredAccPool : storefront.accessories
+  ).slice(0, 6);
+
+  const featuredServicesPool = storefront.services.filter((s) => s.featured || s.highlighted);
+  const homePricingServices = (
+    featuredServicesPool.length > 0 ? featuredServicesPool : storefront.services
+  ).slice(0, 3);
 
   return (
     <div className="bg-white">
       {/* 1. Sliding Static Image Banners */}
-      <HeroBannerSlider />
+      <HeroBannerSlider slides={heroSlides} />
 
       {/* 2. Search Widget */}
-      <HomeSearchWidget />
+      <HomeSearchWidget brands={storefront.brands} categories={storefront.categories} />
 
       {/* 3. Our Core Departments */}
       <section className="py-12 lg:py-14 bg-[#F3F4F6] border-b border-[#E5E7EB]">
@@ -178,7 +207,7 @@ export default function HomePage() {
       </section>
 
       {/* 5. Popular Brands */}
-      <BrandsMarqueeSection />
+      <BrandsMarqueeSection brands={storefront.brands} />
 
       {/* 6. Modern Bangladeshi UI: Why Drivers Choose Wajiah Motors */}
       <section id="why-choose-us" className="py-14 lg:py-[72px] bg-[#F5F7FA] border-y border-[#DCE3EC]">
@@ -255,7 +284,7 @@ export default function HomePage() {
       </section>
 
       {/* 7. Featured Cars for Sale */}
-      <FeaturedCarsSection />
+      <FeaturedCarsSection cars={storefront.cars} />
 
       {/* 8. Trending Car Parts (Fixed full-width cards + Subheading added) */}
       <section className="py-14 lg:py-[72px] bg-white">

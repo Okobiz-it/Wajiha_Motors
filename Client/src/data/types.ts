@@ -1,7 +1,8 @@
 export type CarCondition = "New" | "Refurbished";
-export type VehicleType = "SUV" | "Sedan" | "Hatchback" | "Truck" | "Coupe";
+export type VehicleType = "SUV" | "Sedan" | "Hatchback" | "Truck" | "Coupe" | (string & {});
+export type CarUsageType = "Passenger" | "Commercial";
 export type TransmissionType = "Automatic" | "Manual";
-export type FuelType = "Gasoline" | "Hybrid" | "Electric" | "Diesel";
+export type FuelType = "Gasoline" | "Hybrid" | "Electric" | "Diesel" | (string & {});
 
 export interface CarInspectionItem {
   system: string;
@@ -19,6 +20,7 @@ export interface Car {
   model: string;
   condition: CarCondition;
   vehicleType: VehicleType;
+  usageType?: CarUsageType;
   price: number;
   originalPrice?: number;
   mileage: number;
@@ -32,11 +34,13 @@ export interface Car {
   vin: string;
   warranty: string;
   featured?: boolean;
+  thumbnail?: string;
   images: string[];
   highlights: string[];
   specs: Record<string, string>;
   inspectionReport: CarInspectionItem[];
   description: string;
+  richContent?: string;
 }
 
 export type PartCategory =
@@ -45,7 +49,8 @@ export type PartCategory =
   | "Headlights & Lighting"
   | "Fluids & Chemicals"
   | "Suspension"
-  | "Interiors";
+  | "Interiors"
+  | (string & {});
 
 export interface PartReview {
   id: string;
@@ -60,6 +65,7 @@ export interface CarPart {
   id: string;
   slug: string;
   name: string;
+  subtitle?: string;
   sku: string;
   brand: string;
   category: PartCategory;
@@ -71,12 +77,14 @@ export interface CarPart {
   inStock: boolean;
   stockCount: number;
   trending?: boolean;
+  thumbnail?: string;
   images: string[];
   shortDescription: string;
   compatibleMakes: string[];
   compatibleModels: string[];
   compatibleEngines: string[];
   specs: Record<string, string>;
+  richContent?: string;
   reviews: PartReview[];
 }
 
@@ -84,7 +92,8 @@ export type ServiceCategory =
   | "Car Wash"
   | "Detailing & Wax"
   | "Mechanical Service"
-  | "Value Combos";
+  | "Value Combos"
+  | (string & {});
 
 export interface ServiceAddon {
   id: string;
@@ -107,24 +116,67 @@ export interface AutoService {
   id: string;
   slug: string;
   name: string;
+  subtitle?: string;
   category: ServiceCategory;
   badge?: string;
   savingsLabel?: string;
   highlighted?: boolean;
+  featured?: boolean;
   basePrice: number;
   duration: string;
   warranty: string;
   recommendedInterval: string;
   rating: number;
   reviewCount: number;
+  thumbnail?: string;
   image: string;
   images?: string[];
   shortDescription: string;
+  specs?: Record<string, string>;
+  richContent?: string;
   includedItems: string[];
   workflowSteps: { title: string; detail: string }[];
   benefits: string[];
   addons: ServiceAddon[];
   reviews: ServiceReview[];
+}
+
+export interface StoreHeroSlide {
+  id: string;
+  image: string;
+  active: boolean;
+  order: number;
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+export interface StoreBrand {
+  id: string;
+  name: string;
+  tagline?: string;
+  country: string;
+  type: "Vehicles" | "Parts" | "Accessories" | "Vehicles & Parts" | "All";
+  logo?: string;
+  showOnHome?: boolean;
+  active: boolean;
+}
+
+export interface StoreBodyType {
+  id: string;
+  name: string;
+  active: boolean;
+}
+
+export interface StoreCategory {
+  id: string;
+  name: string;
+  slug: string;
+  vertical: "Cars" | "Parts" | "Accessories" | "Services";
+  active: boolean;
+  subcategories: string[];
 }
 
 export interface Testimonial {

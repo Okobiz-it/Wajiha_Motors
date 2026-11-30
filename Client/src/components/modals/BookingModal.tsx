@@ -1,11 +1,16 @@
 "use client";
 
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { AlertCircle, Calendar, CheckCircle2, Clock, X } from "lucide-react";
 import { useFixTurbo } from "@/context/FixTurboContext";
 import { AUTO_SERVICES } from "@/data/services";
+import type { AutoService } from "@/data/types";
 import { useAfterInteractionValidation, useModalDialog } from "@/components/ui/useFieldValidation";
 import { CustomSelect } from "@/components/ui/CustomSelect";
+
+function fallbackInquiryCode() {
+  return `INQ-${String(Date.now()).slice(-5)}`;
+}
 
 export function BookingModal() {
   const { bookingModal, closeBookingModal, showToast } = useFixTurbo();
@@ -15,10 +20,26 @@ export function BookingModal() {
   const formRef = useRef<HTMLFormElement>(null);
   useAfterInteractionValidation(formRef, isOpen);
 
+  const [servicesList, setServicesList] = useState<AutoService[]>(AUTO_SERVICES);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [manualServiceSlug, setManualServiceSlug] = useState<string | null>(null);
   const [bookingTime, setBookingTime] = useState("10:00 AM");
-  const activeServiceSlug = manualServiceSlug ?? service?.slug ?? AUTO_SERVICES[2].slug;
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    fetch("/api/storefront")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.services && Array.isArray(data.services) && data.services.length > 0) {
+          setServicesList(data.services);
+        }
+      })
+      .catch(() => {});
+  }, [isOpen]);
+
+  const activeServiceSlug =
+    manualServiceSlug ?? service?.slug ?? servicesList[2]?.slug ?? servicesList[0]?.slug ?? "";
 
   const handleClose = () => {
     setSubmittedRef(null);
@@ -27,13 +48,62 @@ export function BookingModal() {
     closeBookingModal();
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formRef.current?.checkValidity()) {
+    if (!formRef.current?.checkValidity() || submitting) {
       formRef.current?.reportValidity();
       return;
     }
-    const code = `INQ-${Math.floor(10000 + Math.random() * 90000)}`;
+
+    setSubmitting(true);
+    const fd = new FormData(formRef.current);
+    let code = fallbackInquiryCode();
+    const selectedSrv =
+      servicesList.find((s) => s.slug === activeServiceSlug) || service || servicesList[0];
+
+    const typeMap: Record<typeof mode, string> = {
+      appointment: "Service Booking",
+      "test-drive": "Test Drive",
+      "buy-car": "Car Booking",
+      "trade-in": "Trade-In & Sourcing",
+    };
+
+    const subject =
+      mode === "appointment"
+        ? selectedSrv?.name || "Service Package"
+        : car
+          ? `${car.year} ${car.name}`
+          : titles[mode];
+
+    try {
+      const res = await fetch("/api/inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: String(fd.get("customerName") || "").trim(),
+          phone: String(fd.get("phone") || "").trim(),
+          email: String(fd.get("email") || "").trim(),
+          address: fd.get("address") ? String(fd.get("address")).trim() : undefined,
+          carModel: fd.get("carModel") ? String(fd.get("carModel")).trim() : undefined,
+          carRegNo: fd.get("carRegNo") ? String(fd.get("carRegNo")).trim() : undefined,
+          preferredDate: fd.get("preferredDate") ? String(fd.get("preferredDate")).trim() : undefined,
+          preferredTime:
+            mode === "appointment" || mode === "test-drive" ? bookingTime : undefined,
+          type: typeMap[mode],
+          subject,
+          message: String(fd.get("notes") || "").trim() || subject,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { id?: string };
+        if (data?.id) code = data.id;
+      }
+    } catch {
+      // Keep user confirmation responsive even if offline
+    } finally {
+      setSubmitting(false);
+    }
+
     setSubmittedRef(code);
     showToast(`অনুসন্ধান পাঠানো হয়েছে! রেফারেন্স ${code} — শীঘ্রই আমাদের প্রতিনিধি যোগাযোগ করবেন।`);
   };
@@ -124,7 +194,7 @@ export function BookingModal() {
                   onChange={(e) => setManualServiceSlug(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-[4px] border border-[#E2E8F0] bg-white text-sm font-medium focus:outline-none focus:border-[#0B192C]"
                 >
-                  {AUTO_SERVICES.map((srv) => (
+                  {servicesList.map((srv) => (
                     <option key={srv.id} value={srv.slug}>
                       {srv.name} (৳{srv.basePrice.toLocaleString()})
                     </option>
@@ -140,6 +210,7 @@ export function BookingModal() {
                 </label>
                 <input
                   id="booking-name"
+                  name="customerName"
                   type="text"
                   required
                   autoFocus
@@ -160,6 +231,7 @@ export function BookingModal() {
                 </label>
                 <input
                   id="booking-phone"
+                  name="phone"
                   type="tel"
                   required
                   autoComplete="tel"
@@ -181,6 +253,7 @@ export function BookingModal() {
                 </label>
                 <input
                   id="booking-address"
+                  name="address"
                   type="text"
                   required
                   autoComplete="street-address"
@@ -201,6 +274,7 @@ export function BookingModal() {
               </label>
               <input
                 id="booking-email"
+                name="email"
                 type="email"
                 required={mode !== "appointment"}
                 autoComplete="email"
@@ -222,6 +296,7 @@ export function BookingModal() {
                   </label>
                   <input
                     id="booking-car-model"
+                    name="carModel"
                     type="text"
                     required
                     placeholder="যেমন: Toyota Premio 2018"
@@ -240,6 +315,7 @@ export function BookingModal() {
                   </label>
                   <input
                     id="booking-car-reg"
+                    name="carRegNo"
                     type="text"
                     required
                     placeholder="যেমন: ঢাকা মেট্রো-গ ১২-৩৪৫৬"
@@ -265,6 +341,7 @@ export function BookingModal() {
                   </label>
                   <input
                     id="booking-date"
+                    name="preferredDate"
                     type="date"
                     required
                     defaultValue="2026-11-30"
@@ -307,6 +384,7 @@ export function BookingModal() {
               </label>
               <textarea
                 id="booking-notes"
+                name="notes"
                 rows={3}
                 required={mode === "trade-in" || mode === "buy-car"}
                 placeholder={

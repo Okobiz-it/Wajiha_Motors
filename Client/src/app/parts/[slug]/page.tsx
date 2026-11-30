@@ -1,6 +1,9 @@
 ﻿import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { CAR_PARTS } from "@/data/parts";
+import { getStorefrontData } from "@/lib/storefront";
 import { PartDetailsClient } from "@/components/parts/PartDetailsClient";
 
 export function generateStaticParams() {
@@ -13,7 +16,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const part = CAR_PARTS.find((p) => p.slug === slug);
+  const storefront = await getStorefrontData();
+  const part = storefront.parts.find((p) => p.slug === slug);
   if (!part) return { title: "Part Not Found | WAJIAH MOTORS" };
   return {
     title: `${part.name} | WAJIAH MOTORS Parts Store`,
@@ -21,18 +25,35 @@ export async function generateMetadata({
   };
 }
 
-export default async function PartDetailsPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+async function PartDetailsLoader({ params }: { params: Promise<{ slug: string }> }) {
+  await connection();
   const { slug } = await params;
-  const part = CAR_PARTS.find((p) => p.slug === slug);
+  const storefront = await getStorefrontData();
+  const part = storefront.parts.find((p) => p.slug === slug);
   if (!part) notFound();
 
-  const relatedParts = CAR_PARTS.filter((p) => p.id !== part.id)
+  const relatedParts = storefront.parts
+    .filter((p) => p.id !== part.id)
     .sort((a, b) => Number(b.category === part.category) - Number(a.category === part.category))
     .slice(0, 4);
 
   return <PartDetailsClient part={part} relatedParts={relatedParts} />;
+}
+
+export default function PartDetailsPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto px-4 py-20 text-center text-slate-500">
+          পার্টসের তথ্য লোড হচ্ছে...
+        </div>
+      }
+    >
+      <PartDetailsLoader params={params} />
+    </Suspense>
+  );
 }

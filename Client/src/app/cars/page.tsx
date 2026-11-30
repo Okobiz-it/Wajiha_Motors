@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { connection } from "next/server";
+import { getStorefrontData } from "@/lib/storefront";
 import { CarsListingClient } from "@/components/cars/CarsListingClient";
 
 export const metadata: Metadata = {
@@ -7,6 +9,18 @@ export const metadata: Metadata = {
   description:
     "নতুন ও ১৮০-পয়েন্ট পরীক্ষিত রিকন্ডিশনড SUV, সেডান, ট্রাক ও হ্যাচব্যাক গাড়ি দেখুন ওয়াজিহা মোটরস শোরুমে।",
 };
+
+async function CarsListingLoader() {
+  await connection();
+  const storefront = await getStorefrontData();
+  return (
+    <CarsListingClient
+      cars={storefront.cars}
+      brands={storefront.brands}
+      bodyTypes={storefront.bodyTypes}
+    />
+  );
+}
 
 export default function CarsPage() {
   return (
@@ -17,7 +31,7 @@ export default function CarsPage() {
         </div>
       }
     >
-      <CarsListingClient />
+      <CarsListingLoader />
     </Suspense>
   );
 }
