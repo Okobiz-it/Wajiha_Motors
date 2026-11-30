@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Award,
@@ -14,6 +15,7 @@ import {
   Images,
   Layers,
   LayoutDashboard,
+  LogOut,
   Menu,
   MessageSquare,
   Package,
@@ -21,6 +23,7 @@ import {
   ShoppingBag,
   Wrench,
 } from "lucide-react";
+import type { AdminSessionUser } from "@/lib/auth";
 import type {
   AdminCar,
   AdminDatabase,
@@ -83,7 +86,8 @@ const NAV_ITEMS: { id: SectionId; label: string; Icon: typeof LayoutDashboard }[
   { id: "settings", label: "Site Settings", Icon: Settings },
 ];
 
-export function AdminShell() {
+export function AdminShell({ session }: { session?: AdminSessionUser }) {
+  const router = useRouter();
   const [db, setDb] = useState<AdminDatabase | null>(null);
   const [activeTab, setActiveTab] = useState<SectionId>("overview");
   const [collapsed, setCollapsed] = useState(false);
@@ -110,19 +114,41 @@ export function AdminShell() {
 
   useEffect(() => {
     fetch("/api/db")
-      .then((r) => r.json())
-      .then((data: AdminDatabase) => setDb(data))
+      .then((r) => {
+        if (r.status === 401) {
+          router.push("/login");
+          return null;
+        }
+        return r.json();
+      })
+      .then((data: AdminDatabase | null) => {
+        if (data && "cars" in data) {
+          setDb(data);
+        } else if (data) {
+          notify("Could not load database");
+        }
+      })
       .catch(() => notify("Could not load database"));
-  }, []);
+  }, [router]);
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh();
+  };
 
   const persistDb = async (next: AdminDatabase, message: string) => {
     setDb(next);
     try {
-      await fetch("/api/db", {
+      const res = await fetch("/api/db", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(next),
       });
+      if (res.status === 401) {
+        router.push("/login");
+        return;
+      }
       notify(message);
     } catch {
       notify("Saved locally (disk sync failed)");
@@ -270,18 +296,38 @@ export function AdminShell() {
           </nav>
         </div>
 
-        {/* Footer Admin Badge */}
+        {/* Footer Admin Badge + Sign Out */}
         <div className="p-3 border-t border-[#DCE3EC] bg-[#F5F7FA]">
-          <div className={`flex items-center ${isCollapsed ? "justify-center" : "gap-2.5"}`}>
-            <div className="w-8 h-8 rounded-[4px] bg-[#062A53] text-white font-bold text-xs flex items-center justify-center shrink-0">
-              SA
-            </div>
-            {!isCollapsed && (
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-[#062A53] truncate">Super Admin</p>
-                <p className="text-[11px] text-slate-500 truncate">Tejgaon HQ • Dhaka</p>
+          <div className={`flex items-center ${isCollapsed ? "flex-col gap-2" : "justify-between gap-2"}`}>
+            <div className={`flex items-center min-w-0 ${isCollapsed ? "justify-center" : "gap-2.5"}`}>
+              <div className="w-8 h-8 rounded-[4px] bg-[#062A53] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                {(session?.name || "Super Admin")
+                  .split(" ")
+                  .map((w) => w[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()}
               </div>
-            )}
+              {!isCollapsed && (
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[#062A53] truncate">
+                    {session?.name || "Super Admin"}
+                  </p>
+                  <p className="text-[11px] text-slate-500 truncate">
+                    {session?.email || "Tejgaon HQ • Dhaka"}
+                  </p>
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Sign Out"
+              aria-label="Sign Out"
+              className="p-1.5 rounded-[4px] border border-[#DCE3EC] bg-white text-slate-600 hover:text-[#D91E2A] hover:border-red-200 transition-colors shrink-0 cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </div>

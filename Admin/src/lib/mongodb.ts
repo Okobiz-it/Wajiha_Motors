@@ -20,27 +20,71 @@ export function isMongoConfigured(): boolean {
 }
 
 /**
+ * Resolves mongodb+srv:// URIs via a fresh Google/Cloudflare DNS Resolver when
+ * local Windows DNS refuses SRV queries, producing a direct mongodb:// URI.
+ */
+async function resolveDirectMongoUri(uri: string): Promise<string> {
+  if (!uri.startsWith("mongodb+srv://")) return uri;
+  try {
+    const parsed = new URL(uri);
+    const srvHost = parsed.hostname;
+    const resolver = new dns.promises.Resolver();
+    resolver.setServers(["8.8.8.8", "1.1.1.1"]);
+
+    const [srvRecords, txtRecords] = await Promise.all([
+      resolver.resolveSrv(`_mongodb._tcp.${srvHost}`),
+      resolver.resolveTxt(srvHost).catch(() => [] as string[][]),
+    ]);
+
+    if (!srvRecords || srvRecords.length === 0) return uri;
+
+    const hosts = srvRecords.map((r) => `${r.name}:${r.port}`).join(",");
+    const auth =
+      parsed.username || parsed.password
+        ? `${parsed.username}:${parsed.password}@`
+        : "";
+    const dbPath = parsed.pathname && parsed.pathname !== "/" ? parsed.pathname : "/wajiah_motors";
+
+    const params = new URLSearchParams(parsed.search);
+    for (const chunk of txtRecords) {
+      const joined = chunk.join("");
+      const txtParams = new URLSearchParams(joined);
+      txtParams.forEach((v, k) => {
+        if (!params.has(k)) params.set(k, v);
+      });
+    }
+    if (!params.has("ssl") && !params.has("tls")) {
+      params.set("tls", "true");
+    }
+
+    return `mongodb://${auth}${hosts}${dbPath}?${params.toString()}`;
+  } catch {
+    return uri;
+  }
+}
+
+/**
  * Connects to MongoDB via Mongoose with connection caching across hot reloads.
  */
 export async function connectMongo(): Promise<typeof mongoose | null> {
-  const uri = process.env.MONGODB_URI;
-  if (!uri || !uri.trim()) return null;
+  const uri = process.env.MONGODB_URI?.trim();
+  if (!uri) return null;
 
   if (cached.conn) return cached.conn;
-  if (uri.startsWith("mongodb+srv://")) {
-    try {
-      dns.setServers(["8.8.8.8", "1.1.1.1"]);
-    } catch {
-      // ignore if restricted environment
-    }
-  }
   if (!cached.promise) {
-    cached.promise = mongoose.connect(uri, {
-      bufferCommands: false,
-      maxPoolSize: 10,
-    });
+    cached.promise = resolveDirectMongoUri(uri).then((resolved) =>
+      mongoose.connect(resolved, {
+        bufferCommands: false,
+        maxPoolSize: 10,
+      })
+    );
   }
 
-  cached.conn = await cached.promise;
-  return cached.conn;
+  try {
+    cached.conn = await cached.promise;
+    return cached.conn;
+  } catch (err) {
+    cached.promise = null;
+    throw err;
+  }
 }
