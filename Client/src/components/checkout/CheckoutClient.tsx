@@ -18,6 +18,7 @@ import {
 } from "./OrderReceiptView";
 import { CheckoutOrderSummary } from "./CheckoutOrderSummary";
 import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 const DELIVERY_FEES: Record<DeliveryZone, number> = {
   "inside-dhaka": 60,
@@ -235,7 +236,7 @@ export function CheckoutClient() {
                     <label htmlFor="co-division" className="block text-xs font-bold text-slate-600 mb-1">
                       বিভাগ *
                     </label>
-                    <select
+                    <CustomSelect
                       id="co-division"
                       required
                       value={division}
@@ -247,7 +248,7 @@ export function CheckoutClient() {
                           {div}
                         </option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   </div>
 
                   <div className="ft-field">

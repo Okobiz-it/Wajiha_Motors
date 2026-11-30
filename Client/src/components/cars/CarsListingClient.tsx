@@ -15,6 +15,7 @@ import { CARS } from "@/data/cars";
 import type { CarCondition, VehicleType } from "@/data/types";
 import { CarCard } from "@/components/cards/CarCard";
 import { useFixTurbo } from "@/context/FixTurboContext";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 const CAR_USAGE_TYPES = [
   { id: "Passenger", label: "প্যাসেঞ্জার (Passenger)" },
@@ -293,16 +294,16 @@ export function CarsListingClient() {
                   <label htmlFor="cars-sort" className="text-xs font-bold text-slate-500">
                     ক্রম:
                   </label>
-                  <select
+                  <CustomSelect
                     id="cars-sort"
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                    className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A]"
+                    className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A] min-w-[160px]"
                   >
                     <option value="featured">জনপ্রিয় আগে</option>
                     <option value="year-desc">নতুন মডেল আগে</option>
                     <option value="mileage-asc">কম মাইলেজ আগে</option>
-                  </select>
+                  </CustomSelect>
                 </div>
 
                 <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-white p-0.5">

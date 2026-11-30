@@ -132,6 +132,24 @@ export function Navbar() {
             <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
               <a
                 href="tel:+8801715796781"
+                aria-label="কল করুন: ০১৭১৫-৭৯৬৭৮১"
+                className="inline-flex xl:hidden items-center justify-center w-10 h-10 rounded-[4px] bg-[#F5F7FA] border border-[#DCE3EC] text-[#D91E2A] hover:border-[#0054A6] transition-colors"
+              >
+                <PhoneCall className="w-4 h-4" aria-hidden="true" />
+              </a>
+
+              <a
+                href="https://maps.google.com/maps?q=23.7928448,90.3643136&z=14"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="ম্যাপে দেখুন"
+                className="inline-flex sm:hidden items-center justify-center w-10 h-10 rounded-[4px] bg-[#F5F7FA] border border-[#DCE3EC] text-[#D91E2A] hover:border-[#0054A6] transition-colors"
+              >
+                <MapPin className="w-4 h-4" aria-hidden="true" />
+              </a>
+
+              <a
+                href="tel:+8801715796781"
                 className="hidden xl:inline-flex items-center gap-2 px-3.5 py-2 rounded-[4px] bg-[#F5F7FA] border border-[#DCE3EC] text-xs font-bold text-[#062A53] hover:border-[#0054A6] transition-colors"
               >
                 <PhoneCall className="w-3.5 h-3.5 text-[#D91E2A]" aria-hidden="true" />

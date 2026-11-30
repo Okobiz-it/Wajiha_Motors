@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 import { motion } from "framer-motion";
 import { Car, Cog, Search, Wrench } from "lucide-react";
 import { OilBottleIcon } from "@/components/icons/OilBottleIcon";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 type SearchTab = "cars" | "parts" | "accessories" | "services";
 
@@ -69,7 +70,7 @@ export function HomeSearchWidget() {
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 mt-4 sm:mt-5 relative z-20"
     >
-      <div className="bg-white rounded-[4px] shadow-lg border border-[#DCE3EC] overflow-hidden">
+      <div className="bg-white rounded-[4px] shadow-lg border border-[#DCE3EC] overflow-visible">
         <div
           role="tablist"
           aria-label="ওয়াজিহা মোটরস অনুসন্ধান বিভাগ"
@@ -109,7 +110,7 @@ export function HomeSearchWidget() {
                 <label htmlFor="home-car-type" className="block text-[11px] font-bold text-slate-500 leading-none mb-1.5">
                   গাড়ির ধরন
                 </label>
-                <select
+                <CustomSelect
                   id="home-car-type"
                   value={carCategoryType}
                   onChange={(e) => setCarCategoryType(e.target.value)}
@@ -118,14 +119,14 @@ export function HomeSearchWidget() {
                   <option value="">সকল ধরন</option>
                   <option value="Commercial">কমার্শিয়াল (Commercial)</option>
                   <option value="Passenger">প্যাসেঞ্জার (Passenger)</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div>
                 <label htmlFor="home-car-make" className="block text-[11px] font-bold text-slate-500 leading-none mb-1.5">
                   ব্র্যান্ড / মেক
                 </label>
-                <select
+                <CustomSelect
                   id="home-car-make"
                   value={carMake}
                   onChange={(e) => setCarMake(e.target.value)}
@@ -138,14 +139,14 @@ export function HomeSearchWidget() {
                   <option value="Ford">Ford</option>
                   <option value="Mercedes">Mercedes</option>
                   <option value="Nissan">Nissan</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div>
                 <label htmlFor="home-car-condition" className="block text-[11px] font-bold text-slate-500 leading-none mb-1.5">
                   গাড়ির কন্ডিশন
                 </label>
-                <select
+                <CustomSelect
                   id="home-car-condition"
                   value={carCondition}
                   onChange={(e) => setCarCondition(e.target.value)}
@@ -154,7 +155,7 @@ export function HomeSearchWidget() {
                   <option value="">নতুন ও রিকন্ডিশনড</option>
                   <option value="New">নতুন গাড়ি</option>
                   <option value="Refurbished">পরীক্ষিত রিকন্ডিশনড</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div>
@@ -175,7 +176,7 @@ export function HomeSearchWidget() {
                 <label htmlFor="home-part-cat" className="block text-[11px] font-bold text-slate-500 leading-none mb-1.5">
                   পার্টসের ক্যাটাগরি
                 </label>
-                <select
+                <CustomSelect
                   id="home-part-cat"
                   value={partCategory}
                   onChange={(e) => setPartCategory(e.target.value)}
@@ -188,14 +189,14 @@ export function HomeSearchWidget() {
                   <option value="Fluids & Chemicals">অয়েল ও ফ্লুইডস</option>
                   <option value="Suspension">সাসপেনশন</option>
                   <option value="Interiors">ইন্টেরিয়র</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div>
                 <label htmlFor="home-part-make" className="block text-[11px] font-bold text-slate-500 leading-none mb-1.5">
                   গাড়ির ব্র্যান্ড
                 </label>
-                <select
+                <CustomSelect
                   id="home-part-make"
                   value={partMake}
                   onChange={(e) => setPartMake(e.target.value)}
@@ -208,7 +209,7 @@ export function HomeSearchWidget() {
                   <option value="Ford">Ford</option>
                   <option value="Mercedes">Mercedes</option>
                   <option value="Nissan">Nissan</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div>
@@ -243,7 +244,7 @@ export function HomeSearchWidget() {
                 <label htmlFor="home-acc-cat" className="block text-[11px] font-bold text-slate-500 leading-none mb-1.5">
                   অ্যাক্সেসরিজ ক্যাটাগরি
                 </label>
-                <select
+                <CustomSelect
                   id="home-acc-cat"
                   value={accCategory}
                   onChange={(e) => setAccCategory(e.target.value)}
@@ -253,7 +254,7 @@ export function HomeSearchWidget() {
                   <option value="Interiors">ইন্টেরিয়র ও গ্যাজেটস</option>
                   <option value="Headlights & Lighting">অ্যাম্বিয়েন্ট লাইটিং</option>
                   <option value="Wheels & Tires">টায়ার ইনফ্লেটর ও কেয়ার</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div>
@@ -288,7 +289,7 @@ export function HomeSearchWidget() {
                 <label htmlFor="home-srv-cat" className="block text-[11px] font-bold text-slate-500 leading-none mb-1.5">
                   সার্ভিসের ধরন
                 </label>
-                <select
+                <CustomSelect
                   id="home-srv-cat"
                   value={serviceCategory}
                   onChange={(e) => setServiceCategory(e.target.value)}
@@ -299,14 +300,14 @@ export function HomeSearchWidget() {
                   <option value="Detailing & Wax">ডিটেইলিং ও ওয়াক্স</option>
                   <option value="Mechanical Service">মেকানিক্যাল সার্ভিস</option>
                   <option value="Value Combos">সাশ্রয়ী কম্বো</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div>
                 <label htmlFor="home-srv-vehicle" className="block text-[11px] font-bold text-slate-500 leading-none mb-1.5">
                   গাড়ির ক্যাটাগরি
                 </label>
-                <select
+                <CustomSelect
                   id="home-srv-vehicle"
                   value={serviceVehicle}
                   onChange={(e) => setServiceVehicle(e.target.value)}
@@ -316,7 +317,7 @@ export function HomeSearchWidget() {
                   <option value="Sedan">সেডান / ক্যুপ</option>
                   <option value="SUV">এসইউভি / ক্রসওভার</option>
                   <option value="Truck">পিকআপ ট্রাক / ভ্যান</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div>

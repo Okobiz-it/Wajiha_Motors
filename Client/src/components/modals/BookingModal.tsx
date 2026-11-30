@@ -5,6 +5,7 @@ import { AlertCircle, Calendar, CheckCircle2, Clock, X } from "lucide-react";
 import { useFixTurbo } from "@/context/FixTurboContext";
 import { AUTO_SERVICES } from "@/data/services";
 import { useAfterInteractionValidation, useModalDialog } from "@/components/ui/useFieldValidation";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 export function BookingModal() {
   const { bookingModal, closeBookingModal, showToast } = useFixTurbo();
@@ -16,6 +17,7 @@ export function BookingModal() {
 
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [manualServiceSlug, setManualServiceSlug] = useState<string | null>(null);
+  const [bookingTime, setBookingTime] = useState("10:00 AM");
   const activeServiceSlug = manualServiceSlug ?? service?.slug ?? AUTO_SERVICES[2].slug;
 
   const handleClose = () => {
@@ -116,7 +118,7 @@ export function BookingModal() {
                 <label htmlFor="booking-service" className="block text-xs font-bold text-slate-600 mb-1">
                   সার্ভিস প্যাকেজ
                 </label>
-                <select
+                <CustomSelect
                   id="booking-service"
                   value={activeServiceSlug}
                   onChange={(e) => setManualServiceSlug(e.target.value)}
@@ -127,7 +129,7 @@ export function BookingModal() {
                       {srv.name} (৳{srv.basePrice.toLocaleString()})
                     </option>
                   ))}
-                </select>
+                </CustomSelect>
               </div>
             )}
 
@@ -282,10 +284,11 @@ export function BookingModal() {
                       পছন্দের সময় *
                     </span>
                   </label>
-                  <select
+                  <CustomSelect
                     id="booking-time"
                     required
-                    defaultValue="10:00 AM"
+                    value={bookingTime}
+                    onChange={(e) => setBookingTime(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-[4px] border border-[#E2E8F0] bg-white text-sm focus:outline-none focus:border-[#0B192C]"
                   >
                     <option value="09:00 AM">সকাল ৯:০০</option>
@@ -293,7 +296,7 @@ export function BookingModal() {
                     <option value="12:30 PM">দুপুর ১২:৩০</option>
                     <option value="03:00 PM">বিকেল ৩:০০</option>
                     <option value="05:00 PM">বিকেল ৫:০০</option>
-                  </select>
+                  </CustomSelect>
                 </div>
               </div>
             )}

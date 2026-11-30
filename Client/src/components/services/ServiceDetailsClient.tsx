@@ -160,9 +160,16 @@ export function ServiceDetailsClient({ service }: ServiceDetailsClientProps) {
                 <h2 className="font-heading text-lg font-extrabold text-[#0054A6]">
                   সার্ভিসের বিবরণ ও স্পেসিফিকেশন
                 </h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 lg:gap-6">
                   {columns.map((colEntries, colIdx) => (
-                    <div key={colIdx} className="rounded-[4px] border border-[#DCE3EC] overflow-hidden">
+                    <div
+                      key={colIdx}
+                      className={`border border-[#DCE3EC] overflow-hidden ${
+                        colIdx === 0
+                          ? "rounded-t-[4px] lg:rounded-[4px] border-b-0 lg:border-b"
+                          : "rounded-b-[4px] lg:rounded-[4px]"
+                      }`}
+                    >
                       <table className="w-full text-sm text-left border-collapse">
                         <tbody>
                           {colEntries.map(([key, val], idx) => (

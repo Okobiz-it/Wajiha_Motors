@@ -12,6 +12,7 @@ import { CAR_PARTS } from "@/data/parts";
 import type { PartCategory } from "@/data/types";
 import { PartCard } from "@/components/cards/PartCard";
 import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 const CATEGORIES: PartCategory[] = [
   "Wheels & Tires",
@@ -273,17 +274,17 @@ export function PartsListingClient() {
                 <label htmlFor="parts-sort" className="text-xs font-bold text-slate-500">
                   ক্রম:
                 </label>
-                <select
+                <CustomSelect
                   id="parts-sort"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                  className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0B192C]"
+                  className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0B192C] min-w-[160px]"
                 >
                   <option value="featured">জনপ্রিয় আগে</option>
                   <option value="price-asc">কম দাম থেকে বেশি</option>
                   <option value="price-desc">বেশি দাম থেকে কম</option>
                   <option value="rating">সেরা রেটিং আগে</option>
-                </select>
+                </CustomSelect>
               </div>
             </div>
 

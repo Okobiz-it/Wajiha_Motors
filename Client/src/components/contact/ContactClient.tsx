@@ -4,6 +4,7 @@ import { FormEvent, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Send } from "lucide-react";
 import { useFixTurbo } from "@/context/FixTurboContext";
 import { useAfterInteractionValidation } from "@/components/ui/useFieldValidation";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 export function ContactClient() {
   const { showToast } = useFixTurbo();
@@ -139,7 +140,7 @@ export function ContactClient() {
           <label htmlFor="ct-dept" className="block text-xs font-bold text-slate-600 mb-1">
             সংশ্লিষ্ট বিভাগ *
           </label>
-          <select
+          <CustomSelect
             id="ct-dept"
             value={department}
             onChange={(e) => setDepartment(e.target.value)}
@@ -150,7 +151,7 @@ export function ContactClient() {
             <option value="কার অ্যাক্সেসরিজ">কার অ্যাক্সেসরিজ</option>
             <option value="অটো সার্ভিস ও কম্বো">অটো সার্ভিস ও কম্বো</option>
             <option value="কর্পোরেট ফ্লিট সাপোর্ট">কর্পোরেট ফ্লিট সাপোর্ট</option>
-          </select>
+          </CustomSelect>
         </div>
       </div>
 
