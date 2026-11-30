@@ -195,7 +195,7 @@ export function BookingModal() {
                 >
                   {servicesList.map((srv) => (
                     <option key={srv.id} value={srv.slug}>
-                      {srv.name} (৳{srv.basePrice.toLocaleString()})
+                      {srv.name}
                     </option>
                   ))}
                 </CustomSelect>
@@ -214,7 +214,7 @@ export function BookingModal() {
                   required
                   autoFocus
                   autoComplete="name"
-                  placeholder="তারেক রহমান"
+                  placeholder="মাহমুদুল হাসান"
                   data-error="booking-name-err"
                   className="w-full px-3.5 py-2.5 rounded-[4px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0B192C]"
                 />
@@ -269,13 +269,12 @@ export function BookingModal() {
 
             <div className="ft-field">
               <label htmlFor="booking-email" className="block text-xs font-bold text-slate-600 mb-1">
-                {mode === "appointment" ? "ইমেইল ঠিকানা" : "ইমেইল ঠিকানা *"}
+                ইমেইল ঠিকানা (ঐচ্ছিক)
               </label>
               <input
                 id="booking-email"
                 name="email"
                 type="email"
-                required={mode !== "appointment"}
                 autoComplete="email"
                 placeholder="you@example.com"
                 data-error="booking-email-err"

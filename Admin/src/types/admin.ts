@@ -67,6 +67,8 @@ export interface AdminCar {
   active: boolean;
 }
 
+export type DiscountType = "none" | "percent" | "fixed";
+
 export interface AdminPart {
   id: string;
   slug: string;
@@ -78,6 +80,8 @@ export interface AdminPart {
   subcategory?: string;
   price: number;
   mrp: number;
+  discountType?: DiscountType;
+  discountValue?: number;
   discountPercent: number;
   stockCount: number;
   inStock: boolean;
@@ -99,16 +103,34 @@ export interface AdminService {
   subtitle: string;
   category: string;
   badge: string;
-  basePrice: number;
   duration: string;
   warranty: string;
   recommendedInterval: string;
+  supportedVehicles?: string[];
   images: string[];
   thumbnail: string;
   image?: string;
   specs: Record<string, string>;
   richContent: string;
   featured: boolean;
+  active: boolean;
+}
+
+export interface AdminTestimonial {
+  id: string;
+  name: string;
+  role: string;
+  vehicle: string;
+  rating: number;
+  quote: string;
+  serviceType: string;
+  active: boolean;
+}
+
+export interface AdminEngineer {
+  id: string;
+  name: string;
+  designation: string;
   active: boolean;
 }
 
@@ -175,6 +197,7 @@ export interface SiteSettings {
   nagadMerchant: string;
   insideDhakaFee: number;
   outsideDhakaFee: number;
+  receiptBanner?: string;
 }
 
 export interface AdminDatabase {
@@ -187,6 +210,8 @@ export interface AdminDatabase {
   parts: AdminPart[];
   accessories: AdminPart[];
   services: AdminService[];
+  testimonials: AdminTestimonial[];
+  engineers: AdminEngineer[];
   inquiries: AdminInquiry[];
   orders: AdminOrder[];
 }

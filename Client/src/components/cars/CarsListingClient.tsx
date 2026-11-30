@@ -31,7 +31,12 @@ interface CarsListingClientProps {
   bodyTypes?: StoreBodyType[];
 }
 
-export function CarsListingClient({
+export function CarsListingClient(props: CarsListingClientProps) {
+  const searchParams = useSearchParams();
+  return <CarsListingInner key={searchParams.toString()} {...props} />;
+}
+
+function CarsListingInner({
   cars = [],
   brands = [],
   bodyTypes = [],
@@ -54,23 +59,29 @@ export function CarsListingClient({
 
   const [selectedUsageTypes, setSelectedUsageTypes] = useState<CarUsageType[]>(() => {
     const u = searchParams.get("usage");
-    if (u === "Commercial" || u === "Passenger") return [u];
+    if (u?.toLowerCase() === "commercial") return ["Commercial"];
+    if (u?.toLowerCase() === "passenger") return ["Passenger"];
     const t = searchParams.get("type");
-    if (t === "Truck") return ["Commercial"];
+    if (t?.toLowerCase() === "truck") return ["Commercial"];
     if (t) return ["Passenger"];
     return [];
   });
   const [selectedConditions, setSelectedConditions] = useState<CarCondition[]>(() => {
-    const c = searchParams.get("condition") as CarCondition | null;
-    return c && CONDITIONS.includes(c) ? [c] : [];
+    const c = searchParams.get("condition");
+    const matched = c ? CONDITIONS.find((cond) => cond.toLowerCase() === c.toLowerCase()) : undefined;
+    return matched ? [matched] : [];
   });
   const [selectedTypes, setSelectedTypes] = useState<VehicleType[]>(() => {
-    const t = searchParams.get("type") as VehicleType | null;
-    return t ? [t] : [];
+    const t = searchParams.get("type");
+    if (!t) return [];
+    const matched = vehicleTypeList.find((vt) => vt.toLowerCase() === t.toLowerCase());
+    return [(matched || t) as VehicleType];
   });
   const [selectedBrands, setSelectedBrands] = useState<string[]>(() => {
     const b = searchParams.get("brand");
-    return b ? [b] : [];
+    if (!b) return [];
+    const matched = brandList.find((br) => br.toLowerCase() === b.toLowerCase());
+    return [matched || b];
   });
   const [sortBy, setSortBy] = useState<"featured" | "year-desc" | "mileage-asc">("featured");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -99,9 +110,24 @@ export function CarsListingClient({
           car.usageType || (car.vehicleType === "Truck" ? "Commercial" : "Passenger");
         if (!selectedUsageTypes.includes(usage)) return false;
       }
-      if (selectedConditions.length > 0 && !selectedConditions.includes(car.condition)) return false;
-      if (selectedTypes.length > 0 && !selectedTypes.includes(car.vehicleType)) return false;
-      if (selectedBrands.length > 0 && !selectedBrands.includes(car.make)) return false;
+      if (
+        selectedConditions.length > 0 &&
+        !selectedConditions.some((c) => c.toLowerCase() === car.condition.toLowerCase())
+      ) {
+        return false;
+      }
+      if (
+        selectedTypes.length > 0 &&
+        !selectedTypes.some((t) => t.toLowerCase() === car.vehicleType.toLowerCase())
+      ) {
+        return false;
+      }
+      if (
+        selectedBrands.length > 0 &&
+        !selectedBrands.some((b) => b.toLowerCase() === car.make.toLowerCase())
+      ) {
+        return false;
+      }
       return true;
     });
 

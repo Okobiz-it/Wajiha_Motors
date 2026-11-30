@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import {
   ArrowRight,
   Car,
   CheckCircle2,
   Cog,
-  HardHat,
   ShieldCheck,
   User,
   Wrench,
-  Zap,
 } from "lucide-react";
 import { OilBottleIcon } from "@/components/icons/OilBottleIcon";
 import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
+import { getStorefrontData } from "@/lib/storefront";
 
 export const metadata: Metadata = {
   title: "আমাদের সম্পর্কে | ওয়াজিহা মোটরস",
@@ -53,29 +54,6 @@ const PILLARS = [
     href: "/services",
     cta: "সার্ভিস বুক করুন",
     Icon: Wrench,
-  },
-];
-
-const TEAM = [
-  {
-    name: "Md. Abu Bakkar Siddique",
-    role: "Head Mechanic Engine",
-    Icon: Cog,
-  },
-  {
-    name: "Md. Rabbi Aslam",
-    role: "Head Mechanic Electric",
-    Icon: Zap,
-  },
-  {
-    name: "Orno Roy",
-    role: "Mechanic",
-    Icon: Wrench,
-  },
-  {
-    name: "Kajol Toppo",
-    role: "Helper",
-    Icon: HardHat,
   },
 ];
 
@@ -267,29 +245,20 @@ export default function AboutPage() {
               </h2>
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {TEAM.map(({ name, role, Icon }) => (
-              <article
-                key={name}
-                className="rounded-[4px] border border-[#DCE3EC] hover:border-[#0054A6] bg-white p-6 space-y-3 shadow-2xs transition-colors"
-              >
-                <div className="relative w-12 h-12 rounded-[4px] bg-[#0054A6] text-white flex items-center justify-center">
-                  <User className="w-6 h-6 text-white" aria-hidden="true" />
-                  <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-[4px] bg-[#D91E2A] text-white flex items-center justify-center border border-white">
-                    <Icon className="w-3 h-3" aria-hidden="true" />
-                  </span>
-                </div>
-                <div>
-                  <h3 className="font-heading text-lg font-extrabold text-[#0B192C]">
-                    {name}
-                  </h3>
-                  <p className="text-xs font-bold tracking-wider text-[#D91E2A] mt-0.5">
-                    {role}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
+          <Suspense
+            fallback={
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {[0, 1, 2, 3].map((idx) => (
+                  <div
+                    key={idx}
+                    className="h-36 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] animate-pulse"
+                  />
+                ))}
+              </div>
+            }
+          >
+            <EngineersGrid />
+          </Suspense>
         </div>
       </section>
 
@@ -338,6 +307,43 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+    </div>
+  );
+}
+
+async function EngineersGrid() {
+  await connection();
+  const { engineers } = await getStorefrontData();
+  const activeEngineers = engineers.filter((eng) => eng.active !== false);
+
+  if (activeEngineers.length === 0) {
+    return (
+      <div className="rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] p-8 text-center text-sm text-slate-600">
+        প্রকৌশলী দলের তথ্য শীঘ্রই হালনাগাদ করা হবে।
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {activeEngineers.map((eng) => (
+        <article
+          key={eng.id}
+          className="rounded-[4px] border border-[#DCE3EC] hover:border-[#0054A6] bg-white p-6 space-y-3 shadow-2xs transition-colors"
+        >
+          <div className="w-12 h-12 rounded-[4px] bg-[#0054A6] text-white flex items-center justify-center">
+            <User className="w-6 h-6 text-white" aria-hidden="true" />
+          </div>
+          <div>
+            <h3 className="font-heading text-lg font-extrabold text-[#0B192C]">
+              {eng.name}
+            </h3>
+            <p className="text-xs font-bold tracking-wider text-[#D91E2A] mt-0.5">
+              {eng.designation}
+            </p>
+          </div>
+        </article>
+      ))}
     </div>
   );
 }

@@ -20,7 +20,12 @@ interface AccessoriesListingClientProps {
   brands?: StoreBrand[];
 }
 
-export function AccessoriesListingClient({
+export function AccessoriesListingClient(props: AccessoriesListingClientProps) {
+  const searchParams = useSearchParams();
+  return <AccessoriesListingInner key={searchParams.toString()} {...props} />;
+}
+
+function AccessoriesListingInner({
   accessories = [],
   categories = [],
   brands = [],
@@ -47,8 +52,10 @@ export function AccessoriesListingClient({
 
   const [keyword, setKeyword] = useState(() => searchParams.get("q") || "");
   const [selectedCategories, setSelectedCategories] = useState<PartCategory[]>(() => {
-    const cat = searchParams.get("category") as PartCategory | null;
-    return cat ? [cat] : [];
+    const cat = searchParams.get("category");
+    if (!cat) return [];
+    const matched = categoryList.find((c) => c.toLowerCase() === cat.toLowerCase());
+    return [(matched || cat) as PartCategory];
   });
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [maxPrice, setMaxPrice] = useState(sliderMax);
@@ -75,11 +82,21 @@ export function AccessoriesListingClient({
     let list = accessories.filter((item) => {
       if (keyword.trim()) {
         const q = keyword.trim().toLowerCase();
-        const hay = `${item.name} ${item.brand} ${item.category}`.toLowerCase();
+        const hay = `${item.name} ${item.subtitle || ""} ${item.shortDescription || ""} ${item.brand} ${item.category} ${item.sku}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
-      if (selectedCategories.length > 0 && !selectedCategories.includes(item.category)) return false;
-      if (selectedBrands.length > 0 && !selectedBrands.includes(item.brand)) return false;
+      if (
+        selectedCategories.length > 0 &&
+        !selectedCategories.some((c) => c.toLowerCase() === item.category.toLowerCase())
+      ) {
+        return false;
+      }
+      if (
+        selectedBrands.length > 0 &&
+        !selectedBrands.some((b) => b.toLowerCase() === item.brand.toLowerCase())
+      ) {
+        return false;
+      }
       if (maxPrice < sliderMax && item.price > maxPrice) return false;
       return true;
     });

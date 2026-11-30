@@ -2,18 +2,18 @@
 
 import { useState } from "react";
 import { Check, Clock, Printer, RotateCcw, X } from "lucide-react";
-import type { AdminDatabase, AdminOrder, OrderStatus } from "@/types/admin";
+import type { AdminOrder, OrderStatus } from "@/types/admin";
+import { useAdminDb } from "@/context/AdminDbContext";
 import { OrderReceiptPrintModal } from "../modals/OrderReceiptPrintModal";
-
-interface OperationsSectionProps {
-  db: AdminDatabase;
-  persistDb: (next: AdminDatabase, message: string) => void;
-}
+import { SingleImageUploader } from "../ui/ImageUploader";
 
 type InquiryFilter = "ALL" | "CAR" | "SERVICE" | "CONTACT";
 
-export function InquiriesSection({ db, persistDb }: OperationsSectionProps) {
+export function InquiriesView() {
+  const { db, persistDb } = useAdminDb();
   const [filter, setFilter] = useState<InquiryFilter>("ALL");
+
+  if (!db) return null;
 
   const filtered = db.inquiries.filter((inq) => {
     if (filter === "ALL") return true;
@@ -99,9 +99,7 @@ export function InquiriesSection({ db, persistDb }: OperationsSectionProps) {
                     {
                       ...db,
                       inquiries: db.inquiries.map((x) =>
-                        x.id === inq.id
-                          ? { ...x, status: e.target.value as typeof inq.status }
-                          : x
+                        x.id === inq.id ? { ...x, status: e.target.value as typeof inq.status } : x
                       ),
                     },
                     `Inquiry ${inq.id} updated.`
@@ -121,9 +119,12 @@ export function InquiriesSection({ db, persistDb }: OperationsSectionProps) {
   );
 }
 
-export function OrdersSection({ db, persistDb }: OperationsSectionProps) {
+export function OrdersView() {
+  const { db, persistDb } = useAdminDb();
   const [receiptOrder, setReceiptOrder] = useState<AdminOrder | null>(null);
   const [statusFilter, setStatusFilter] = useState<"ALL" | OrderStatus>("ALL");
+
+  if (!db) return null;
 
   const filteredOrders = db.orders.filter((ord) =>
     statusFilter === "ALL" ? true : ord.status === statusFilter
@@ -155,7 +156,7 @@ export function OrdersSection({ db, persistDb }: OperationsSectionProps) {
             Parts &amp; Accessories Orders
           </h2>
           <p className="text-xs text-slate-500">
-            Verify bKash / Nagad TrxID payments (Pending &rarr; OK / Declined). Verified OK orders unlock printable payment receipts.
+            Verify bKash / Nagad TrxID payments (Pending → OK / Declined). Verified OK orders unlock printable payment receipts.
           </p>
         </div>
 
@@ -190,115 +191,97 @@ export function OrdersSection({ db, persistDb }: OperationsSectionProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#DCE3EC]">
-            {filteredOrders.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="py-8 text-center text-sm text-slate-500">
-                  No orders in this verification stage.
+            {filteredOrders.map((ord) => (
+              <tr key={ord.id} className="hover:bg-[#F5F7FA]/60">
+                <td className="py-3.5 px-4 max-w-xs">
+                  <p className="font-mono font-bold text-[#0054A6]">{ord.id}</p>
+                  <p className="text-xs text-slate-700 font-medium line-clamp-2 mt-0.5">
+                    {ord.itemsSummary || "Parts Order"}
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">{ord.createdAt}</p>
+                </td>
+                <td className="py-3.5 px-4 text-xs">
+                  <p className="font-bold text-sm text-[#062A53]">{ord.customerName}</p>
+                  <p className="text-slate-600">{ord.phone}</p>
+                  <p className="text-slate-500 mt-0.5">
+                    <span className="font-semibold text-[#062A53]">{ord.zone}</span> • {ord.area}
+                    {ord.address ? ` (${ord.address})` : ""}
+                  </p>
+                </td>
+                <td className="py-3.5 px-4 text-xs">
+                  <span
+                    className={`inline-block px-2 py-0.5 rounded-[4px] font-bold uppercase text-[11px] ${
+                      ord.paymentMethod === "bKash"
+                        ? "bg-[#E2136E]/10 text-[#E2136E]"
+                        : "bg-[#F15A22]/10 text-[#F15A22]"
+                    }`}
+                  >
+                    {ord.paymentMethod}
+                  </span>
+                  <p className="font-mono font-bold text-[#062A53] mt-1">TrxID: {ord.trxId}</p>
+                  {ord.walletNumber && <p className="text-slate-500">From: {ord.walletNumber}</p>}
+                </td>
+                <td className="py-3.5 px-4 font-bold text-[#062A53] tabular-nums">
+                  ৳{ord.total.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </td>
+                <td className="py-3.5 px-4">
+                  {ord.status === "OK" ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold uppercase">
+                      <Check className="w-3.5 h-3.5" /> OK
+                    </span>
+                  ) : ord.status === "DECLINED" ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-red-50 border border-red-200 text-[#D91E2A] text-xs font-extrabold uppercase">
+                      <X className="w-3.5 h-3.5" /> Declined
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-amber-50 border border-amber-200 text-amber-700 text-xs font-extrabold uppercase">
+                      <Clock className="w-3.5 h-3.5" /> Pending
+                    </span>
+                  )}
+                </td>
+                <td className="py-3.5 px-4">
+                  <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                    {ord.status !== "OK" && (
+                      <button
+                        type="button"
+                        onClick={() => setOrderStatus(ord, "OK")}
+                        className="h-8 px-2.5 rounded-[4px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Check className="w-3.5 h-3.5" /> OK
+                      </button>
+                    )}
+                    {ord.status !== "DECLINED" && (
+                      <button
+                        type="button"
+                        onClick={() => setOrderStatus(ord, "DECLINED")}
+                        className="h-8 px-2.5 rounded-[4px] bg-white border border-red-200 text-[#D91E2A] hover:bg-red-50 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" /> Decline
+                      </button>
+                    )}
+                    {ord.status !== "PENDING" && (
+                      <button
+                        type="button"
+                        onClick={() => setOrderStatus(ord, "PENDING")}
+                        title="Reset to Pending"
+                        className="h-8 px-2 rounded-[4px] bg-white border border-[#DCE3EC] text-slate-600 hover:border-[#0054A6] inline-flex items-center cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                    {ord.status === "OK" && (
+                      <button
+                        type="button"
+                        onClick={() => setReceiptOrder(ord)}
+                        className="h-8 px-3 rounded-[4px] bg-[#0054A6] hover:bg-[#062A53] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Printer className="w-3.5 h-3.5" /> Receipt
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
-            ) : (
-              filteredOrders.map((ord) => (
-                <tr key={ord.id} className="hover:bg-[#F5F7FA]/60">
-                  <td className="py-3.5 px-4 max-w-xs">
-                    <p className="font-mono font-bold text-[#0054A6]">{ord.id}</p>
-                    <p className="text-xs text-slate-700 font-medium line-clamp-2 mt-0.5">
-                      {ord.itemsSummary || "Parts Order"}
-                    </p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">{ord.createdAt}</p>
-                  </td>
-                  <td className="py-3.5 px-4 text-xs">
-                    <p className="font-bold text-sm text-[#062A53]">{ord.customerName}</p>
-                    <p className="text-slate-600">{ord.phone}</p>
-                    <p className="text-slate-500 mt-0.5">
-                      <span className="font-semibold text-[#062A53]">{ord.zone}</span> &bull; {ord.area}
-                      {ord.address ? ` (${ord.address})` : ""}
-                    </p>
-                  </td>
-                  <td className="py-3.5 px-4 text-xs">
-                    <span
-                      className={`inline-block px-2 py-0.5 rounded-[4px] font-bold uppercase text-[11px] ${
-                        ord.paymentMethod === "bKash"
-                          ? "bg-[#E2136E]/10 text-[#E2136E]"
-                          : "bg-[#F15A22]/10 text-[#F15A22]"
-                      }`}
-                    >
-                      {ord.paymentMethod}
-                    </span>
-                    <p className="font-mono font-bold text-[#062A53] mt-1">TrxID: {ord.trxId}</p>
-                    {ord.walletNumber && (
-                      <p className="text-slate-500">From: {ord.walletNumber}</p>
-                    )}
-                  </td>
-                  <td className="py-3.5 px-4 font-bold text-[#062A53] tabular-nums">
-                    ৳{ord.total.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </td>
-                  <td className="py-3.5 px-4">
-                    {ord.status === "OK" ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold uppercase">
-                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                        OK
-                      </span>
-                    ) : ord.status === "DECLINED" ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-red-50 border border-red-200 text-[#D91E2A] text-xs font-extrabold uppercase">
-                        <X className="w-3.5 h-3.5" aria-hidden="true" />
-                        Declined
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-amber-50 border border-amber-200 text-amber-700 text-xs font-extrabold uppercase">
-                        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                        Pending
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <div className="flex items-center justify-end gap-1.5 flex-wrap">
-                      {ord.status !== "OK" && (
-                        <button
-                          type="button"
-                          onClick={() => setOrderStatus(ord, "OK")}
-                          title="Verify Payment (Mark OK)"
-                          className="h-8 px-2.5 rounded-[4px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>OK</span>
-                        </button>
-                      )}
-                      {ord.status !== "DECLINED" && (
-                        <button
-                          type="button"
-                          onClick={() => setOrderStatus(ord, "DECLINED")}
-                          title="Decline Payment"
-                          className="h-8 px-2.5 rounded-[4px] bg-white border border-red-200 text-[#D91E2A] hover:bg-red-50 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <X className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Decline</span>
-                        </button>
-                      )}
-                      {ord.status !== "PENDING" && (
-                        <button
-                          type="button"
-                          onClick={() => setOrderStatus(ord, "PENDING")}
-                          title="Reset to Pending"
-                          className="h-8 px-2 rounded-[4px] bg-white border border-[#DCE3EC] text-slate-600 hover:border-[#0054A6] text-xs font-bold inline-flex items-center cursor-pointer"
-                        >
-                          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
-                      )}
-                      {ord.status === "OK" && (
-                        <button
-                          type="button"
-                          onClick={() => setReceiptOrder(ord)}
-                          className="h-8 px-3 rounded-[4px] bg-[#0054A6] hover:bg-[#062A53] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Receipt</span>
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
+            ))}
           </tbody>
         </table>
       </div>
@@ -314,29 +297,37 @@ export function OrdersSection({ db, persistDb }: OperationsSectionProps) {
   );
 }
 
-export function SettingsSection({
-  db,
-  setDb,
-  persistDb,
-}: OperationsSectionProps & {
-  setDb: (next: AdminDatabase) => void;
-}) {
+export function SettingsView() {
+  const { db, setDb, persistDb } = useAdminDb();
+  if (!db) return null;
+
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        persistDb(db, "Site settings saved to shared database.");
+        persistDb(db, "Site settings saved to MongoDB.");
       }}
-      className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 max-w-2xl space-y-4 text-sm"
+      className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 max-w-2xl space-y-5 text-sm"
     >
       <h2 className="font-heading text-xl font-extrabold uppercase text-[#062A53]">
-        Global Site &amp; Payment Settings
+        Global Site, Payment &amp; Receipt Settings
       </h2>
+
+      <SingleImageUploader
+        label="Order Receipt Top Banner"
+        helperText="Displayed at the top of generated payment receipts"
+        folder="branding"
+        maxWidth={1600}
+        aspectClass="aspect-[16/5]"
+        value={db.siteSettings.receiptBanner || "/images/receipt-banner.jpg"}
+        onChange={(url) =>
+          setDb({ ...db, siteSettings: { ...db.siteSettings, receiptBanner: url } })
+        }
+      />
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-            Hotline Number
-          </label>
+          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Hotline Number</label>
           <input
             value={db.siteSettings.hotline}
             onChange={(e) =>
@@ -346,9 +337,7 @@ export function SettingsSection({
           />
         </div>
         <div>
-          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-            Support Email
-          </label>
+          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Support Email</label>
           <input
             value={db.siteSettings.email}
             onChange={(e) =>
@@ -358,78 +347,51 @@ export function SettingsSection({
           />
         </div>
         <div>
-          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-            bKash Merchant Number
-          </label>
+          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">bKash Merchant</label>
           <input
             value={db.siteSettings.bkashMerchant}
             onChange={(e) =>
-              setDb({
-                ...db,
-                siteSettings: { ...db.siteSettings, bkashMerchant: e.target.value },
-              })
+              setDb({ ...db, siteSettings: { ...db.siteSettings, bkashMerchant: e.target.value } })
             }
             className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] font-mono"
           />
         </div>
         <div>
-          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-            Nagad Merchant Number
-          </label>
+          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Nagad Merchant</label>
           <input
             value={db.siteSettings.nagadMerchant}
             onChange={(e) =>
-              setDb({
-                ...db,
-                siteSettings: { ...db.siteSettings, nagadMerchant: e.target.value },
-              })
+              setDb({ ...db, siteSettings: { ...db.siteSettings, nagadMerchant: e.target.value } })
             }
             className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] font-mono"
           />
         </div>
         <div>
-          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-            Inside Dhaka Delivery (৳)
-          </label>
+          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Inside Dhaka Fee (৳)</label>
           <input
             type="number"
             value={db.siteSettings.insideDhakaFee}
             onChange={(e) =>
-              setDb({
-                ...db,
-                siteSettings: {
-                  ...db.siteSettings,
-                  insideDhakaFee: Number(e.target.value),
-                },
-              })
+              setDb({ ...db, siteSettings: { ...db.siteSettings, insideDhakaFee: Number(e.target.value) } })
             }
             className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC]"
           />
         </div>
         <div>
-          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-            Outside Dhaka Delivery (৳)
-          </label>
+          <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Outside Dhaka Fee (৳)</label>
           <input
             type="number"
             value={db.siteSettings.outsideDhakaFee}
             onChange={(e) =>
-              setDb({
-                ...db,
-                siteSettings: {
-                  ...db.siteSettings,
-                  outsideDhakaFee: Number(e.target.value),
-                },
-              })
+              setDb({ ...db, siteSettings: { ...db.siteSettings, outsideDhakaFee: Number(e.target.value) } })
             }
             className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC]"
           />
         </div>
       </div>
+
       <div>
-        <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-          Dhaka Showroom Address
-        </label>
+        <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Showroom Address</label>
         <input
           value={db.siteSettings.address}
           onChange={(e) =>
@@ -438,11 +400,12 @@ export function SettingsSection({
           className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC]"
         />
       </div>
+
       <button
         type="submit"
-        className="px-6 py-2.5 rounded-[4px] bg-[#0054A6] hover:bg-[#062A53] text-white font-heading font-bold text-xs uppercase tracking-wider cursor-pointer"
+        className="h-10 px-5 rounded-[4px] bg-[#0054A6] hover:bg-[#062A53] text-white font-heading font-bold text-xs uppercase tracking-wider cursor-pointer"
       >
-        Save Settings
+        Save Global Settings
       </button>
     </form>
   );

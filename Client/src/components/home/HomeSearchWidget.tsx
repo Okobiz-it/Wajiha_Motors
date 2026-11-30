@@ -1,46 +1,36 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Car, Cog, Search, Wrench } from "lucide-react";
+import { Car as CarIcon, Cog, Search, Wrench } from "lucide-react";
+import type { AutoService, Car, CarPart, StoreBrand, StoreCategory } from "@/data/types";
 import { OilBottleIcon } from "@/components/icons/OilBottleIcon";
 import { CustomSelect } from "@/components/ui/CustomSelect";
-
-import type { StoreBrand, StoreCategory } from "@/data/types";
 
 type SearchTab = "cars" | "parts" | "accessories" | "services";
 
 interface HomeSearchWidgetProps {
   brands?: StoreBrand[];
   categories?: StoreCategory[];
+  cars?: Car[];
+  parts?: CarPart[];
+  accessories?: CarPart[];
+  services?: AutoService[];
 }
 
-export function HomeSearchWidget({ brands = [], categories = [] }: HomeSearchWidgetProps) {
-  const carMakesList =
-    brands.length > 0
-      ? Array.from(
-          new Set(
-            brands
-              .filter((b) => b.active && (b.type === "Vehicles" || b.type === "Vehicles & Parts" || b.type === "All"))
-              .map((b) => b.name)
-          )
-        )
-      : ["Toyota", "BMW", "Honda", "Ford", "Mercedes", "Nissan"];
-
-  const partCategoryList =
-    categories.length > 0
-      ? categories.filter((c) => c.active && c.vertical === "Parts").map((c) => c.name)
-      : ["Brakes & Rotors", "Wheels & Tires", "Headlights & Lighting", "Fluids & Chemicals", "Suspension", "Interiors"];
-
-  const accCategoryList =
-    categories.length > 0
-      ? categories.filter((c) => c.active && c.vertical === "Accessories").map((c) => c.name)
-      : ["Interiors", "Headlights & Lighting", "Wheels & Tires"];
+export function HomeSearchWidget({
+  brands = [],
+  categories = [],
+  cars = [],
+  parts = [],
+  accessories = [],
+  services = [],
+}: HomeSearchWidgetProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<SearchTab>("cars");
 
-  // Buy Cars state: Car Type (Commercial / Passenger), Brand, Condition
+  // Buy Cars state
   const [carCategoryType, setCarCategoryType] = useState("");
   const [carMake, setCarMake] = useState("");
   const [carCondition, setCarCondition] = useState("");
@@ -58,12 +48,55 @@ export function HomeSearchWidget({ brands = [], categories = [] }: HomeSearchWid
   const [serviceCategory, setServiceCategory] = useState("");
   const [serviceVehicle, setServiceVehicle] = useState("");
 
+  const carMakesList = useMemo(() => {
+    const fromCars = cars.map((c) => c.make);
+    const fromBrands = brands
+      .filter((b) => b.active && (b.type === "Vehicles" || b.type === "Vehicles & Parts" || b.type === "All"))
+      .map((b) => b.name);
+    const seen = new Map<string, string>();
+    for (const m of [...fromCars, ...fromBrands]) {
+      const k = m.trim().toLowerCase();
+      if (k && !seen.has(k)) seen.set(k, m.trim());
+    }
+    return Array.from(seen.values());
+  }, [brands, cars]);
+
+  const partMakesList = useMemo(() => {
+    const fromParts = parts.flatMap((p) => p.compatibleMakes || []);
+    const fromBrands = brands
+      .filter((b) => b.active && (b.type === "Vehicles" || b.type === "Vehicles & Parts" || b.type === "All"))
+      .map((b) => b.name);
+    const seen = new Map<string, string>();
+    for (const m of [...fromParts, ...fromBrands]) {
+      const k = m.trim().toLowerCase();
+      if (k && !seen.has(k)) seen.set(k, m.trim());
+    }
+    return Array.from(seen.values());
+  }, [brands, parts]);
+
+  const partCategoryList = useMemo(() => {
+    const fromCats = categories.filter((c) => c.active && c.vertical === "Parts").map((c) => c.name);
+    const fromParts = parts.map((p) => p.category);
+    return Array.from(new Set([...fromCats, ...fromParts].filter(Boolean)));
+  }, [categories, parts]);
+
+  const accCategoryList = useMemo(() => {
+    const fromCats = categories.filter((c) => c.active && c.vertical === "Accessories").map((c) => c.name);
+    const fromAcc = accessories.map((a) => a.category);
+    return Array.from(new Set([...fromCats, ...fromAcc].filter(Boolean)));
+  }, [categories, accessories]);
+
+  const serviceCategoryList = useMemo(() => {
+    const fromSrv = services.map((s) => s.category);
+    const defaults = ["Car Wash", "Detailing & Wax", "Mechanical Service", "Value Combos"];
+    return Array.from(new Set([...defaults, ...fromSrv].filter(Boolean)));
+  }, [services]);
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (activeTab === "cars") {
       const params = new URLSearchParams();
-      if (carCategoryType === "Commercial") params.set("usage", "Commercial");
-      if (carCategoryType === "Passenger") params.set("usage", "Passenger");
+      if (carCategoryType) params.set("usage", carCategoryType);
       if (carMake) params.set("brand", carMake);
       if (carCondition) params.set("condition", carCondition);
       const q = params.toString();
@@ -104,7 +137,7 @@ export function HomeSearchWidget({ brands = [], categories = [] }: HomeSearchWid
           className="grid grid-cols-2 sm:grid-cols-4 bg-[#F4F6F9] border-b border-[#E2E8F0]"
         >
           {[
-            { id: "cars" as const, label: "গাড়ি কিনুন", Icon: Car },
+            { id: "cars" as const, label: "গাড়ি কিনুন", Icon: CarIcon },
             { id: "parts" as const, label: "পার্টস কিনুন", Icon: Cog },
             { id: "accessories" as const, label: "অ্যাক্সেসরিজ", Icon: OilBottleIcon },
             { id: "services" as const, label: "সার্ভিস বুকিং", Icon: Wrench },
@@ -228,7 +261,7 @@ export function HomeSearchWidget({ brands = [], categories = [] }: HomeSearchWid
                   className="w-full h-[44px] px-3.5 rounded-[4px] border border-[#E2E8F0] bg-[#F4F6F9] text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A]"
                 >
                   <option value="">সকল ব্র্যান্ড</option>
-                  {carMakesList.map((m) => (
+                  {partMakesList.map((m) => (
                     <option key={m} value={m}>
                       {m}
                     </option>
@@ -322,10 +355,11 @@ export function HomeSearchWidget({ brands = [], categories = [] }: HomeSearchWid
                   className="w-full h-[44px] px-3.5 rounded-[4px] border border-[#E2E8F0] bg-[#F4F6F9] text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A]"
                 >
                   <option value="">সকল প্যাকেজ</option>
-                  <option value="Car Wash">কার ওয়াশ</option>
-                  <option value="Detailing & Wax">ডিটেইলিং ও ওয়াক্স</option>
-                  <option value="Mechanical Service">মেকানিক্যাল সার্ভিস</option>
-                  <option value="Value Combos">সাশ্রয়ী কম্বো</option>
+                  {serviceCategoryList.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
                 </CustomSelect>
               </div>
 
@@ -340,9 +374,9 @@ export function HomeSearchWidget({ brands = [], categories = [] }: HomeSearchWid
                   className="w-full h-[44px] px-3.5 rounded-[4px] border border-[#E2E8F0] bg-[#F4F6F9] text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A]"
                 >
                   <option value="">যেকোনো গাড়ি</option>
-                  <option value="Sedan">সেডান / ক্যুপ</option>
-                  <option value="SUV">এসইউভি / ক্রসওভার</option>
-                  <option value="Truck">পিকআপ ট্রাক / ভ্যান</option>
+                  <option value="Sedan">সেডান / ক্যুপ (Sedan)</option>
+                  <option value="SUV">এসইউভি / ক্রসওভার (SUV)</option>
+                  <option value="Truck">পিকআপ ট্রাক / ভ্যান (Truck)</option>
                 </CustomSelect>
               </div>
 

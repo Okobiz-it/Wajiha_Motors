@@ -71,6 +71,8 @@ export interface CarPart {
   category: PartCategory;
   price: number;
   mrp: number;
+  discountType?: "none" | "percent" | "fixed";
+  discountValue?: number;
   discountPercent: number;
   rating: number;
   reviewCount: number;
@@ -122,10 +124,11 @@ export interface AutoService {
   savingsLabel?: string;
   highlighted?: boolean;
   featured?: boolean;
-  basePrice: number;
+  basePrice?: number;
   duration: string;
   warranty: string;
   recommendedInterval: string;
+  supportedVehicles?: string[];
   rating: number;
   reviewCount: number;
   thumbnail?: string;
@@ -187,7 +190,15 @@ export interface Testimonial {
   rating: number;
   quote: string;
   serviceType: string;
-  avatar: string;
+  avatar?: string;
+  active?: boolean;
+}
+
+export interface StoreEngineer {
+  id: string;
+  name: string;
+  designation: string;
+  active?: boolean;
 }
 
 export interface BlogArticle {

@@ -57,12 +57,16 @@ function normalizeDb(raw: Partial<AdminDatabase>): AdminDatabase {
     parts: (raw.parts || []).map((p) => {
       const images = p.images && p.images.length > 0 ? p.images : p.image ? [p.image] : [];
       const thumbnail = p.thumbnail || p.image || images[0] || "";
+      const mrp = Number(p.mrp || 0);
+      const price = Number(p.price ?? mrp);
+      const computedPct = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
       return {
         ...p,
         slug: p.slug || p.id,
         subtitle: p.subtitle || "",
-        discountPercent:
-          p.discountPercent ?? (p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0),
+        discountType: p.discountType || (computedPct > 0 ? "percent" : "none"),
+        discountValue: p.discountValue ?? computedPct,
+        discountPercent: p.discountPercent ?? computedPct,
         featured: Boolean(p.featured),
         images,
         thumbnail,
@@ -73,12 +77,16 @@ function normalizeDb(raw: Partial<AdminDatabase>): AdminDatabase {
     accessories: (raw.accessories || []).map((a) => {
       const images = a.images && a.images.length > 0 ? a.images : a.image ? [a.image] : [];
       const thumbnail = a.thumbnail || a.image || images[0] || "";
+      const mrp = Number(a.mrp || 0);
+      const price = Number(a.price ?? mrp);
+      const computedPct = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
       return {
         ...a,
         slug: a.slug || a.id,
         subtitle: a.subtitle || "",
-        discountPercent:
-          a.discountPercent ?? (a.mrp > a.price ? Math.round(((a.mrp - a.price) / a.mrp) * 100) : 0),
+        discountType: a.discountType || (computedPct > 0 ? "percent" : "none"),
+        discountValue: a.discountValue ?? computedPct,
+        discountPercent: a.discountPercent ?? computedPct,
         featured: Boolean(a.featured),
         images,
         thumbnail,
@@ -94,6 +102,10 @@ function normalizeDb(raw: Partial<AdminDatabase>): AdminDatabase {
         slug: s.slug || s.id,
         subtitle: s.subtitle || "",
         recommendedInterval: s.recommendedInterval || "Every 6 Months",
+        supportedVehicles:
+          s.supportedVehicles && s.supportedVehicles.length > 0
+            ? s.supportedVehicles
+            : ["Sedan", "SUV", "Truck"],
         images,
         thumbnail,
         specs: s.specs || {},
@@ -101,6 +113,8 @@ function normalizeDb(raw: Partial<AdminDatabase>): AdminDatabase {
         featured: Boolean(s.featured),
       };
     }),
+    testimonials: raw.testimonials || [],
+    engineers: raw.engineers || [],
     inquiries: raw.inquiries || [],
     orders: (raw.orders || []).map((ord) => {
       const s = String(ord.status || "PENDING");

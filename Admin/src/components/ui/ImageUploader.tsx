@@ -28,11 +28,13 @@ export async function deleteUploadedMedia(urls: string | string[]) {
 interface SingleImageUploaderProps {
   label: string;
   ratioHint?: string;
+  helperText?: string;
   folder: string;
   maxWidth?: number;
   value: string;
   onChange: (url: string) => void;
   previewAspect?: string;
+  aspectClass?: string;
 }
 
 /**
@@ -41,12 +43,16 @@ interface SingleImageUploaderProps {
 export function SingleImageUploader({
   label,
   ratioHint,
+  helperText,
   folder,
   maxWidth = 1920,
   value,
   onChange,
-  previewAspect = "aspect-[16/5]",
+  previewAspect,
+  aspectClass,
 }: SingleImageUploaderProps) {
+  const hint = ratioHint || helperText;
+  const aspect = previewAspect || aspectClass || "aspect-[16/5]";
   const [uploading, setUploading] = useState(false);
 
   const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -76,16 +82,16 @@ export function SingleImageUploader({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-bold uppercase text-slate-500">{label}</span>
-        {ratioHint && (
+        {hint && (
           <span className="px-2 py-0.5 rounded-[4px] bg-blue-50 border border-blue-200 text-[#0054A6] text-[11px] font-bold">
-            {ratioHint}
+            {hint}
           </span>
         )}
       </div>
 
       {value ? (
         <div className="relative rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] overflow-hidden">
-          <div className={`relative w-full ${previewAspect}`}>
+          <div className={`relative w-full ${aspect}`}>
             <Image src={value} alt={label} fill sizes="640px" className="object-contain bg-white" />
           </div>
           <div className="p-2.5 bg-white border-t border-[#DCE3EC] flex items-center justify-between gap-2">
@@ -122,6 +128,7 @@ export function SingleImageUploader({
 }
 
 interface MultiImageUploaderProps {
+  label?: string;
   folder: string;
   images: string[];
   thumbnail: string;
@@ -133,6 +140,7 @@ interface MultiImageUploaderProps {
  * and automatic Cloudinary/local deletion when removing an image.
  */
 export function MultiImageUploader({
+  label = "Product Gallery Images (Select Card Thumbnail)",
   folder,
   images,
   thumbnail,
@@ -170,7 +178,7 @@ export function MultiImageUploader({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-bold uppercase text-slate-500">
-          Product Gallery &amp; Card Thumbnail *
+          {label}
         </span>
         <span className="text-[11px] text-slate-500">
           Click <strong className="text-[#0054A6]">Thumbnail</strong> to choose the card cover (1st image by default)

@@ -155,7 +155,7 @@ export function ServiceDetailsClient({
                 ? customSpecs
                 : [
                     ["বিভাগ", service.category],
-                    ["শুরুর মূল্য", `৳${service.basePrice.toLocaleString()}`],
+                    ["প্যাকেজ পরিচিতি", service.badge || "সার্টিফাইড কেয়ার"],
                     ["আনুমানিক সময়", service.duration],
                     ["প্রস্তাবিত সময়কাল", service.recommendedInterval],
                     ["সার্ভিস ওয়ারেন্টি", service.warranty],

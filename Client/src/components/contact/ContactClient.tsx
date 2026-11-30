@@ -140,12 +140,11 @@ export function ContactClient() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="ft-field">
           <label htmlFor="ct-email" className="block text-xs font-bold text-slate-600 mb-1">
-            ইমেইল ঠিকানা *
+            ইমেইল ঠিকানা (ঐচ্ছিক)
           </label>
           <input
             id="ct-email"
             type="email"
-            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="driver@example.com"

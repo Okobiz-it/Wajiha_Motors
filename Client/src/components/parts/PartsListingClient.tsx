@@ -13,7 +13,6 @@ import { PartCard } from "@/components/cards/PartCard";
 import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 
-const MAKES = ["Toyota", "BMW", "Honda", "Ford", "Mercedes", "Nissan"];
 const PAGE_SIZE = 9;
 
 interface PartsListingClientProps {
@@ -22,7 +21,12 @@ interface PartsListingClientProps {
   brands?: StoreBrand[];
 }
 
-export function PartsListingClient({
+export function PartsListingClient(props: PartsListingClientProps) {
+  const searchParams = useSearchParams();
+  return <PartsListingInner key={searchParams.toString()} {...props} />;
+}
+
+function PartsListingInner({
   parts = [],
   categories = [],
   brands = [],
@@ -47,19 +51,16 @@ export function PartsListingClient({
     [parts]
   );
 
-  const initialMake = (() => {
-    const m = searchParams.get("make");
-    return m && MAKES.includes(m) ? m : "";
-  })();
-
   // Applied vehicle compatibility filter (from URL query if any)
-  const [appliedMake, setAppliedMake] = useState(initialMake);
+  const [appliedMake, setAppliedMake] = useState(() => searchParams.get("make") || "");
 
   // Sidebar filters
   const [keyword, setKeyword] = useState(() => searchParams.get("q") || "");
   const [selectedCategories, setSelectedCategories] = useState<PartCategory[]>(() => {
-    const cat = searchParams.get("category") as PartCategory | null;
-    return cat ? [cat] : [];
+    const cat = searchParams.get("category");
+    if (!cat) return [];
+    const matched = categoryList.find((c) => c.toLowerCase() === cat.toLowerCase());
+    return [(matched || cat) as PartCategory];
   });
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [maxPrice, setMaxPrice] = useState(sliderMax);
@@ -89,15 +90,31 @@ export function PartsListingClient({
     let list = parts.filter((part) => {
       if (keyword.trim()) {
         const q = keyword.trim().toLowerCase();
-        const hay = `${part.name} ${part.brand} ${part.category} ${part.sku}`.toLowerCase();
+        const hay = `${part.name} ${part.subtitle || ""} ${part.shortDescription || ""} ${part.brand} ${part.category} ${part.sku} ${(part.compatibleMakes || []).join(" ")}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
-      if (selectedCategories.length > 0 && !selectedCategories.includes(part.category)) return false;
-      if (selectedBrands.length > 0 && !selectedBrands.includes(part.brand)) return false;
+      if (
+        selectedCategories.length > 0 &&
+        !selectedCategories.some((c) => c.toLowerCase() === part.category.toLowerCase())
+      ) {
+        return false;
+      }
+      if (
+        selectedBrands.length > 0 &&
+        !selectedBrands.some((b) => b.toLowerCase() === part.brand.toLowerCase())
+      ) {
+        return false;
+      }
       if (maxPrice < sliderMax && part.price > maxPrice) return false;
       if (inStockOnly && !part.inStock) return false;
 
-      if (appliedMake && !part.compatibleMakes.includes(appliedMake)) return false;
+      if (appliedMake) {
+        const qMake = appliedMake.toLowerCase();
+        const fits =
+          (part.compatibleMakes || []).some((m) => m.toLowerCase() === qMake) ||
+          part.brand.toLowerCase() === qMake;
+        if (!fits) return false;
+      }
       return true;
     });
 

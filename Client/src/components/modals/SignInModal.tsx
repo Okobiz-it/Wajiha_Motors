@@ -11,6 +11,7 @@ export function SignInModal() {
   const formRef = useRef<HTMLFormElement>(null);
   useAfterInteractionValidation(formRef, isSignInOpen);
 
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -20,7 +21,8 @@ export function SignInModal() {
       formRef.current?.reportValidity();
       return;
     }
-    signIn(email);
+    signIn(email.trim() || phone.trim());
+    setPhone("");
     setEmail("");
     setPassword("");
     formRef.current?.reset();
@@ -40,16 +42,16 @@ export function SignInModal() {
             <span>WAJIAH MOTORS Member Portal</span>
           </span>
           <h1 id="signin-modal-title" className="font-heading text-2xl font-bold uppercase">
-            Sign In
+            সাইন ইন করুন
           </h1>
           <p className="text-xs text-slate-300 mt-1">
-            Track part orders, saved vehicles, and service history.
+            আপনার অর্ডার, গাড়ি এবং সার্ভিস হিস্ট্রি দেখতে সাইন ইন করুন।
           </p>
         </div>
         <button
           type="button"
           onClick={closeSignInModal}
-          aria-label="Close sign in dialog"
+          aria-label="বন্ধ করুন"
           className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer"
         >
           <X className="w-5 h-5" aria-hidden="true" />
@@ -58,30 +60,50 @@ export function SignInModal() {
 
       <form ref={formRef} onSubmit={handleSubmit} noValidate className="p-6 space-y-4">
         <div className="ft-field">
-          <label htmlFor="signin-email" className="block text-xs font-bold uppercase text-slate-600 mb-1">
-            Email Address
+          <label htmlFor="signin-phone" className="block text-xs font-bold text-slate-600 mb-1">
+            মোবাইল নম্বর *
+          </label>
+          <input
+            id="signin-phone"
+            type="tel"
+            required
+            autoFocus
+            autoComplete="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="01715-796781"
+            data-error="signin-phone-err"
+            className="w-full px-3.5 py-2.5 rounded-lg border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0B192C]"
+          />
+          <div id="signin-phone-err" className="ft-error-msg">
+            <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>অনুগ্রহ করে আপনার মোবাইল নম্বর দিন।</span>
+          </div>
+        </div>
+
+        <div className="ft-field">
+          <label htmlFor="signin-email" className="block text-xs font-bold text-slate-600 mb-1">
+            ইমেইল ঠিকানা (ঐচ্ছিক)
           </label>
           <input
             id="signin-email"
             type="email"
-            required
-            autoFocus
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="driver@wajiahmotors.com"
+            placeholder="you@example.com"
             data-error="signin-email-err"
             className="w-full px-3.5 py-2.5 rounded-lg border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0B192C]"
           />
           <div id="signin-email-err" className="ft-error-msg">
             <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>Enter a valid email address.</span>
+            <span>সঠিক ইমেইল ঠিকানা দিন।</span>
           </div>
         </div>
 
         <div className="ft-field">
-          <label htmlFor="signin-password" className="block text-xs font-bold uppercase text-slate-600 mb-1">
-            Password
+          <label htmlFor="signin-password" className="block text-xs font-bold text-slate-600 mb-1">
+            পাসওয়ার্ড *
           </label>
           <input
             id="signin-password"
@@ -97,20 +119,20 @@ export function SignInModal() {
           />
           <div id="signin-pw-err" className="ft-error-msg">
             <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>Password must be at least 6 characters.</span>
+            <span>পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।</span>
           </div>
         </div>
 
         <div className="flex items-center gap-2 text-xs text-slate-500 bg-[#F4F6F9] px-3 py-2 rounded-lg">
           <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
-          <span>Demo sign-in: enter any valid email &amp; 6+ char password.</span>
+          <span>সদস্য পোর্টাল অ্যাক্সেস করতে মোবাইল নম্বর ও পাসওয়ার্ড দিন।</span>
         </div>
 
         <button
           type="submit"
-          className="w-full py-3 rounded-lg bg-[#D91E2A] hover:bg-[#B91C1C] text-white font-heading font-bold text-sm uppercase tracking-wider cursor-pointer transition-colors"
+          className="w-full py-3 rounded-lg bg-[#D91E2A] hover:bg-[#B91C1C] text-white font-heading font-bold text-sm tracking-wider cursor-pointer transition-colors"
         >
-          Sign In to WAJIAH MOTORS
+          সাইন ইন করুন
         </button>
       </form>
     </dialog>

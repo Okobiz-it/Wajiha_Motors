@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 
 interface AdminLoginClientProps {
   demoEmail: string;
@@ -85,11 +85,7 @@ export function AdminLoginClient({ demoEmail, demoPassword }: AdminLoginClientPr
           </svg>
 
           <div className="space-y-2 relative z-10">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white/10 border border-white/15 text-[10px] font-bold uppercase tracking-widest text-blue-100">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-              JWT Protected Access
-            </span>
-            <h1 className="font-heading text-2xl font-extrabold uppercase tracking-wide leading-tight pt-2">
+            <h1 className="font-heading text-2xl font-extrabold uppercase tracking-wide leading-tight pt-1">
               WAJIAH MOTORS
               <span className="block text-blue-200 text-sm font-semibold mt-1 tracking-wider">
                 CMS &amp; Operations Desk

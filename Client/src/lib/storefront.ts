@@ -12,7 +12,9 @@ import type {
   StoreBodyType,
   StoreBrand,
   StoreCategory,
+  StoreEngineer,
   StoreHeroSlide,
+  Testimonial,
 } from "@/data/types";
 import { connectMongo, isMongoConfigured, StoreModel } from "./mongodb";
 
@@ -28,6 +30,8 @@ export interface RawStoreDatabase {
   parts?: Array<Record<string, unknown>>;
   accessories?: Array<Record<string, unknown>>;
   services?: Array<Record<string, unknown>>;
+  testimonials?: Testimonial[];
+  engineers?: StoreEngineer[];
   inquiries?: Array<Record<string, unknown>>;
   orders?: Array<Record<string, unknown>>;
 }
@@ -41,6 +45,8 @@ export interface StorefrontData {
   parts: CarPart[];
   accessories: CarPart[];
   services: AutoService[];
+  testimonials: Testimonial[];
+  engineers: StoreEngineer[];
 }
 
 export async function readRawStoreDatabase(): Promise<RawStoreDatabase> {
@@ -183,6 +189,13 @@ function mapAdminPart(raw: Record<string, unknown>): CarPart {
     category: asString(raw.category, "Brakes & Rotors"),
     price,
     mrp,
+    discountType:
+      raw.discountType === "percent" || raw.discountType === "fixed" || raw.discountType === "none"
+        ? raw.discountType
+        : discountPercent > 0
+          ? "percent"
+          : "none",
+    discountValue: typeof raw.discountValue === "number" ? raw.discountValue : discountPercent,
     discountPercent,
     rating: asNumber(raw.rating, 4.8),
     reviewCount: asNumber(raw.reviewCount, 12),
@@ -223,10 +236,10 @@ function mapAdminService(raw: Record<string, unknown>): AutoService {
     savingsLabel: typeof raw.savingsLabel === "string" ? raw.savingsLabel : undefined,
     highlighted: Boolean(raw.featured),
     featured: Boolean(raw.featured),
-    basePrice: asNumber(raw.basePrice, 1500),
     duration: asString(raw.duration, "45 Mins"),
     warranty: asString(raw.warranty, "Service Warranty"),
     recommendedInterval: asString(raw.recommendedInterval, "Every 5,000 KM"),
+    supportedVehicles: asStringArray(raw.supportedVehicles, ["Sedan", "SUV", "Truck"]),
     rating: asNumber(raw.rating, 4.9),
     reviewCount: asNumber(raw.reviewCount, 45),
     thumbnail,
@@ -268,6 +281,8 @@ export async function getStorefrontData(): Promise<StorefrontData> {
   const parts = (db.parts || []).map(mapAdminPart);
   const accessories = (db.accessories || []).map(mapAdminPart);
   const services = (db.services || []).filter((s) => s.active !== false).map(mapAdminService);
+  const testimonials = (db.testimonials || []).filter((t) => t.active !== false);
+  const engineers = (db.engineers || []).filter((e) => e.active !== false);
 
   return {
     heroSlides,
@@ -278,6 +293,8 @@ export async function getStorefrontData(): Promise<StorefrontData> {
     parts,
     accessories,
     services,
+    testimonials,
+    engineers,
   };
 }
 

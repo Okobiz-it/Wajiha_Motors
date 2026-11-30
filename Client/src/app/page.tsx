@@ -8,10 +8,10 @@ import {
   ShieldCheck,
   Star,
   Truck,
+  User,
   Users,
 } from "lucide-react";
 import { getStorefrontData } from "@/lib/storefront";
-import { TESTIMONIALS } from "@/data/testimonials";
 import { HomeSearchWidget } from "@/components/home/HomeSearchWidget";
 import { HeroBannerSlider } from "@/components/home/HeroBannerSlider";
 import { BrandsMarqueeSection } from "@/components/home/BrandsMarqueeSection";
@@ -59,13 +59,22 @@ async function HomeContent() {
     featuredServicesPool.length > 0 ? featuredServicesPool : storefront.services
   ).slice(0, 3);
 
+  const visibleTestimonials = storefront.testimonials.filter((t) => t.active !== false);
+
   return (
     <div className="bg-white">
       {/* 1. Sliding Static Image Banners */}
       <HeroBannerSlider slides={heroSlides} />
 
       {/* 2. Search Widget */}
-      <HomeSearchWidget brands={storefront.brands} categories={storefront.categories} />
+      <HomeSearchWidget
+        cars={storefront.cars}
+        parts={storefront.parts}
+        accessories={storefront.accessories}
+        services={storefront.services}
+        brands={storefront.brands}
+        categories={storefront.categories}
+      />
 
       {/* 3. Our Core Departments */}
       <section className="py-12 lg:py-14 bg-[#F3F4F6] border-b border-[#E5E7EB]">
@@ -403,7 +412,7 @@ async function HomeContent() {
           <div className="ft-marquee-ltr">
             {[0, 1].map((loopIdx) => (
               <div key={loopIdx} className="flex gap-6 pr-6" aria-hidden={loopIdx === 1}>
-                {TESTIMONIALS.map((t, idx) => (
+                {visibleTestimonials.map((t, idx) => (
                   <article
                     key={`${loopIdx}-${t.id}`}
                     className={`ft-wave-card ${
@@ -413,7 +422,7 @@ async function HomeContent() {
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-0.5 text-amber-400">
-                          {Array.from({ length: t.rating }).map((_, i) => (
+                          {Array.from({ length: Math.max(1, Math.min(5, t.rating || 5)) }).map((_, i) => (
                             <Star key={i} className="w-4 h-4 fill-current" aria-hidden="true" />
                           ))}
                         </div>
@@ -428,13 +437,14 @@ async function HomeContent() {
                     </div>
 
                     <div className="flex items-center gap-3 pt-3 border-t border-[#DCE3EC]">
-                      <div className="w-10 h-10 rounded-[4px] bg-[#0054A6] text-white font-bold text-xs flex items-center justify-center shrink-0">
-                        {t.avatar}
+                      <div className="w-10 h-10 rounded-[4px] bg-[#0054A6] text-white flex items-center justify-center shrink-0">
+                        <User className="w-5 h-5" aria-hidden="true" />
                       </div>
                       <div className="min-w-0">
                         <p className="font-bold text-sm text-[#062A53] truncate">{t.name}</p>
                         <p className="text-xs text-slate-500 truncate">
-                          {t.role} • {t.vehicle}
+                          {t.role}
+                          {t.vehicle ? ` • ${t.vehicle}` : ""}
                         </p>
                       </div>
                     </div>
