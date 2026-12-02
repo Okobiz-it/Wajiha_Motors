@@ -298,22 +298,13 @@ async function HomeContent() {
       {/* 8. Trending Car Parts (Fixed full-width cards + Subheading added) */}
       <section className="py-14 lg:py-[72px] bg-white">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
-              <span className="inline-block text-xs font-bold tracking-wider text-[#D91E2A] mb-2">
-                অরিজিনাল ও পারফরম্যান্স আপগ্রেড
-              </span>
-              <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#062A53]">
-                জনপ্রিয় কার পার্টস
-              </h2>
-            </div>
-            <Link
-              href="/parts"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0054A6] hover:text-[#D91E2A] transition-colors"
-            >
-              <span>সকল পার্টস দেখুন</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
+          <div className="mb-8">
+            <span className="inline-block text-xs font-bold tracking-wider text-[#D91E2A] mb-2">
+              অরিজিনাল ও পারফরম্যান্স আপগ্রেড
+            </span>
+            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#062A53]">
+              জনপ্রিয় কার পার্টস
+            </h2>
           </div>
 
           <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -323,28 +314,29 @@ async function HomeContent() {
               </StaggerItem>
             ))}
           </StaggerGrid>
+
+          <div className="mt-9 flex justify-center">
+            <Link
+              href="/parts"
+              className="inline-flex items-center justify-center gap-2 h-11 px-7 rounded-[4px] bg-[#0054A6] hover:bg-[#D91E2A] text-white font-heading font-bold text-xs sm:text-sm tracking-wide shadow-sm transition-colors"
+            >
+              <span>সকল পার্টস দেখুন</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* 8B. Trending Car Accessories */}
       <section className="py-14 lg:py-[72px] bg-[#F5F7FA] border-y border-[#DCE3EC]">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
-              <span className="inline-block text-xs font-bold tracking-wider text-[#D91E2A] mb-2">
-                প্রিমিয়াম ইন্টেরিয়র ও গ্যাজেটস
-              </span>
-              <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0054A6]">
-                জনপ্রিয় কার অ্যাক্সেসরিজ
-              </h2>
-            </div>
-            <Link
-              href="/accessories"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0054A6] hover:text-[#D91E2A] transition-colors"
-            >
-              <span>সকল অ্যাক্সেসরিজ দেখুন</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
+          <div className="mb-8">
+            <span className="inline-block text-xs font-bold tracking-wider text-[#D91E2A] mb-2">
+              প্রিমিয়াম ইন্টেরিয়র ও গ্যাজেটস
+            </span>
+            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0054A6]">
+              জনপ্রিয় কার অ্যাক্সেসরিজ
+            </h2>
           </div>
 
           <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -354,28 +346,29 @@ async function HomeContent() {
               </StaggerItem>
             ))}
           </StaggerGrid>
+
+          <div className="mt-9 flex justify-center">
+            <Link
+              href="/accessories"
+              className="inline-flex items-center justify-center gap-2 h-11 px-7 rounded-[4px] bg-[#0054A6] hover:bg-[#D91E2A] text-white font-heading font-bold text-xs sm:text-sm tracking-wide shadow-sm transition-colors"
+            >
+              <span>সকল অ্যাক্সেসরিজ দেখুন</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* 9. Car Care & Combos */}
       <section className="py-14 lg:py-[72px] bg-white border-b border-[#DCE3EC]">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
-              <span className="inline-block text-xs font-bold tracking-wider text-[#D91E2A] mb-2">
-                স্বচ্ছ নির্ধারিত মূল্যের সার্ভিস বে
-              </span>
-              <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#062A53]">
-                কার কেয়ার ও সার্ভিস কম্বো
-              </h2>
-            </div>
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0054A6] hover:text-[#D91E2A] transition-colors shrink-0"
-            >
-              <span>সকল কম্বো দেখুন</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
+          <div className="mb-8">
+            <span className="inline-block text-xs font-bold tracking-wider text-[#D91E2A] mb-2">
+              স্বচ্ছ নির্ধারিত মূল্যের সার্ভিস বে
+            </span>
+            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#062A53]">
+              কার কেয়ার ও সার্ভিস কম্বো
+            </h2>
           </div>
 
           <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
@@ -385,6 +378,16 @@ async function HomeContent() {
               </StaggerItem>
             ))}
           </StaggerGrid>
+
+          <div className="mt-9 flex justify-center">
+            <Link
+              href="/services"
+              className="inline-flex items-center justify-center gap-2 h-11 px-7 rounded-[4px] bg-[#0054A6] hover:bg-[#D91E2A] text-white font-heading font-bold text-xs sm:text-sm tracking-wide shadow-sm transition-colors"
+            >
+              <span>সকল কম্বো দেখুন</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
 
