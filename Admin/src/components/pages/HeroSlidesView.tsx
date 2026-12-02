@@ -7,6 +7,7 @@ import type { HeroSlide } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
 import { ModalWrapper } from "../modals/ModalWrapper";
 import { deleteUploadedMedia, SingleImageUploader } from "../ui/ImageUploader";
+import { BrandsView } from "./BrandsView";
 
 export function HeroSlidesView() {
   const { db, persistDb } = useAdminDb();
@@ -36,7 +37,8 @@ export function HeroSlidesView() {
   };
 
   return (
-    <div className="space-y-5 max-w-5xl">
+    <div className="space-y-8 max-w-6xl">
+      <div className="space-y-5">
       {/* Header Bar */}
       <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
@@ -201,14 +203,18 @@ export function HeroSlidesView() {
             const nextSlides = exists
               ? db.heroSlides.map((s) => (s.id === slide.id ? slide : s))
               : [...db.heroSlides, slide];
-            await persistDb(
+            const ok = await persistDb(
               { ...db, heroSlides: nextSlides },
               exists ? "Hero banner updated." : "New hero banner uploaded."
             );
-            setModalOpen(false);
+            if (ok) setModalOpen(false);
           }}
         />
       )}
+      </div>
+
+      {/* Merged Homepage Popular Brands Management */}
+      <BrandsView mode="homepage" />
     </div>
   );
 }

@@ -46,7 +46,13 @@ export function HomeSearchWidget({
 
   // Book Service state
   const [serviceCategory, setServiceCategory] = useState("");
-  const [serviceVehicle, setServiceVehicle] = useState("");
+
+  const carCategoryList = useMemo(() => {
+    const fromCats = categories.filter((c) => c.active && c.vertical === "Cars").map((c) => c.name);
+    const fromCars = cars.map((c) => c.usageType || (c.vehicleType === "Truck" ? "Commercial" : "Passenger"));
+    const merged = Array.from(new Set([...fromCats, ...fromCars].filter(Boolean)));
+    return merged.length > 0 ? merged : ["Passenger", "Commercial"];
+  }, [categories, cars]);
 
   const carMakesList = useMemo(() => {
     const fromCars = cars.map((c) => c.make);
@@ -87,10 +93,10 @@ export function HomeSearchWidget({
   }, [categories, accessories]);
 
   const serviceCategoryList = useMemo(() => {
+    const fromCats = categories.filter((c) => c.active && c.vertical === "Services").map((c) => c.name);
     const fromSrv = services.map((s) => s.category);
-    const defaults = ["Car Wash", "Detailing & Wax", "Mechanical Service", "Value Combos"];
-    return Array.from(new Set([...defaults, ...fromSrv].filter(Boolean)));
-  }, [services]);
+    return Array.from(new Set([...fromCats, ...fromSrv].filter(Boolean)));
+  }, [categories, services]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -117,7 +123,6 @@ export function HomeSearchWidget({
     } else {
       const params = new URLSearchParams();
       if (serviceCategory) params.set("category", serviceCategory);
-      if (serviceVehicle) params.set("vehicle", serviceVehicle);
       const q = params.toString();
       router.push(q ? `/services?${q}` : "/services");
     }
@@ -177,8 +182,15 @@ export function HomeSearchWidget({
                   className="w-full h-[44px] px-3.5 rounded-[4px] border border-[#E2E8F0] bg-[#F4F6F9] text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A]"
                 >
                   <option value="">সকল ধরন</option>
-                  <option value="Commercial">কমার্শিয়াল (Commercial)</option>
-                  <option value="Passenger">প্যাসেঞ্জার (Passenger)</option>
+                  {carCategoryList.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat === "Passenger"
+                        ? "প্যাসেঞ্জার (Passenger)"
+                        : cat === "Commercial"
+                          ? "কমার্শিয়াল (Commercial)"
+                          : cat}
+                    </option>
+                  ))}
                 </CustomSelect>
               </div>
 
@@ -344,7 +356,7 @@ export function HomeSearchWidget({
 
           {activeTab === "services" && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-              <div>
+              <div className="sm:col-span-2">
                 <label htmlFor="home-srv-cat" className="block text-[11px] font-bold text-slate-500 leading-none mb-1.5">
                   সার্ভিসের ধরন
                 </label>
@@ -360,23 +372,6 @@ export function HomeSearchWidget({
                       {cat}
                     </option>
                   ))}
-                </CustomSelect>
-              </div>
-
-              <div>
-                <label htmlFor="home-srv-vehicle" className="block text-[11px] font-bold text-slate-500 leading-none mb-1.5">
-                  গাড়ির ক্যাটাগরি
-                </label>
-                <CustomSelect
-                  id="home-srv-vehicle"
-                  value={serviceVehicle}
-                  onChange={(e) => setServiceVehicle(e.target.value)}
-                  className="w-full h-[44px] px-3.5 rounded-[4px] border border-[#E2E8F0] bg-[#F4F6F9] text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A]"
-                >
-                  <option value="">যেকোনো গাড়ি</option>
-                  <option value="Sedan">সেডান / ক্যুপ (Sedan)</option>
-                  <option value="SUV">এসইউভি / ক্রসওভার (SUV)</option>
-                  <option value="Truck">পিকআপ ট্রাক / ভ্যান (Truck)</option>
                 </CustomSelect>
               </div>
 

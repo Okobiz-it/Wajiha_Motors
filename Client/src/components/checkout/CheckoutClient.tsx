@@ -25,8 +25,8 @@ const DELIVERY_FEES: Record<DeliveryZone, number> = {
 };
 
 const MERCHANT_NUMBERS: Record<PaymentMethod, string> = {
-  bkash: "01715-796781",
-  nagad: "01715-796781",
+  bkash: "01974796781",
+  nagad: "01715796781",
 };
 
 export function CheckoutClient() {

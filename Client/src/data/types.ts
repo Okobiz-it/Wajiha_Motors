@@ -201,6 +201,15 @@ export interface StoreEngineer {
   active?: boolean;
 }
 
+export interface GalleryItem {
+  id: string;
+  title: string;
+  description: string;
+  image: string;
+  order?: number;
+  active?: boolean;
+}
+
 export interface BlogArticle {
   id: string;
   slug: string;

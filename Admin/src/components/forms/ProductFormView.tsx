@@ -6,7 +6,9 @@ import { FormEvent, useState } from "react";
 import { ArrowLeft, Save, Star, Tag } from "lucide-react";
 import type { AdminDatabase, AdminPart, DiscountType } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
+import { hasSlugCollision, slugify } from "@/lib/slug";
 import { MultiImageUploader } from "../ui/ImageUploader";
+import { SlugField } from "../ui/SlugField";
 import {
   pairsToSpecsRecord,
   SpecPair,
@@ -70,14 +72,36 @@ export function ProductFormView({
       onSave={async (item) => {
         const exists = list.some((x) => x.id === item.id);
         const nextList = exists ? list.map((x) => (x.id === item.id ? item : x)) : [item, ...list];
-        await persistDb(
+        const ok = await persistDb(
           isAccessory ? { ...db, accessories: nextList } : { ...db, parts: nextList },
           exists ? `Updated "${item.name}".` : `Created "${item.name}".`
         );
-        router.push(backHref);
+        if (ok) router.push(backHref);
+        return ok;
       }}
     />
   );
+}
+
+function buildProductSnapshot(v: {
+  name: string;
+  slug: string;
+  subtitle: string;
+  sku: string;
+  brand: string;
+  category: string;
+  mrp: number;
+  discountType: DiscountType;
+  discountValue: number;
+  stockCount: number;
+  inStock: boolean;
+  images: string[];
+  thumbnail: string;
+  specs: Record<string, string>;
+  richContent: string;
+  featured: boolean;
+}) {
+  return JSON.stringify(v);
 }
 
 function ProductFormInner({
@@ -92,10 +116,9 @@ function ProductFormInner({
   mode: "parts" | "accessories";
   initial: AdminPart | null;
   backHref: string;
-  onSave: (item: AdminPart) => Promise<void>;
+  onSave: (item: AdminPart) => Promise<boolean>;
   notify: (m: string) => void;
 }) {
-
   const isAccessory = mode === "accessories";
   const list = isAccessory ? db.accessories : db.parts;
   const featuredCount = list.filter((p) => p.featured).length;
@@ -109,62 +132,116 @@ function ProductFormInner({
     (b) =>
       b.active &&
       (isAccessory
-        ? b.type === "Accessories" || b.type === "Parts" || b.type === "All"
+        ? b.type === "Accessories" || b.type === "All"
         : b.type === "Parts" || b.type === "Vehicles & Parts" || b.type === "All")
   );
 
+  const initBrand = initial?.brand || brandOptions[0]?.name || "Brembo";
+  const initCat = initial?.category || categoryOptions[0]?.name || (isAccessory ? "Interiors" : "Brakes & Rotors");
+  const initDiscountType: DiscountType =
+    initial?.discountType || (initial && initial.discountPercent > 0 ? "percent" : "none");
+  const initDiscountValue = initial?.discountValue ?? (initial?.discountPercent || 0);
+  const initImages = initial?.images?.length ? initial.images : initial?.image ? [initial.image] : [];
+  const initThumb = initial?.thumbnail || initial?.image || initImages[0] || "";
+  const initSpecPairs = specsRecordToPairs(initial?.specs);
+
   const [name, setName] = useState(initial?.name || "");
+  const [slug, setSlug] = useState(initial?.slug || "");
+  const [slugTouched, setSlugTouched] = useState(Boolean(initial));
   const [subtitle, setSubtitle] = useState(initial?.subtitle || "");
   const [sku, setSku] = useState(
     () =>
       initial?.sku ||
       `${isAccessory ? "WM-ACC" : "WM-PRT"}-${Math.floor(1000 + Math.random() * 9000)}`
   );
-  const [brand, setBrand] = useState(initial?.brand || brandOptions[0]?.name || "Brembo");
-  const [category, setCategory] = useState(
-    initial?.category || categoryOptions[0]?.name || (isAccessory ? "Interiors" : "Brakes & Rotors")
-  );
+  const [brand, setBrand] = useState(initBrand);
+  const [category, setCategory] = useState(initCat);
   const [mrp, setMrp] = useState(initial?.mrp ?? 500);
-  const [discountType, setDiscountType] = useState<DiscountType>(
-    initial?.discountType || (initial && initial.discountPercent > 0 ? "percent" : "none")
-  );
-  const [discountValue, setDiscountValue] = useState<number>(
-    initial?.discountValue ?? (initial?.discountPercent || 0)
-  );
+  const [discountType, setDiscountType] = useState<DiscountType>(initDiscountType);
+  const [discountValue, setDiscountValue] = useState<number>(initDiscountValue);
   const [stockCount, setStockCount] = useState(initial?.stockCount ?? 20);
   const [inStock, setInStock] = useState(initial?.inStock ?? true);
-  const [images, setImages] = useState<string[]>(
-    initial?.images?.length ? initial.images : initial?.image ? [initial.image] : []
-  );
-  const [thumbnail, setThumbnail] = useState(
-    initial?.thumbnail || initial?.image || initial?.images?.[0] || ""
-  );
-  const [specPairs, setSpecPairs] = useState<SpecPair[]>(() => specsRecordToPairs(initial?.specs));
+  const [images, setImages] = useState<string[]>(initImages);
+  const [thumbnail, setThumbnail] = useState(initThumb);
+  const [specPairs, setSpecPairs] = useState<SpecPair[]>(initSpecPairs);
   const [richContent, setRichContent] = useState(initial?.richContent || "");
   const [featured, setFeatured] = useState(initial?.featured ?? false);
   const [saving, setSaving] = useState(false);
 
   const { price: sellingPrice, discountPercent } = computePricing(mrp, discountType, discountValue);
 
+  const normalizedSlug = slugify(slug);
+  const slugCollision = hasSlugCollision(list, normalizedSlug, initial?.id);
+  const slugError = !normalizedSlug
+    ? "URL slug is required."
+    : slugCollision
+      ? `Slug "${normalizedSlug}" is already used by another item.`
+      : null;
+
+  const [initialSnapshot] = useState(() => {
+    if (!initial) return "";
+    return buildProductSnapshot({
+      name: (initial.name || "").trim(),
+      slug: slugify(initial.slug || ""),
+      subtitle: (initial.subtitle || "").trim(),
+      sku: (initial.sku || "").trim(),
+      brand: initBrand,
+      category: initCat,
+      mrp: Number(initial.mrp ?? 500),
+      discountType: initDiscountType,
+      discountValue: initDiscountType === "none" ? 0 : Number(initDiscountValue),
+      stockCount: Number(initial.stockCount ?? 20),
+      inStock: initial.inStock ?? true,
+      images: initImages,
+      thumbnail: initThumb,
+      specs: pairsToSpecsRecord(initSpecPairs),
+      richContent: initial.richContent || "",
+      featured: initial.featured ?? false,
+    });
+  });
+
+  const currentSnapshot = buildProductSnapshot({
+    name: name.trim(),
+    slug: normalizedSlug,
+    subtitle: subtitle.trim(),
+    sku: sku.trim(),
+    brand,
+    category,
+    mrp: Number(mrp),
+    discountType,
+    discountValue: discountType === "none" ? 0 : Number(discountValue),
+    stockCount: Number(stockCount),
+    inStock,
+    images,
+    thumbnail,
+    specs: pairsToSpecsRecord(specPairs),
+    richContent,
+    featured,
+  });
+  const isDirty = !initial || currentSnapshot !== initialSnapshot;
+
+  const handleNameChange = (val: string) => {
+    setName(val);
+    if (!slugTouched) setSlug(slugify(val));
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (slugError) {
+      notify(slugError);
+      return;
+    }
     if (featured && maxFeaturedReached) {
       notify(`Maximum 6 featured ${isAccessory ? "accessories" : "car parts"} allowed on Homepage.`);
       return;
     }
     setSaving(true);
     const id = initial?.id || `${isAccessory ? "acc" : "part"}-${Date.now()}`;
-    const slug =
-      initial?.slug ||
-      name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/(^-|-$)/g, "");
     const resolvedThumb = thumbnail && images.includes(thumbnail) ? thumbnail : images[0] || "";
 
     await onSave({
       id,
-      slug: slug || id,
+      slug: normalizedSlug,
       name: name.trim(),
       subtitle: subtitle.trim(),
       sku: sku.trim(),
@@ -189,35 +266,32 @@ function ProductFormInner({
     setSaving(false);
   };
 
+  const submitDisabled = saving || Boolean(slugError) || (Boolean(initial) && !isDirty);
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6 max-w-6xl">
       <div className="bg-white rounded-[4px] border border-[#DCE3EC] px-6 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <Link
-            href={backHref}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0054A6] hover:text-[#D91E2A]"
-          >
+          <Link href={backHref} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0054A6] hover:text-[#D91E2A]">
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to {isAccessory ? "Car Accessories" : "Car Parts"}</span>
           </Link>
           <h2 className="font-heading text-xl font-extrabold uppercase text-[#062A53]">
-            {initial
-              ? `Edit ${isAccessory ? "Accessory" : "Car Part"}`
-              : `Add New ${isAccessory ? "Car Accessory" : "Car Part"}`}
+            {initial ? `Edit ${isAccessory ? "Accessory" : "Car Part"}` : `Add New ${isAccessory ? "Car Accessory" : "Car Part"}`}
           </h2>
         </div>
 
         <div className="flex items-center gap-3">
-          <Link
-            href={backHref}
-            className="h-10 px-4 rounded-[4px] border border-[#DCE3EC] text-xs font-bold text-slate-600 hover:bg-[#F5F7FA] inline-flex items-center"
-          >
+          {initial && !isDirty && (
+            <span className="text-[11px] font-semibold text-slate-400">No edits yet</span>
+          )}
+          <Link href={backHref} className="h-10 px-4 rounded-[4px] border border-[#DCE3EC] text-xs font-bold text-slate-600 hover:bg-[#F5F7FA] inline-flex items-center">
             Cancel
           </Link>
           <button
             type="submit"
-            disabled={saving}
-            className="h-10 px-5 rounded-[4px] bg-[#0054A6] hover:bg-[#062A53] disabled:opacity-60 text-white font-heading font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
+            disabled={submitDisabled}
+            className="h-10 px-5 rounded-[4px] bg-[#0054A6] hover:bg-[#062A53] disabled:opacity-50 disabled:cursor-not-allowed text-white font-heading font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
           >
             <Save className="w-4 h-4" />
             <span>{saving ? "Saving..." : initial ? "Save Changes" : "Publish Product"}</span>
@@ -227,7 +301,6 @@ function ProductFormInner({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 space-y-6">
-          {/* Basic Details */}
           <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-4 text-xs">
             <h3 className="font-heading text-sm font-extrabold uppercase tracking-wider text-[#062A53] border-b border-[#DCE3EC] pb-3">
               Product Information
@@ -238,11 +311,26 @@ function ProductFormInner({
                 <input
                   required
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => handleNameChange(e.target.value)}
                   placeholder={isAccessory ? "70mai A810 4K Dual Dashcam" : "Brembo Xtra Brake Rotor Pair"}
                   className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
                 />
               </div>
+
+              <SlugField
+                prefix={isAccessory ? "/accessories/" : "/parts/"}
+                value={slug}
+                error={slugError}
+                onChange={(v) => {
+                  setSlugTouched(true);
+                  setSlug(v);
+                }}
+                onRegenerate={() => {
+                  setSlugTouched(false);
+                  setSlug(slugify(name));
+                }}
+              />
+
               <div className="sm:col-span-2">
                 <label className="block font-bold uppercase text-slate-500 mb-1">Sub-title</label>
                 <input
@@ -254,64 +342,38 @@ function ProductFormInner({
               </div>
               <div>
                 <label className="block font-bold uppercase text-slate-500 mb-1">ক্যাটাগরি *</label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm"
-                >
+                <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm">
                   {categoryOptions.map((c) => (
-                    <option key={c.id} value={c.name}>
-                      {c.name}
-                    </option>
+                    <option key={c.id} value={c.name}>{c.name}</option>
                   ))}
-                  {!categoryOptions.some((c) => c.name === category) && (
+                  {!categoryOptions.some((c) => c.name === category) && category && (
                     <option value={category}>{category}</option>
                   )}
                 </select>
               </div>
               <div>
                 <label className="block font-bold uppercase text-slate-500 mb-1">ব্র্যান্ড *</label>
-                <select
-                  value={brand}
-                  onChange={(e) => setBrand(e.target.value)}
-                  className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm"
-                >
+                <select value={brand} onChange={(e) => setBrand(e.target.value)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm">
                   {brandOptions.map((b) => (
-                    <option key={b.id} value={b.name}>
-                      {b.name}
-                    </option>
+                    <option key={b.id} value={b.name}>{b.name}</option>
                   ))}
-                  {!brandOptions.some((b) => b.name === brand) && (
+                  {!brandOptions.some((b) => b.name === brand) && brand && (
                     <option value={brand}>{brand}</option>
                   )}
                 </select>
               </div>
               <div>
                 <label className="block font-bold uppercase text-slate-500 mb-1">SKU Code</label>
-                <input
-                  value={sku}
-                  onChange={(e) => setSku(e.target.value)}
-                  className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] font-mono text-sm"
-                />
+                <input value={sku} onChange={(e) => setSku(e.target.value)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] font-mono text-sm" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold uppercase text-slate-500 mb-1">Stock Qty</label>
-                  <input
-                    type="number"
-                    value={stockCount}
-                    onChange={(e) => setStockCount(Number(e.target.value))}
-                    className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
-                  />
+                  <input type="number" value={stockCount} onChange={(e) => setStockCount(Number(e.target.value) || 0)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm" />
                 </div>
                 <div className="flex items-end">
                   <label className="flex items-center gap-2 h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] w-full cursor-pointer font-bold text-[#062A53]">
-                    <input
-                      type="checkbox"
-                      checked={inStock}
-                      onChange={(e) => setInStock(e.target.checked)}
-                      className="w-4 h-4 accent-[#0054A6]"
-                    />
+                    <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} className="w-4 h-4 accent-[#0054A6]" />
                     In Stock
                   </label>
                 </div>
@@ -319,7 +381,6 @@ function ProductFormInner({
             </div>
           </div>
 
-          {/* Pricing & Discount Card (Percentage or Fixed Taka) */}
           <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-4 text-xs">
             <h3 className="font-heading text-sm font-extrabold uppercase tracking-wider text-[#062A53] border-b border-[#DCE3EC] pb-3 flex items-center gap-2">
               <Tag className="w-4 h-4 text-[#D91E2A]" />
@@ -328,14 +389,7 @@ function ProductFormInner({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block font-bold uppercase text-slate-500 mb-1">Regular Price (MRP ৳) *</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  required
-                  value={mrp}
-                  onChange={(e) => setMrp(Number(e.target.value))}
-                  className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm font-bold"
-                />
+                <input type="number" step="0.01" required value={mrp} onChange={(e) => setMrp(Number(e.target.value) || 0)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm font-bold" />
               </div>
               <div>
                 <label className="block font-bold uppercase text-slate-500 mb-1">Discount Type</label>
@@ -355,11 +409,7 @@ function ProductFormInner({
               </div>
               <div>
                 <label className="block font-bold uppercase text-slate-500 mb-1">
-                  {discountType === "percent"
-                    ? "Discount (%)"
-                    : discountType === "fixed"
-                      ? "Discount (৳ Off)"
-                      : "Discount Value"}
+                  {discountType === "percent" ? "Discount (%)" : discountType === "fixed" ? "Discount (৳ Off)" : "Discount Value"}
                 </label>
                 <input
                   type="number"
@@ -368,7 +418,7 @@ function ProductFormInner({
                   max={discountType === "percent" ? 99 : mrp}
                   disabled={discountType === "none"}
                   value={discountType === "none" ? 0 : discountValue}
-                  onChange={(e) => setDiscountValue(Number(e.target.value))}
+                  onChange={(e) => setDiscountValue(Number(e.target.value) || 0)}
                   className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm disabled:bg-slate-100"
                 />
               </div>
@@ -387,51 +437,25 @@ function ProductFormInner({
                 )}
               </div>
               {discountType !== "none" && mrp > sellingPrice && (
-                <span className="text-xs text-slate-500 line-through tabular-nums">
-                  Original: ৳{mrp.toLocaleString()}
-                </span>
+                <span className="text-xs text-slate-500 line-through tabular-nums">Original: ৳{mrp.toLocaleString()}</span>
               )}
             </div>
           </div>
 
           <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
-            <SpecTableBuilder
-              title="বিস্তারিত স্পেসিফিকেশন"
-              addButtonLabel="Add Specification"
-              pairs={specPairs}
-              onChange={setSpecPairs}
-            />
+            <SpecTableBuilder title="বিস্তারিত স্পেসিফিকেশন" addButtonLabel="Add Specification" pairs={specPairs} onChange={setSpecPairs} />
           </div>
 
           <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
-            <RichTextEditor
-              label="বৈশিষ্ট্য ও ফিটমেন্ট তথ্য"
-              helperText="Displays under বৈশিষ্ট্য ও ফিটমেন্ট তথ্য on Client details page"
-              value={richContent}
-              onChange={setRichContent}
-            />
+            <RichTextEditor label="বৈশিষ্ট্য ও ফিটমেন্ট তথ্য" helperText="Displays under বৈশিষ্ট্য ও ফিটমেন্ট তথ্য on Client details page" value={richContent} onChange={setRichContent} />
           </div>
         </div>
 
         <div className="lg:col-span-4 space-y-6">
           <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-3">
-            <h3 className="font-heading text-sm font-extrabold uppercase tracking-wider text-[#062A53]">
-              Homepage Placement
-            </h3>
-            <label
-              className={`flex items-start gap-2.5 p-3.5 rounded-[4px] border cursor-pointer ${
-                featured
-                  ? "bg-amber-50 border-amber-300 text-[#062A53]"
-                  : "bg-[#F5F7FA] border-[#DCE3EC] text-slate-600"
-              }`}
-            >
-              <input
-                type="checkbox"
-                checked={featured}
-                disabled={!featured && maxFeaturedReached}
-                onChange={(e) => setFeatured(e.target.checked)}
-                className="w-4 h-4 accent-[#0054A6] mt-0.5"
-              />
+            <h3 className="font-heading text-sm font-extrabold uppercase tracking-wider text-[#062A53]">Homepage Placement</h3>
+            <label className={`flex items-start gap-2.5 p-3.5 rounded-[4px] border cursor-pointer ${featured ? "bg-amber-50 border-amber-300 text-[#062A53]" : "bg-[#F5F7FA] border-[#DCE3EC] text-slate-600"}`}>
+              <input type="checkbox" checked={featured} disabled={!featured && maxFeaturedReached} onChange={(e) => setFeatured(e.target.checked)} className="w-4 h-4 accent-[#0054A6] mt-0.5" />
               <div className="text-xs space-y-1">
                 <p className="font-bold flex items-center gap-1.5">
                   <Star className="w-3.5 h-3.5 text-amber-500" />
@@ -445,16 +469,7 @@ function ProductFormInner({
           </div>
 
           <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
-            <MultiImageUploader
-              label={`${isAccessory ? "Accessory" : "Car Part"} Gallery & Thumbnail`}
-              folder={mode}
-              images={images}
-              thumbnail={thumbnail}
-              onChange={(nextImgs, nextThumb) => {
-                setImages(nextImgs);
-                setThumbnail(nextThumb);
-              }}
-            />
+            <MultiImageUploader label={`${isAccessory ? "Accessory" : "Car Part"} Gallery & Thumbnail`} folder={mode} images={images} thumbnail={thumbnail} onChange={(nextImgs, nextThumb) => { setImages(nextImgs); setThumbnail(nextThumb); }} />
           </div>
         </div>
       </div>

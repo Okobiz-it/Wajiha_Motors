@@ -1,4 +1,4 @@
-import { ServicesListView } from "@/components/pages/CatalogListViews";
+import { ServicesListView } from "@/components/pages/ServicesListView";
 
 export default function AdminServicesPage() {
   return <ServicesListView />;

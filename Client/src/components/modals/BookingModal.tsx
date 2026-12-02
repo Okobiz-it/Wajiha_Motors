@@ -234,7 +234,7 @@ export function BookingModal() {
                   type="tel"
                   required
                   autoComplete="tel"
-                  placeholder="01715-796781"
+                  placeholder="01974796781"
                   data-error="booking-phone-err"
                   className="w-full px-3.5 py-2.5 rounded-[4px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0B192C]"
                 />
@@ -256,7 +256,7 @@ export function BookingModal() {
                   type="text"
                   required
                   autoComplete="street-address"
-                  placeholder="বাসা নং, রোড নং, এলাকা, ঢাকা"
+                  placeholder="টার্মিনাল রোড, মির্জাপুর, দিনাজপুর"
                   data-error="booking-address-err"
                   className="w-full px-3.5 py-2.5 rounded-[4px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0B192C]"
                 />

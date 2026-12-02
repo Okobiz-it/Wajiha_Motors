@@ -1,38 +1,80 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import type { AdminBrand } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
 import { ModalWrapper } from "../modals/ModalWrapper";
 import { deleteUploadedMedia, SingleImageUploader } from "../ui/ImageUploader";
 
-export function BrandsView() {
+interface BrandsViewProps {
+  mode?: "homepage" | "parts" | "accessories";
+  backHref?: string;
+  backLabel?: string;
+}
+
+export function BrandsView({
+  mode = "homepage",
+  backHref,
+  backLabel,
+}: BrandsViewProps) {
   const { db, persistDb } = useAdminDb();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminBrand | null>(null);
 
   if (!db) return null;
 
+  const filteredBrands = db.brands.filter((b) => {
+    if (mode === "parts") {
+      return b.type === "Parts" || b.type === "Vehicles & Parts" || b.type === "All";
+    }
+    if (mode === "accessories") {
+      return b.type === "Accessories" || b.type === "All";
+    }
+    return b.type === "Vehicles" || b.type === "Vehicles & Parts" || b.type === "All";
+  });
+
+  const heading =
+    mode === "parts"
+      ? "Car Parts Brands"
+      : mode === "accessories"
+        ? "Car Accessories Brands"
+        : "Popular Brands (Homepage Showcase & Vehicles)";
+
+  const description =
+    mode === "parts"
+      ? "Create, edit, or delete brands available for Car Parts & Client /parts filters."
+      : mode === "accessories"
+        ? "Create, edit, or delete brands available for Car Accessories & Client /accessories filters."
+        : "Upload brand logo + brand name to display in Homepage “জনপ্রিয় ব্র্যান্ডসমূহ” and Vehicle selectors.";
+
   const handleDelete = async (brand: AdminBrand) => {
-    await persistDb(
+    const ok = await persistDb(
       { ...db, brands: db.brands.filter((x) => x.id !== brand.id) },
       `Brand "${brand.name}" removed.`
     );
-    if (brand.logo) await deleteUploadedMedia(brand.logo);
+    if (ok && brand.logo) await deleteUploadedMedia(brand.logo);
   };
 
   return (
     <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="space-y-1">
+          {backHref && backLabel && (
+            <Link
+              href={backHref}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0054A6] hover:text-[#D91E2A]"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>{backLabel}</span>
+            </Link>
+          )}
           <h2 className="font-heading text-xl font-extrabold uppercase text-[#062A53]">
-            Automotive &amp; Parts Brands
+            {heading}
           </h2>
-          <p className="text-xs text-slate-500">
-            Upload brand logo + brand name to display in Homepage &ldquo;জনপ্রিয় ব্র্যান্ডসমূহ&rdquo; and selectors.
-          </p>
+          <p className="text-xs text-slate-500">{description}</p>
         </div>
         <button
           type="button"
@@ -48,7 +90,7 @@ export function BrandsView() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {db.brands.map((brand) => (
+        {filteredBrands.map((brand) => (
           <div
             key={brand.id}
             className="p-4 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] flex items-center justify-between gap-3"
@@ -108,6 +150,7 @@ export function BrandsView() {
 
       {modalOpen && (
         <BrandFormModal
+          mode={mode}
           initial={editing}
           onClose={() => setModalOpen(false)}
           onSave={async (saved) => {
@@ -115,11 +158,11 @@ export function BrandsView() {
             const nextBrands = exists
               ? db.brands.map((b) => (b.id === saved.id ? saved : b))
               : [saved, ...db.brands];
-            await persistDb(
+            const ok = await persistDb(
               { ...db, brands: nextBrands },
               exists ? `Brand "${saved.name}" updated.` : `Brand "${saved.name}" added.`
             );
-            setModalOpen(false);
+            if (ok) setModalOpen(false);
           }}
         />
       )}
@@ -128,19 +171,23 @@ export function BrandsView() {
 }
 
 function BrandFormModal({
+  mode,
   initial,
   onSave,
   onClose,
 }: {
+  mode: "homepage" | "parts" | "accessories";
   initial: AdminBrand | null;
-  onSave: (brand: AdminBrand) => void;
+  onSave: (brand: AdminBrand) => void | Promise<void>;
   onClose: () => void;
 }) {
+  const defaultType: AdminBrand["type"] =
+    mode === "parts" ? "Parts" : mode === "accessories" ? "Accessories" : "Vehicles & Parts";
   const [name, setName] = useState(initial?.name || "");
   const [country, setCountry] = useState(initial?.country || "Japan");
-  const [type, setType] = useState<AdminBrand["type"]>(initial?.type || "Vehicles & Parts");
+  const [type, setType] = useState<AdminBrand["type"]>(initial?.type || defaultType);
   const [logo, setLogo] = useState(initial?.logo || "");
-  const [showOnHome, setShowOnHome] = useState(initial?.showOnHome ?? true);
+  const [showOnHome, setShowOnHome] = useState(initial?.showOnHome ?? mode === "homepage");
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();

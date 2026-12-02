@@ -17,13 +17,13 @@ const DEFAULT_BODY_TYPES = [
 function normalizeDb(raw: Partial<AdminDatabase>): AdminDatabase {
   const siteSettings = raw.siteSettings || {
     brandName: "WAJIAH MOTORS",
-    tagline: "Bangladesh Auto Hub",
-    hotline: "০১৭১৫-৭৯৬৭৮১",
-    phone: "+880 1715-796781",
-    email: "support@wajiahmotors.com",
-    address: "ওয়াজিহা মোটরস সেন্টার, ৯৭ শহীদ তাজউদ্দীন আহমদ সরণি, তেজগাঁও শিল্প এলাকা, ঢাকা ১২০৮",
-    bkashMerchant: "01715-796781",
-    nagadMerchant: "01715-796781",
+    tagline: "Dinajpur Trusted Auto Hub",
+    hotline: "০১৯৭৪-৭৯৬৭৮১ / ০১৭১৫-৭৯৬৭৮১",
+    phone: "01974796781 / 01715796781",
+    email: "hossenrafaet@gmail.com, m.rafaeth@yahoo.com",
+    address: "সরকারি কলেজ মোড়, টার্মিনাল রোড, মির্জাপুর, দিনাজপুর",
+    bkashMerchant: "01974796781",
+    nagadMerchant: "01715796781",
     insideDhakaFee: 60,
     outsideDhakaFee: 120,
   };
@@ -115,6 +115,12 @@ function normalizeDb(raw: Partial<AdminDatabase>): AdminDatabase {
     }),
     testimonials: raw.testimonials || [],
     engineers: raw.engineers || [],
+    gallery: (raw.gallery || []).map((g, idx) => ({
+      ...g,
+      order: g.order ?? idx + 1,
+      description: g.description || "",
+      active: g.active ?? true,
+    })),
     inquiries: raw.inquiries || [],
     orders: (raw.orders || []).map((ord) => {
       const s = String(ord.status || "PENDING");

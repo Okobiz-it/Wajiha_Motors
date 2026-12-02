@@ -36,10 +36,10 @@ export function OverviewView() {
             + Add Auto Part
           </Link>
           <Link
-            href="/categories"
+            href="/hero-slides"
             className="px-4 py-2 rounded-[4px] bg-white/15 hover:bg-white/25 text-white font-heading font-bold text-xs uppercase tracking-wider"
           >
-            Manage Categories
+            Hero Slides &amp; Brands
           </Link>
         </div>
       </div>
@@ -50,7 +50,7 @@ export function OverviewView() {
           { label: "Car Parts", value: db.parts.length, Icon: Cog, color: "bg-indigo-50 text-indigo-600", href: "/parts" },
           { label: "Accessories", value: db.accessories.length, Icon: Package, color: "bg-cyan-50 text-cyan-700", href: "/accessories" },
           { label: "Services", value: db.services.length, Icon: Wrench, color: "bg-emerald-50 text-emerald-600", href: "/services" },
-          { label: "Brands", value: db.brands.length, Icon: Award, color: "bg-purple-50 text-purple-600", href: "/brands" },
+          { label: "Brands", value: db.brands.length, Icon: Award, color: "bg-purple-50 text-purple-600", href: "/hero-slides" },
           { label: "Inquiries", value: db.inquiries.length, Icon: MessageSquare, color: "bg-red-50 text-[#D91E2A]", href: "/inquiries" },
         ].map(({ label, value, Icon, color, href }) => (
           <Link

@@ -32,7 +32,7 @@ const TOOLBAR_TOOLS = [
 ] as const;
 
 /**
- * Clean, modern WYSIWYG rich text editor with formatting toolbar.
+ * Clean WYSIWYG rich text editor that initializes cleanly without cursor jumps while typing.
  */
 export function RichTextEditor({
   label,
@@ -42,13 +42,13 @@ export function RichTextEditor({
   placeholder = "Write formatted specifications, terms, or highlights here...",
 }: RichTextEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
+  const initializedRef = useRef(false);
 
   useEffect(() => {
     const el = editorRef.current;
-    if (!el) return;
-    if (el.innerHTML !== value) {
-      el.innerHTML = value || "";
-    }
+    if (!el || initializedRef.current) return;
+    el.innerHTML = value || "";
+    initializedRef.current = true;
   }, [value]);
 
   const exec = (command: string, arg?: string) => {

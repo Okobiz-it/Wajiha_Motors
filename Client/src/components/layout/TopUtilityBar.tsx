@@ -9,24 +9,36 @@ export function TopUtilityBar() {
   return (
     <div className="bg-[#0B192C] text-slate-200 border-b border-white/10 text-xs sm:text-sm">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 h-10 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-4 sm:gap-6">
+        <div className="flex items-center gap-3 sm:gap-5 overflow-hidden">
           <a
-            href="tel:+11234567890"
-            className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+            href="tel:+8801974796781"
+            className="inline-flex items-center gap-1.5 hover:text-white transition-colors shrink-0"
           >
             <Phone className="w-3.5 h-3.5 text-[#D91E2A]" aria-hidden="true" />
-            <span>+1 123-456-7890</span>
+            <span>01974796781</span>
           </a>
           <a
-            href="mailto:support@wajiahmotors.com"
-            className="hidden sm:inline-flex items-center gap-1.5 hover:text-white transition-colors"
+            href="tel:+8801715796781"
+            className="hidden sm:inline-flex items-center gap-1.5 hover:text-white transition-colors shrink-0"
+          >
+            <span>/ 01715796781</span>
+          </a>
+          <a
+            href="mailto:hossenrafaet@gmail.com"
+            className="hidden md:inline-flex items-center gap-1.5 hover:text-white transition-colors shrink-0"
           >
             <Mail className="w-3.5 h-3.5 text-[#D91E2A]" aria-hidden="true" />
-            <span>support@wajiahmotors.com</span>
+            <span>hossenrafaet@gmail.com</span>
           </a>
-          <span className="hidden md:inline-flex items-center gap-1.5 text-slate-400">
+          <a
+            href="mailto:m.rafaeth@yahoo.com"
+            className="hidden lg:inline-flex items-center gap-1.5 hover:text-white transition-colors shrink-0"
+          >
+            <span>m.rafaeth@yahoo.com</span>
+          </a>
+          <span className="hidden xl:inline-flex items-center gap-1.5 text-slate-400 shrink-0">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-            <span>24+ Years Certified Auto Excellence</span>
+            <span>দিনাজপুরে ২৪+ বছরের নির্ভরযোগ্য অটো সেবা</span>
           </span>
         </div>
 

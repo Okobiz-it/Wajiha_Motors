@@ -5,23 +5,20 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  Award,
+  Camera,
   Car,
   CheckCircle2,
   ChevronLeft,
   ChevronsRight,
   Cog,
   ExternalLink,
-  FolderTree,
   Images,
-  Layers,
   LayoutDashboard,
   LogOut,
   Menu,
   MessageSquare,
   Package,
   Quote,
-  Settings,
   ShoppingBag,
   Users,
   Wrench,
@@ -31,19 +28,16 @@ import { useAdminDb } from "@/context/AdminDbContext";
 
 const NAV_ITEMS = [
   { href: "/", label: "Overview", Icon: LayoutDashboard },
-  { href: "/hero-slides", label: "Hero Slides", Icon: Images },
-  { href: "/brands", label: "Brands", Icon: Award },
-  { href: "/body-types", label: "Body Types", Icon: Layers },
-  { href: "/categories", label: "Categories", Icon: FolderTree },
+  { href: "/hero-slides", label: "Hero Slides & Brands", Icon: Images },
   { href: "/cars", label: "Vehicles (Cars)", Icon: Car },
   { href: "/parts", label: "Car Parts", Icon: Cog },
   { href: "/accessories", label: "Car Accessories", Icon: Package },
   { href: "/services", label: "Auto Services", Icon: Wrench },
+  { href: "/gallery", label: "Gallery", Icon: Camera },
   { href: "/testimonials", label: "Customer Reviews", Icon: Quote },
   { href: "/engineers", label: "Lead Engineers", Icon: Users },
   { href: "/inquiries", label: "Bookings & Messages", Icon: MessageSquare },
   { href: "/orders", label: "Orders", Icon: ShoppingBag },
-  { href: "/settings", label: "Site Settings", Icon: Settings },
 ] as const;
 
 export function AdminDashboardLayout({

@@ -43,7 +43,7 @@ export interface AdminCar {
   year: number;
   make: string;
   model: string;
-  usageType: "Passenger" | "Commercial";
+  usageType: string;
   condition: "New" | "Refurbished";
   vehicleType: string;
   price?: number;
@@ -102,10 +102,10 @@ export interface AdminService {
   name: string;
   subtitle: string;
   category: string;
-  badge: string;
+  badge?: string;
   duration: string;
-  warranty: string;
-  recommendedInterval: string;
+  warranty?: string;
+  recommendedInterval?: string;
   supportedVehicles?: string[];
   images: string[];
   thumbnail: string;
@@ -113,6 +113,15 @@ export interface AdminService {
   specs: Record<string, string>;
   richContent: string;
   featured: boolean;
+  active: boolean;
+}
+
+export interface AdminGalleryItem {
+  id: string;
+  title: string;
+  description: string;
+  image: string;
+  order: number;
   active: boolean;
 }
 
@@ -212,6 +221,7 @@ export interface AdminDatabase {
   services: AdminService[];
   testimonials: AdminTestimonial[];
   engineers: AdminEngineer[];
+  gallery: AdminGalleryItem[];
   inquiries: AdminInquiry[];
   orders: AdminOrder[];
 }

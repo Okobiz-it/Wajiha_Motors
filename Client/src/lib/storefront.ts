@@ -6,6 +6,7 @@ import type {
   Car,
   CarInspectionItem,
   CarPart,
+  GalleryItem,
   PartReview,
   ServiceAddon,
   ServiceReview,
@@ -32,6 +33,7 @@ export interface RawStoreDatabase {
   services?: Array<Record<string, unknown>>;
   testimonials?: Testimonial[];
   engineers?: StoreEngineer[];
+  gallery?: GalleryItem[];
   inquiries?: Array<Record<string, unknown>>;
   orders?: Array<Record<string, unknown>>;
 }
@@ -47,6 +49,7 @@ export interface StorefrontData {
   services: AutoService[];
   testimonials: Testimonial[];
   engineers: StoreEngineer[];
+  gallery: GalleryItem[];
 }
 
 export async function readRawStoreDatabase(): Promise<RawStoreDatabase> {
@@ -283,6 +286,9 @@ export async function getStorefrontData(): Promise<StorefrontData> {
   const services = (db.services || []).filter((s) => s.active !== false).map(mapAdminService);
   const testimonials = (db.testimonials || []).filter((t) => t.active !== false);
   const engineers = (db.engineers || []).filter((e) => e.active !== false);
+  const gallery = (db.gallery || [])
+    .filter((g) => g.active !== false)
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
 
   return {
     heroSlides,
@@ -295,11 +301,12 @@ export async function getStorefrontData(): Promise<StorefrontData> {
     services,
     testimonials,
     engineers,
+    gallery,
   };
 }
 
 export async function getStorefrontDataCached(): Promise<StorefrontData> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife({ revalidate: 5 });
   return getStorefrontData();
 }

@@ -4,15 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Clock,
+  ExternalLink,
   Mail,
   MapPin,
   Phone,
 } from "lucide-react";
-import { useFixTurbo } from "@/context/FixTurboContext";
 
 export function Footer() {
-  const { showToast } = useFixTurbo();
-
   return (
     <footer id="footer" className="bg-[#062A53] text-slate-200 border-t-4 border-[#0054A6]">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16">
@@ -36,52 +34,27 @@ export function Footer() {
               শতভাগ আসল অটো পার্টস এবং দক্ষ ইঞ্জিনিয়ার দ্বারা আধুনিক সার্ভিসিং সেবা।
             </p>
             <div className="flex items-center gap-2.5">
-              {[
-                {
-                  label: "Facebook",
-                  hoverClass: "hover:bg-[#1877F2]",
-                  path: "M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z",
-                },
-                {
-                  label: "Instagram",
-                  hoverClass: "hover:bg-[#E4405F]",
-                  path: "M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z M17.5 6.5h.01 M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z",
-                },
-                {
-                  label: "Twitter",
-                  hoverClass: "hover:bg-[#1DA1F2]",
-                  path: "M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z",
-                },
-                {
-                  label: "YouTube",
-                  hoverClass: "hover:bg-[#FF0000]",
-                  path: "M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z M9.75 15.02V8.48l5.75 3.27-5.75 3.27z",
-                },
-              ].map(({ label, hoverClass, path }) => (
-                <a
-                  key={label}
-                  href="#footer"
-                  aria-label={label}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    showToast(`ওয়াজিহা মোটরস-এর ${label} পেজে যুক্ত থাকুন`, "info");
-                  }}
-                  className={`w-9 h-9 rounded-[4px] bg-[#0B3B75] ${hoverClass} text-white flex items-center justify-center transition-colors`}
+              <a
+                href="https://www.facebook.com/share/1KGChD6dNy/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="ওয়াজিহা মোটরস Facebook পেজ"
+                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[4px] bg-[#1877F2] hover:bg-[#166FE5] text-white text-xs font-bold transition-colors"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-4 h-4 shrink-0"
+                  aria-hidden="true"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="w-4 h-4"
-                    aria-hidden="true"
-                  >
-                    <path d={path} />
-                  </svg>
-                </a>
-              ))}
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                </svg>
+                <span>Facebook পেজ</span>
+              </a>
             </div>
           </div>
 
@@ -114,26 +87,38 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 3: Dhaka Showroom & Hotline */}
+          {/* Column 3: Showroom & Hotline */}
           <div>
             <h3 className="font-heading text-base font-bold tracking-wide text-white mb-4 border-b border-white/15 pb-2">
-              ঢাকা শোরুম ও হটলাইন
+              শোরুম ও হটলাইন
             </h3>
             <ul className="space-y-3 text-sm text-slate-200">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#D91E2A] shrink-0 mt-0.5" aria-hidden="true" />
-                <span>ওয়াজিহা মোটরস সেন্টার, ৯৭ শহীদ তাজউদ্দীন আহমদ সরণি, তেজগাঁও শিল্প এলাকা, ঢাকা ১২০৮</span>
+                <span>সরকারি কলেজ মোড়, টার্মিনাল রোড, মির্জাপুর, দিনাজপুর</span>
+              </li>
+              <li>
+                <a href="tel:+8801974796781" className="flex items-center gap-2.5 hover:text-white">
+                  <Phone className="w-4 h-4 text-[#D91E2A] shrink-0" aria-hidden="true" />
+                  <span>ওয়াজিহা মোটরস: 01974796781</span>
+                </a>
               </li>
               <li>
                 <a href="tel:+8801715796781" className="flex items-center gap-2.5 hover:text-white">
                   <Phone className="w-4 h-4 text-[#D91E2A] shrink-0" aria-hidden="true" />
-                  <span>হটলাইন: ০১৭১৫-৭৯৬৭৮১</span>
+                  <span>ব্যক্তিগত: 01715796781</span>
                 </a>
               </li>
               <li>
-                <a href="mailto:support@wajiahmotors.com" className="flex items-center gap-2.5 hover:text-white">
+                <a href="mailto:hossenrafaet@gmail.com" className="flex items-center gap-2.5 hover:text-white">
                   <Mail className="w-4 h-4 text-[#D91E2A] shrink-0" aria-hidden="true" />
-                  <span>support@wajiahmotors.com</span>
+                  <span>hossenrafaet@gmail.com</span>
+                </a>
+              </li>
+              <li>
+                <a href="mailto:m.rafaeth@yahoo.com" className="flex items-center gap-2.5 hover:text-white">
+                  <Mail className="w-4 h-4 text-[#D91E2A] shrink-0" aria-hidden="true" />
+                  <span>m.rafaeth@yahoo.com</span>
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
@@ -148,15 +133,24 @@ export function Footer() {
             <h3 className="font-heading text-base font-bold tracking-wide text-white mb-4 border-b border-white/15 pb-2">
               লোকেশন ম্যাপ
             </h3>
-            <div className="rounded-[4px] overflow-hidden border border-white/20 bg-[#0B3B75] shadow-xs">
+            <div className="rounded-[4px] overflow-hidden border border-white/20 bg-[#0B3B75] shadow-xs space-y-0">
               <iframe
-                title="ওয়াজিহা মোটরস লোকেশন ম্যাপ"
-                src="https://maps.google.com/maps?q=23.7928448,90.3643136&z=14&output=embed"
+                title="ওয়াজিহা মোটরস লোকেশন ম্যাপ — মির্জাপুর, দিনাজপুর"
+                src="https://maps.google.com/maps?q=Government+College+Mor,+Terminal+Road,+Mirzapur,+Dinajpur&z=15&output=embed"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="w-full h-44 border-0"
+                className="w-full h-40 border-0"
                 allowFullScreen
               />
+              <a
+                href="https://maps.app.goo.gl/Zv8yZNYNpN17maYCA"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-1.5 py-2 px-3 bg-[#0B3B75] hover:bg-[#0054A6] text-xs font-bold text-white transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-[#D91E2A]" aria-hidden="true" />
+                <span>গুগল ম্যাপে ডিরেকশন দেখুন</span>
+              </a>
             </div>
           </div>
         </div>

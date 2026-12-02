@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Cog,
   ShieldCheck,
-  User,
   Wrench,
 } from "lucide-react";
 import { OilBottleIcon } from "@/components/icons/OilBottleIcon";
@@ -331,8 +330,14 @@ async function EngineersGrid() {
           key={eng.id}
           className="rounded-[4px] border border-[#DCE3EC] hover:border-[#0054A6] bg-white p-6 space-y-3 shadow-2xs transition-colors"
         >
-          <div className="w-12 h-12 rounded-[4px] bg-[#0054A6] text-white flex items-center justify-center">
-            <User className="w-6 h-6 text-white" aria-hidden="true" />
+          <div className="w-12 h-12 rounded-[4px] bg-[#0054A6] text-white flex items-center justify-center p-2">
+            <Image
+              src="/images/engineer-icon.png"
+              alt=""
+              width={32}
+              height={32}
+              className="w-8 h-8 object-contain"
+            />
           </div>
           <div>
             <h3 className="font-heading text-lg font-extrabold text-[#0B192C]">

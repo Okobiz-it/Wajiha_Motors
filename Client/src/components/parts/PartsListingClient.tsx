@@ -307,7 +307,7 @@ function PartsListingInner({
 
               <div className="flex items-center gap-2">
                 <label htmlFor="parts-sort" className="text-xs font-bold text-slate-500">
-                  ক্রম:
+                  বাছাই করুন:
                 </label>
                 <CustomSelect
                   id="parts-sort"
@@ -315,10 +315,10 @@ function PartsListingInner({
                   onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
                   className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0B192C] min-w-[160px]"
                 >
-                  <option value="featured">জনপ্রিয় আগে</option>
-                  <option value="price-asc">কম দাম থেকে বেশি</option>
-                  <option value="price-desc">বেশি দাম থেকে কম</option>
-                  <option value="rating">সেরা রেটিং আগে</option>
+                  <option value="featured">সবচেয়ে জনপ্রিয়</option>
+                  <option value="price-asc">দাম: কম থেকে বেশি</option>
+                  <option value="price-desc">দাম: বেশি থেকে কম</option>
+                  <option value="rating">সর্বোচ্চ রেটিং</option>
                 </CustomSelect>
               </div>
             </div>

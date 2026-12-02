@@ -218,7 +218,7 @@ export function CarDetailsClient({ car, relatedCars }: CarDetailsClientProps) {
             <div className="space-y-1.5 text-xs text-slate-600">
               <h3 className="font-bold text-sm text-[#062A53]">শর্তাবলি ও তথ্যাবলি:</h3>
               <ol className="list-decimal list-inside space-y-1">
-                <li>তেজগাঁও, ঢাকার শোরুমে সরাসরি গাড়ি পরিদর্শন ও টেস্ট ড্রাইভের সুবিধা রয়েছে।</li>
+                <li>সরকারি কলেজ মোড়, টার্মিনাল রোড, মির্জাপুর, দিনাজপুর শোরুমে সরাসরি গাড়ি পরিদর্শন ও টেস্ট ড্রাইভের সুবিধা রয়েছে।</li>
                 <li>সকল গাড়ির কাগজপত্র, বিআরটিএ রেজিস্ট্রেশন ও মালিকানা সংক্রান্ত ডকুমেন্ট যাচাইকৃত।</li>
                 <li>আবেদন সাপেক্ষে ব্যাংক লোন ও কর্পোরেট ফ্লিট সুবিধা পাওয়া যাবে।</li>
               </ol>
@@ -245,11 +245,11 @@ export function CarDetailsClient({ car, relatedCars }: CarDetailsClientProps) {
             </button>
 
             <a
-              href="tel:+8801715796781"
+              href="tel:+8801974796781"
               className="h-11 px-5 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] hover:border-[#0054A6] text-[#062A53] font-heading font-bold text-xs sm:text-sm tracking-wide inline-flex items-center gap-2 transition-colors"
             >
               <PhoneCall className="w-4 h-4 text-[#D91E2A]" aria-hidden="true" />
-              <span>মূল্য জানতে কল করুন: ০১৭১৫-৭৯৬৭৮১</span>
+              <span>মূল্য জানতে কল করুন: 01974796781</span>
             </a>
           </div>
         </div>

@@ -1,12 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import type { AdminBodyType } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
 import { ModalWrapper } from "../modals/ModalWrapper";
 
-export function BodyTypesView() {
+export function BodyTypesView({
+  backHref = "/cars",
+  backLabel = "Back to Vehicles (Cars)",
+}: {
+  backHref?: string;
+  backLabel?: string;
+}) {
   const { db, persistDb } = useAdminDb();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminBodyType | null>(null);
@@ -16,7 +23,14 @@ export function BodyTypesView() {
   return (
     <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-5 max-w-4xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="space-y-1">
+          <Link
+            href={backHref}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0054A6] hover:text-[#D91E2A]"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>{backLabel}</span>
+          </Link>
           <h2 className="font-heading text-xl font-extrabold uppercase text-[#062A53]">
             Vehicle Body Types
           </h2>

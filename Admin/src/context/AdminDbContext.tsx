@@ -9,7 +9,7 @@ interface AdminDbContextValue {
   loading: boolean;
   toast: string | null;
   setDb: (next: AdminDatabase) => void;
-  persistDb: (next: AdminDatabase, message: string) => Promise<void>;
+  persistDb: (next: AdminDatabase, message: string) => Promise<boolean>;
   notify: (message: string) => void;
 }
 
@@ -23,11 +23,11 @@ export function AdminDbProvider({ children }: { children: React.ReactNode }) {
 
   const notify = useCallback((message: string) => {
     setToast(message);
-    setTimeout(() => setToast(null), 3200);
+    setTimeout(() => setToast(null), 3500);
   }, []);
 
   useEffect(() => {
-    fetch("/api/db")
+    fetch("/api/db", { cache: "no-store" })
       .then((res) => {
         if (res.status === 401) {
           router.push("/login");
@@ -47,8 +47,7 @@ export function AdminDbProvider({ children }: { children: React.ReactNode }) {
   }, [notify, router]);
 
   const persistDb = useCallback(
-    async (next: AdminDatabase, message: string) => {
-      setDb(next);
+    async (next: AdminDatabase, message: string): Promise<boolean> => {
       try {
         const res = await fetch("/api/db", {
           method: "PUT",
@@ -57,15 +56,20 @@ export function AdminDbProvider({ children }: { children: React.ReactNode }) {
         });
         if (res.status === 401) {
           router.push("/login");
-          return;
+          return false;
         }
+        const payload = (await res.json().catch(() => ({}))) as { error?: string; db?: AdminDatabase };
         if (!res.ok) {
-          notify("Failed to save changes.");
-          return;
+          notify(payload.error || "Failed to save changes.");
+          return false;
         }
+        setDb(payload.db || next);
+        router.refresh();
         notify(message);
+        return true;
       } catch {
         notify("Network error while saving changes.");
+        return false;
       }
     },
     [notify, router]

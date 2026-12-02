@@ -18,6 +18,7 @@ async function CarsListingLoader() {
       cars={storefront.cars}
       brands={storefront.brands}
       bodyTypes={storefront.bodyTypes}
+      categories={storefront.categories}
     />
   );
 }

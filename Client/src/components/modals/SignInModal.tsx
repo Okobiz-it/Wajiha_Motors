@@ -71,7 +71,7 @@ export function SignInModal() {
             autoComplete="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="01715-796781"
+            placeholder="01974796781"
             data-error="signin-phone-err"
             className="w-full px-3.5 py-2.5 rounded-lg border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0B192C]"
           />

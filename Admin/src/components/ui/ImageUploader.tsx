@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { ChangeEvent, useState } from "react";
-import { ImagePlus, Loader2, Star, Trash2 } from "lucide-react";
+import { AlertCircle, ImagePlus, Loader2, Star, Trash2 } from "lucide-react";
 
 async function uploadToServer(file: File, folder: string, maxWidth: number): Promise<string> {
   const fd = new FormData();
@@ -10,8 +10,10 @@ async function uploadToServer(file: File, folder: string, maxWidth: number): Pro
   fd.append("folder", folder);
   fd.append("maxWidth", String(maxWidth));
   const res = await fetch("/api/upload", { method: "POST", body: fd });
-  if (!res.ok) throw new Error("Upload failed");
-  const data = (await res.json()) as { url: string };
+  const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+  if (!res.ok || !data.url) {
+    throw new Error(data.error || "Image upload failed");
+  }
   return data.url;
 }
 
@@ -37,9 +39,6 @@ interface SingleImageUploaderProps {
   aspectClass?: string;
 }
 
-/**
- * Single-image Sharp+Cloudinary uploader with ratio guidance & delete sync.
- */
 export function SingleImageUploader({
   label,
   ratioHint,
@@ -54,11 +53,13 @@ export function SingleImageUploader({
   const hint = ratioHint || helperText;
   const aspect = previewAspect || aspectClass || "aspect-[16/5]";
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
+    setUploadError(null);
     try {
       const previous = value;
       const url = await uploadToServer(file, folder, maxWidth);
@@ -66,6 +67,8 @@ export function SingleImageUploader({
       if (previous && previous !== url) {
         await deleteUploadedMedia(previous);
       }
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploading(false);
       e.target.value = "";
@@ -123,6 +126,13 @@ export function SingleImageUploader({
           <input type="file" accept="image/*" onChange={handleFile} className="hidden" disabled={uploading} />
         </label>
       )}
+
+      {uploadError && (
+        <p className="text-xs font-bold text-[#D91E2A] flex items-center gap-1">
+          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+          <span>{uploadError}</span>
+        </p>
+      )}
     </div>
   );
 }
@@ -135,10 +145,6 @@ interface MultiImageUploaderProps {
   onChange: (images: string[], thumbnail: string) => void;
 }
 
-/**
- * Multi-image gallery uploader with Card Thumbnail selection (first image by default)
- * and automatic Cloudinary/local deletion when removing an image.
- */
 export function MultiImageUploader({
   label = "Product Gallery Images (Select Card Thumbnail)",
   folder,
@@ -147,11 +153,13 @@ export function MultiImageUploader({
   onChange,
 }: MultiImageUploaderProps) {
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const handleFiles = async (e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
     setUploading(true);
+    setUploadError(null);
     try {
       const uploadedUrls: string[] = [];
       for (const file of files) {
@@ -161,6 +169,8 @@ export function MultiImageUploader({
       const nextImages = [...images, ...uploadedUrls];
       const nextThumb = thumbnail || nextImages[0] || "";
       onChange(nextImages, nextThumb);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Image upload failed");
     } finally {
       setUploading(false);
       e.target.value = "";
@@ -176,16 +186,14 @@ export function MultiImageUploader({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-bold uppercase text-slate-500">
-          {label}
-        </span>
-        <span className="text-[11px] text-slate-500">
-          Click <strong className="text-[#0054A6]">Thumbnail</strong> to choose the card cover (1st image by default)
+      <div className="space-y-0.5">
+        <span className="block text-xs font-bold uppercase text-slate-500">{label}</span>
+        <span className="block text-[11px] text-slate-500">
+          Click <strong className="text-[#0054A6]">Set Thumb</strong> to choose card cover (1st image by default)
         </span>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-3">
         {images.map((url, idx) => {
           const isThumb = (thumbnail || images[0]) === url;
           return (
@@ -199,7 +207,7 @@ export function MultiImageUploader({
                 <Image src={url} alt={`Gallery ${idx + 1}`} fill sizes="200px" className="object-cover" />
                 {isThumb && (
                   <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-[4px] bg-[#0054A6] text-white text-[10px] font-bold">
-                    Thumbnail
+                    Thumb
                   </span>
                 )}
               </div>
@@ -207,20 +215,20 @@ export function MultiImageUploader({
                 <button
                   type="button"
                   onClick={() => onChange(images, url)}
-                  className={`flex-1 inline-flex items-center justify-center gap-1 py-1 rounded-[4px] text-[10px] font-bold cursor-pointer ${
+                  className={`flex-1 inline-flex items-center justify-center gap-1 py-1 px-1.5 rounded-[4px] text-[11px] font-bold cursor-pointer ${
                     isThumb
                       ? "bg-[#0054A6]/10 text-[#0054A6]"
                       : "text-slate-600 hover:bg-[#F5F7FA]"
                   }`}
                 >
-                  <Star className={`w-3 h-3 ${isThumb ? "fill-current" : ""}`} />
-                  <span>{isThumb ? "Cover" : "Set Thumb"}</span>
+                  <Star className={`w-3 h-3 shrink-0 ${isThumb ? "fill-current" : ""}`} />
+                  <span className="truncate">{isThumb ? "Cover" : "Set Thumb"}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleRemove(url)}
                   aria-label="Remove image"
-                  className="p-1 rounded-[4px] text-[#D91E2A] hover:bg-red-50 cursor-pointer"
+                  className="p-1 rounded-[4px] text-[#D91E2A] hover:bg-red-50 cursor-pointer shrink-0"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -248,6 +256,13 @@ export function MultiImageUploader({
           />
         </label>
       </div>
+
+      {uploadError && (
+        <p className="text-xs font-bold text-[#D91E2A] flex items-center gap-1">
+          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+          <span>{uploadError}</span>
+        </p>
+      )}
     </div>
   );
 }

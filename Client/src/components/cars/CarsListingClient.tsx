@@ -11,16 +11,16 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import type { Car, CarCondition, StoreBodyType, StoreBrand, VehicleType } from "@/data/types";
+import type { Car, CarCondition, StoreBodyType, StoreBrand, StoreCategory, VehicleType } from "@/data/types";
 import { CarCard } from "@/components/cards/CarCard";
 import { useFixTurbo } from "@/context/FixTurboContext";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 
-const CAR_USAGE_TYPES = [
-  { id: "Passenger", label: "প্যাসেঞ্জার (Passenger)" },
-  { id: "Commercial", label: "কমার্শিয়াল (Commercial)" },
-] as const;
-type CarUsageType = (typeof CAR_USAGE_TYPES)[number]["id"];
+const USAGE_LABELS: Record<string, string> = {
+  Passenger: "প্যাসেঞ্জার (Passenger)",
+  Commercial: "কমার্শিয়াল (Commercial)",
+};
+type CarUsageType = string;
 
 const CONDITIONS: CarCondition[] = ["New", "Refurbished"];
 const PAGE_SIZE = 9;
@@ -29,6 +29,7 @@ interface CarsListingClientProps {
   cars?: Car[];
   brands?: StoreBrand[];
   bodyTypes?: StoreBodyType[];
+  categories?: StoreCategory[];
 }
 
 export function CarsListingClient(props: CarsListingClientProps) {
@@ -40,10 +41,20 @@ function CarsListingInner({
   cars = [],
   brands = [],
   bodyTypes = [],
+  categories = [],
 }: CarsListingClientProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { openBookingModal } = useFixTurbo();
+
+  const usageTypeList = useMemo(() => {
+    const fromAdmin = categories
+      .filter((c) => c.active && c.vertical === "Cars")
+      .map((c) => c.name);
+    const fromCars = cars.map((c) => c.usageType || (c.vehicleType === "Truck" ? "Commercial" : "Passenger"));
+    const merged = Array.from(new Set([...fromAdmin, ...fromCars].filter(Boolean)));
+    return merged.length > 0 ? merged : ["Passenger", "Commercial"];
+  }, [categories, cars]);
 
   const brandList = useMemo(() => {
     const fromBrands = brands
@@ -59,8 +70,10 @@ function CarsListingInner({
 
   const [selectedUsageTypes, setSelectedUsageTypes] = useState<CarUsageType[]>(() => {
     const u = searchParams.get("usage");
-    if (u?.toLowerCase() === "commercial") return ["Commercial"];
-    if (u?.toLowerCase() === "passenger") return ["Passenger"];
+    if (u) {
+      const matched = usageTypeList.find((x) => x.toLowerCase() === u.toLowerCase());
+      return [matched || u];
+    }
     const t = searchParams.get("type");
     if (t?.toLowerCase() === "truck") return ["Commercial"];
     if (t) return ["Passenger"];
@@ -108,7 +121,7 @@ function CarsListingInner({
       if (selectedUsageTypes.length > 0) {
         const usage: CarUsageType =
           car.usageType || (car.vehicleType === "Truck" ? "Commercial" : "Passenger");
-        if (!selectedUsageTypes.includes(usage)) return false;
+        if (!selectedUsageTypes.some((u) => u.toLowerCase() === usage.toLowerCase())) return false;
       }
       if (
         selectedConditions.length > 0 &&
@@ -194,21 +207,19 @@ function CarsListingInner({
         </button>
       </div>
 
-      {/* 1. Car Usage Type: Passenger / Commercial */}
+      {/* 1. Car Usage Type */}
       <div>
-        <h3 className="text-xs font-bold tracking-wider text-slate-500 mb-2.5">
-          গাড়ির ধরন
-        </h3>
+        <h3 className="text-xs font-bold tracking-wider text-slate-500 mb-2.5">গাড়ির ধরন</h3>
         <div className="space-y-2">
-          {CAR_USAGE_TYPES.map((u) => (
-            <label key={u.id} className="flex items-center gap-2.5 text-sm text-[#0B192C] cursor-pointer">
+          {usageTypeList.map((u) => (
+            <label key={u} className="flex items-center gap-2.5 text-sm text-[#0B192C] cursor-pointer">
               <input
                 type="checkbox"
-                checked={selectedUsageTypes.includes(u.id)}
-                onChange={() => toggleItem(selectedUsageTypes, u.id, setSelectedUsageTypes)}
+                checked={selectedUsageTypes.includes(u)}
+                onChange={() => toggleItem(selectedUsageTypes, u, setSelectedUsageTypes)}
                 className="w-4 h-4 accent-[#D91E2A] rounded"
               />
-              <span className="font-medium">{u.label}</span>
+              <span className="font-medium">{USAGE_LABELS[u] || u}</span>
             </label>
           ))}
         </div>
@@ -341,7 +352,7 @@ function CarsListingInner({
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-2">
                   <label htmlFor="cars-sort" className="text-xs font-bold text-slate-500">
-                    ক্রম:
+                    বাছাই করুন:
                   </label>
                   <CustomSelect
                     id="cars-sort"
@@ -349,7 +360,7 @@ function CarsListingInner({
                     onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
                     className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A] min-w-[160px]"
                   >
-                    <option value="featured">জনপ্রিয় আগে</option>
+                    <option value="featured">সবচেয়ে জনপ্রিয়</option>
                     <option value="year-desc">নতুন মডেল আগে</option>
                     <option value="mileage-asc">কম মাইলেজ আগে</option>
                   </CustomSelect>
@@ -439,7 +450,6 @@ function CarsListingInner({
               </div>
             )}
 
-            {/* Interactive Pagination */}
             {totalPages > 1 && (
               <nav aria-label="পৃষ্ঠা ন্যাভিগেশন" className="flex items-center justify-center gap-2 pt-4">
                 {Array.from({ length: totalPages }).map((_, idx) => {
@@ -450,11 +460,7 @@ function CarsListingInner({
                       key={pageNum}
                       type="button"
                       onClick={() => setCurrentPage(pageNum)}
-                      className={`w-10 h-10 rounded-lg font-heading font-bold text-sm transition-colors cursor-pointer ${
-                        active
-                          ? "bg-[#D91E2A] text-white shadow-xs"
-                          : "bg-[#F4F6F9] text-[#0B192C] border border-[#E2E8F0] hover:border-[#0B192C]"
-                      }`}
+                      className={`w-10 h-10 rounded-lg font-heading font-bold text-sm transition-colors cursor-pointer ${active ? "bg-[#D91E2A] text-white shadow-xs" : "bg-[#F4F6F9] text-[#0B192C] border border-[#E2E8F0] hover:border-[#0B192C]"}`}
                     >
                       {pageNum}
                     </button>
@@ -474,22 +480,13 @@ function CarsListingInner({
         </div>
       </section>
 
-      {/* 3. Bottom Trade-In Banner */}
       <section className="bg-[#F4F6F9] border-t border-[#E2E8F0] py-10">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
           <div>
-            <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#0B192C]">
-              আপনার পুরনো গাড়ি এক্সচেঞ্জ বা পছন্দের মডেল খুঁজছেন?
-            </h2>
-            <p className="text-sm text-slate-600 mt-1">
-              ওয়াজিহা মোটরস-এর বিশেষজ্ঞ দলের মাধ্যমে আপনার পছন্দের গাড়িটি সহজেই সংগ্রহ করুন।
-            </p>
+            <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#0B192C]">আপনার পুরনো গাড়ি এক্সচেঞ্জ বা পছন্দের মডেল খুঁজছেন?</h2>
+            <p className="text-sm text-slate-600 mt-1">ওয়াজিহা মোটরস-এর বিশেষজ্ঞ দলের মাধ্যমে আপনার পছন্দের গাড়িটি সহজেই সংগ্রহ করুন।</p>
           </div>
-          <button
-            type="button"
-            onClick={() => openBookingModal({ mode: "trade-in" })}
-            className="px-6 py-3 rounded-lg bg-[#D91E2A] hover:bg-[#B91C1C] text-white font-heading font-bold text-sm tracking-wide shadow-sm shrink-0 cursor-pointer transition-colors"
-          >
+          <button type="button" onClick={() => openBookingModal({ mode: "trade-in" })} className="px-6 py-3 rounded-lg bg-[#D91E2A] hover:bg-[#B91C1C] text-white font-heading font-bold text-sm tracking-wide shadow-sm shrink-0 cursor-pointer transition-colors">
             বিশেষজ্ঞদের সাথে যোগাযোগ করুন
           </button>
         </div>

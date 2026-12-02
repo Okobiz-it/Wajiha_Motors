@@ -9,6 +9,7 @@ import {
   CalendarCheck,
   ChevronLeft,
   ChevronRight,
+  Clock,
   PhoneCall,
 } from "lucide-react";
 import type { AutoService } from "@/data/types";
@@ -136,7 +137,18 @@ export function ServiceDetailsClient({
 
       {/* Description, Specifications on Top, Service Scope on Bottom & Buy CTA */}
       <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-14 space-y-8">
-        <div>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center px-3 py-1 rounded-[4px] bg-[#0054A6]/10 text-[#0054A6] text-xs font-bold">
+              {service.category}
+            </span>
+            {service.duration && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[4px] bg-[#F5F7FA] border border-[#DCE3EC] text-[#062A53] text-xs font-bold">
+                <Clock className="w-3.5 h-3.5 text-[#D91E2A]" aria-hidden="true" />
+                <span>সময়কাল: {service.duration}</span>
+              </span>
+            )}
+          </div>
           <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#062A53]">
             {service.name}
           </h1>
@@ -155,10 +167,7 @@ export function ServiceDetailsClient({
                 ? customSpecs
                 : [
                     ["বিভাগ", service.category],
-                    ["প্যাকেজ পরিচিতি", service.badge || "সার্টিফাইড কেয়ার"],
                     ["আনুমানিক সময়", service.duration],
-                    ["প্রস্তাবিত সময়কাল", service.recommendedInterval],
-                    ["সার্ভিস ওয়ারেন্টি", service.warranty],
                     ["টেকনিশিয়ান মানদণ্ড", "ASE সার্টিফাইড মাস্টার ইঞ্জিনিয়ার"],
                   ];
             const mid = Math.ceil(specEntries.length / 2);
@@ -228,11 +237,11 @@ export function ServiceDetailsClient({
           </button>
 
           <a
-            href="tel:+8801715796781"
+            href="tel:+8801974796781"
             className="h-11 px-5 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] hover:border-[#0054A6] text-[#062A53] font-heading font-bold text-xs sm:text-sm tracking-wide inline-flex items-center gap-2 transition-colors"
           >
             <PhoneCall className="w-4 h-4 text-[#D91E2A]" aria-hidden="true" />
-            <span>হটলাইনে কল করুন: ০১৭১৫-৭৯৬৭৮১</span>
+            <span>হটলাইনে কল করুন: 01974796781</span>
           </a>
         </div>
       </section>

@@ -59,7 +59,7 @@ function AccessoriesListingInner({
   });
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [maxPrice, setMaxPrice] = useState(sliderMax);
-  const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc">("featured");
+  const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
   const [currentPage, setCurrentPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -105,6 +105,8 @@ function AccessoriesListingInner({
       list = [...list].sort((a, b) => a.price - b.price);
     } else if (sortBy === "price-desc") {
       list = [...list].sort((a, b) => b.price - a.price);
+    } else if (sortBy === "rating") {
+      list = [...list].sort((a, b) => b.rating - a.rating);
     } else {
       list = [...list].sort((a, b) => Number(Boolean(b.trending)) - Number(Boolean(a.trending)));
     }
@@ -251,7 +253,7 @@ function AccessoriesListingInner({
 
               <div className="flex items-center gap-2">
                 <label htmlFor="acc-sort" className="text-xs font-bold text-slate-500">
-                  ক্রম:
+                  বাছাই করুন:
                 </label>
                 <CustomSelect
                   id="acc-sort"
@@ -259,9 +261,10 @@ function AccessoriesListingInner({
                   onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
                   className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0B192C] min-w-[160px]"
                 >
-                  <option value="featured">জনপ্রিয় আগে</option>
-                  <option value="price-asc">কম দাম থেকে বেশি</option>
-                  <option value="price-desc">বেশি দাম থেকে কম</option>
+                  <option value="featured">সবচেয়ে জনপ্রিয়</option>
+                  <option value="price-asc">দাম: কম থেকে বেশি</option>
+                  <option value="price-desc">দাম: বেশি থেকে কম</option>
+                  <option value="rating">সর্বোচ্চ রেটিং</option>
                 </CustomSelect>
               </div>
             </div>

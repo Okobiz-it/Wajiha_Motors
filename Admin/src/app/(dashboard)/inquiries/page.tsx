@@ -1,4 +1,4 @@
-import { InquiriesView } from "@/components/pages/OperationsViews";
+import { InquiriesView } from "@/components/pages/InquiriesView";
 
 export default function AdminInquiriesPage() {
   return <InquiriesView />;

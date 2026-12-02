@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 async function ServicesLoader() {
   await connection();
   const storefront = await getStorefrontData();
-  return <ServicesClient services={storefront.services} />;
+  return <ServicesClient services={storefront.services} categories={storefront.categories} />;
 }
 
 export default function ServicesPage() {
