@@ -1,5 +1,5 @@
 import { BrandsView } from "@/components/pages/BrandsView";
 
 export default function CarBrandsCategoriesPage() {
-  return <BrandsView mode="homepage" backHref="/cars" backLabel="Back to Vehicles (Cars)" />;
+  return <BrandsView mode="vehicles" backHref="/cars" backLabel="Back to Vehicles (Cars)" />;
 }

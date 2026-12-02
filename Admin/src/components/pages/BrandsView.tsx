@@ -11,7 +11,7 @@ import { ModalWrapper } from "../modals/ModalWrapper";
 import { deleteUploadedMedia, SingleImageUploader } from "../ui/ImageUploader";
 
 interface BrandsViewProps {
-  mode?: "homepage" | "parts" | "accessories";
+  mode?: "homepage" | "vehicles" | "parts" | "accessories";
   backHref?: string;
   backLabel?: string;
 }
@@ -29,6 +29,8 @@ export function BrandsView({
 
   if (!db) return null;
 
+  const isSimple = mode !== "homepage";
+
   const filteredBrands = db.brands.filter((b) => {
     if (mode === "parts") {
       return b.type === "Parts" || b.type === "Vehicles & Parts" || b.type === "All";
@@ -40,18 +42,22 @@ export function BrandsView({
   });
 
   const heading =
-    mode === "parts"
-      ? "Car Parts Brands"
-      : mode === "accessories"
-        ? "Car Accessories Brands"
-        : "Popular Brands (Homepage Showcase & Vehicles)";
+    mode === "vehicles"
+      ? "Vehicle (Car) Brands"
+      : mode === "parts"
+        ? "Car Parts Brands"
+        : mode === "accessories"
+          ? "Car Accessories Brands"
+          : "Popular Brands (Homepage Showcase & Vehicles)";
 
   const description =
-    mode === "parts"
-      ? "Create, edit, or delete brands available for Car Parts & Client /parts filters."
-      : mode === "accessories"
-        ? "Create, edit, or delete brands available for Car Accessories & Client /accessories filters."
-        : "Upload brand logo + brand name to display in Homepage “জনপ্রিয় ব্র্যান্ডসমূহ” and Vehicle selectors.";
+    mode === "vehicles"
+      ? "Create, edit, or delete vehicle brands synced with Car Create/Edit and Client /cars filters."
+      : mode === "parts"
+        ? "Create, edit, or delete brands available for Car Parts & Client /parts filters."
+        : mode === "accessories"
+          ? "Create, edit, or delete brands available for Car Accessories & Client /accessories filters."
+          : "Upload brand logo + brand name to display in Homepage “জনপ্রিয় ব্র্যান্ডসমূহ” and Vehicle selectors.";
 
   const confirmDelete = async () => {
     if (!deleteTarget) return;
@@ -102,35 +108,50 @@ export function BrandsView({
             key={brand.id}
             className="p-4 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] flex items-center justify-between gap-3"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-16 h-12 rounded-[4px] bg-white border border-[#DCE3EC] flex items-center justify-center overflow-hidden shrink-0">
-                {brand.logo ? (
-                  <Image
-                    src={brand.logo}
-                    alt={brand.name}
-                    width={64}
-                    height={48}
-                    className="w-full h-full object-contain p-1"
-                  />
-                ) : (
-                  <span className="font-heading font-bold text-xs text-slate-400">LOGO</span>
-                )}
-              </div>
+            {isSimple ? (
               <div className="min-w-0">
                 <p className="font-heading text-base font-extrabold text-[#062A53] truncate">
                   {brand.name}
                 </p>
-                <p className="text-xs text-slate-500 truncate">
-                  {brand.country} • {brand.type}
-                </p>
-                {brand.showOnHome !== false && (
-                  <span className="inline-block mt-1 px-1.5 py-0.5 rounded-[4px] bg-emerald-100 text-emerald-700 text-[10px] font-bold uppercase">
-                    Homepage Visible
-                  </span>
-                )}
+                <span
+                  className={`inline-block mt-1 px-2 py-0.5 rounded-[4px] text-[10px] font-bold uppercase ${
+                    brand.active ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"
+                  }`}
+                >
+                  {brand.active ? "Active" : "Hidden"}
+                </span>
               </div>
-            </div>
-            <div className="flex flex-col gap-1.5 shrink-0">
+            ) : (
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-16 h-12 rounded-[4px] bg-white border border-[#DCE3EC] flex items-center justify-center overflow-hidden shrink-0">
+                  {brand.logo ? (
+                    <Image
+                      src={brand.logo}
+                      alt={brand.name}
+                      width={64}
+                      height={48}
+                      className="w-full h-full object-contain p-1"
+                    />
+                  ) : (
+                    <span className="font-heading font-bold text-xs text-slate-400">LOGO</span>
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-heading text-base font-extrabold text-[#062A53] truncate">
+                    {brand.name}
+                  </p>
+                  <p className="text-xs text-slate-500 truncate">
+                    {brand.country} • {brand.type}
+                  </p>
+                  {brand.showOnHome !== false && (
+                    <span className="inline-block mt-1 px-1.5 py-0.5 rounded-[4px] bg-emerald-100 text-emerald-700 text-[10px] font-bold uppercase">
+                      Homepage Visible
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+            <div className={`flex ${isSimple ? "items-center" : "flex-col"} gap-1.5 shrink-0`}>
               <button
                 type="button"
                 onClick={() => {
@@ -192,21 +213,30 @@ function BrandFormModal({
   onSave,
   onClose,
 }: {
-  mode: "homepage" | "parts" | "accessories";
+  mode: "homepage" | "vehicles" | "parts" | "accessories";
   initial: AdminBrand | null;
   onSave: (brand: AdminBrand) => void | Promise<void>;
   onClose: () => void;
 }) {
+  const isSimple = mode !== "homepage";
   const defaultType: AdminBrand["type"] =
-    mode === "parts" ? "Parts" : mode === "accessories" ? "Accessories" : "Vehicles & Parts";
+    mode === "parts"
+      ? "Parts"
+      : mode === "accessories"
+        ? "Accessories"
+        : mode === "vehicles"
+          ? "Vehicles"
+          : "Vehicles & Parts";
   const [name, setName] = useState(initial?.name || "");
   const [country, setCountry] = useState(initial?.country || "Japan");
   const [type, setType] = useState<AdminBrand["type"]>(initial?.type || defaultType);
   const [logo, setLogo] = useState(initial?.logo || "");
   const [showOnHome, setShowOnHome] = useState(initial?.showOnHome ?? mode === "homepage");
+  const [active, setActive] = useState(initial?.active ?? true);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (!name.trim()) return;
     onSave({
       id: initial?.id || `brd-${Date.now()}`,
       name: name.trim(),
@@ -214,22 +244,24 @@ function BrandFormModal({
       type,
       logo,
       showOnHome,
-      active: initial?.active ?? true,
+      active,
     });
   };
 
   return (
     <ModalWrapper title={initial ? "Edit Brand" : "Add Brand"} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-        <SingleImageUploader
-          label="Brand Logo Image"
-          helperText="Transparent PNG/WebP recommended (e.g. 240 × 120 px)"
-          folder="brands"
-          maxWidth={480}
-          aspectClass="aspect-[16/7]"
-          value={logo}
-          onChange={setLogo}
-        />
+        {!isSimple && (
+          <SingleImageUploader
+            label="Brand Logo Image"
+            helperText="Transparent PNG/WebP recommended (e.g. 240 × 120 px)"
+            folder="brands"
+            maxWidth={480}
+            aspectClass="aspect-[16/7]"
+            value={logo}
+            onChange={setLogo}
+          />
+        )}
 
         <div>
           <label className="block font-bold uppercase text-slate-500 mb-1">Brand Name *</label>
@@ -242,40 +274,54 @@ function BrandFormModal({
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block font-bold uppercase text-slate-500 mb-1">Country</label>
+        {isSimple ? (
+          <label className="flex items-center gap-2 font-bold text-[#062A53] cursor-pointer">
             <input
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-              className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
+              type="checkbox"
+              checked={active}
+              onChange={(e) => setActive(e.target.checked)}
+              className="w-4 h-4 accent-[#0054A6]"
             />
-          </div>
-          <div>
-            <label className="block font-bold uppercase text-slate-500 mb-1">Scope</label>
-            <select
-              value={type}
-              onChange={(e) => setType(e.target.value as AdminBrand["type"])}
-              className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm"
-            >
-              <option value="Vehicles">Vehicles Only</option>
-              <option value="Parts">Parts Only</option>
-              <option value="Accessories">Accessories Only</option>
-              <option value="Vehicles & Parts">Vehicles &amp; Parts</option>
-              <option value="All">All Categories</option>
-            </select>
-          </div>
-        </div>
+            Active &amp; Visible on Storefront
+          </label>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block font-bold uppercase text-slate-500 mb-1">Country</label>
+                <input
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                  className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block font-bold uppercase text-slate-500 mb-1">Scope</label>
+                <select
+                  value={type}
+                  onChange={(e) => setType(e.target.value as AdminBrand["type"])}
+                  className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm"
+                >
+                  <option value="Vehicles">Vehicles Only</option>
+                  <option value="Parts">Parts Only</option>
+                  <option value="Accessories">Accessories Only</option>
+                  <option value="Vehicles & Parts">Vehicles &amp; Parts</option>
+                  <option value="All">All Categories</option>
+                </select>
+              </div>
+            </div>
 
-        <label className="flex items-center gap-2 font-bold text-[#062A53] cursor-pointer">
-          <input
-            type="checkbox"
-            checked={showOnHome}
-            onChange={(e) => setShowOnHome(e.target.checked)}
-            className="w-4 h-4 accent-[#0054A6]"
-          />
-          Show in Homepage &ldquo;জনপ্রিয় ব্র্যান্ডসমূহ&rdquo;
-        </label>
+            <label className="flex items-center gap-2 font-bold text-[#062A53] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showOnHome}
+                onChange={(e) => setShowOnHome(e.target.checked)}
+                className="w-4 h-4 accent-[#0054A6]"
+              />
+              Show in Homepage &ldquo;জনপ্রিয় ব্র্যান্ডসমূহ&rdquo;
+            </label>
+          </>
+        )}
 
         <div className="flex justify-end gap-2 pt-2 border-t border-[#DCE3EC]">
           <button
