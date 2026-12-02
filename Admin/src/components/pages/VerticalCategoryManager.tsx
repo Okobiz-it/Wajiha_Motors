@@ -6,6 +6,7 @@ import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import type { AdminCategory } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
 import { slugify } from "@/lib/slug";
+import { ConfirmDeleteModal } from "../modals/ConfirmDeleteModal";
 import { ModalWrapper } from "../modals/ModalWrapper";
 
 interface VerticalCategoryManagerProps {
@@ -26,13 +27,26 @@ export function VerticalCategoryManager({
   const { db, persistDb } = useAdminDb();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminCategory | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminCategory | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   if (!db) return null;
 
   const list = db.categories.filter((c) => c.vertical === vertical);
 
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    await persistDb(
+      { ...db, categories: db.categories.filter((c) => c.id !== deleteTarget.id) },
+      `Category "${deleteTarget.name}" deleted.`
+    );
+    setDeleting(false);
+    setDeleteTarget(null);
+  };
+
   return (
-    <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-5 max-w-4xl">
+    <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-5 w-full">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <Link
@@ -98,12 +112,7 @@ export function VerticalCategoryManager({
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    persistDb(
-                      { ...db, categories: db.categories.filter((c) => c.id !== cat.id) },
-                      `Category "${cat.name}" deleted.`
-                    )
-                  }
+                  onClick={() => setDeleteTarget(cat)}
                   aria-label={`Delete ${cat.name}`}
                   className="p-1.5 rounded-[4px] border border-red-200 bg-white text-[#D91E2A] hover:bg-red-50 cursor-pointer"
                 >
@@ -133,6 +142,16 @@ export function VerticalCategoryManager({
           }}
         />
       )}
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Delete Category"
+        itemName={deleteTarget?.name}
+        description="This action cannot be undone."
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

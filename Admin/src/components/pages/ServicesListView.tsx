@@ -6,6 +6,7 @@ import { useState } from "react";
 import { FolderTree, Pencil, Plus, Search, Star, Trash2 } from "lucide-react";
 import type { AdminService } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
+import { ConfirmDeleteModal } from "../modals/ConfirmDeleteModal";
 import { deleteUploadedMedia } from "../ui/ImageUploader";
 import { PaginationBar } from "../ui/PaginationBar";
 
@@ -15,6 +16,8 @@ export function ServicesListView() {
   const { db, persistDb, notify } = useAdminDb();
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(1);
+  const [deleteTarget, setDeleteTarget] = useState<AdminService | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   if (!db) return null;
 
@@ -41,13 +44,21 @@ export function ServicesListView() {
     );
   };
 
-  const handleDelete = async (srv: AdminService) => {
-    const imgs = srv.images?.length ? srv.images : srv.image ? [srv.image] : [];
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const imgs = deleteTarget.images?.length
+      ? deleteTarget.images
+      : deleteTarget.image
+        ? [deleteTarget.image]
+        : [];
     const ok = await persistDb(
-      { ...db, services: db.services.filter((s) => s.id !== srv.id) },
-      `Deleted "${srv.name}".`
+      { ...db, services: db.services.filter((s) => s.id !== deleteTarget.id) },
+      `Deleted "${deleteTarget.name}".`
     );
     if (ok) await deleteUploadedMedia(imgs);
+    setDeleting(false);
+    setDeleteTarget(null);
   };
 
   return (
@@ -143,7 +154,7 @@ export function ServicesListView() {
                     </Link>
                     <button
                       type="button"
-                      onClick={() => handleDelete(srv)}
+                      onClick={() => setDeleteTarget(srv)}
                       aria-label={`Delete ${srv.name}`}
                       className="p-1.5 rounded-[4px] border border-[#DCE3EC] text-[#D91E2A] hover:border-[#D91E2A] cursor-pointer"
                     >
@@ -162,6 +173,15 @@ export function ServicesListView() {
         pageSize={PAGE_SIZE}
         currentPage={safePage}
         onPageChange={setPage}
+      />
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Delete Auto Service"
+        itemName={deleteTarget?.name}
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
       />
     </div>
   );

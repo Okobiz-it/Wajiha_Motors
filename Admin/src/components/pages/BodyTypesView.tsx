@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import type { AdminBodyType } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
+import { ConfirmDeleteModal } from "../modals/ConfirmDeleteModal";
 import { ModalWrapper } from "../modals/ModalWrapper";
 
 export function BodyTypesView({
@@ -17,11 +18,24 @@ export function BodyTypesView({
   const { db, persistDb } = useAdminDb();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminBodyType | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminBodyType | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   if (!db) return null;
 
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    await persistDb(
+      { ...db, bodyTypes: db.bodyTypes.filter((x) => x.id !== deleteTarget.id) },
+      `Body type "${deleteTarget.name}" deleted.`
+    );
+    setDeleting(false);
+    setDeleteTarget(null);
+  };
+
   return (
-    <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-5 max-w-4xl">
+    <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-5 w-full">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <Link
@@ -81,12 +95,7 @@ export function BodyTypesView({
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  persistDb(
-                    { ...db, bodyTypes: db.bodyTypes.filter((x) => x.id !== bt.id) },
-                    `Body type "${bt.name}" deleted.`
-                  )
-                }
+                onClick={() => setDeleteTarget(bt)}
                 aria-label={`Delete ${bt.name}`}
                 className="p-1.5 rounded-[4px] border border-red-200 bg-white text-[#D91E2A] hover:bg-red-50 cursor-pointer"
               >
@@ -114,6 +123,16 @@ export function BodyTypesView({
           }}
         />
       )}
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Delete Body Type"
+        itemName={deleteTarget?.name}
+        description="This action cannot be undone."
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

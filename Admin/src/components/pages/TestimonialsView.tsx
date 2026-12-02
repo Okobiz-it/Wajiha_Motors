@@ -4,14 +4,28 @@ import { FormEvent, useState } from "react";
 import { Pencil, Plus, Star, Trash2, User } from "lucide-react";
 import type { AdminTestimonial } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
+import { ConfirmDeleteModal } from "../modals/ConfirmDeleteModal";
 import { ModalWrapper } from "../modals/ModalWrapper";
 
 export function TestimonialsView() {
   const { db, persistDb } = useAdminDb();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminTestimonial | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminTestimonial | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   if (!db) return null;
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    await persistDb(
+      { ...db, testimonials: db.testimonials.filter((x) => x.id !== deleteTarget.id) },
+      "Testimonial deleted."
+    );
+    setDeleting(false);
+    setDeleteTarget(null);
+  };
 
   return (
     <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-5">
@@ -84,12 +98,7 @@ export function TestimonialsView() {
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    persistDb(
-                      { ...db, testimonials: db.testimonials.filter((x) => x.id !== t.id) },
-                      "Testimonial deleted."
-                    )
-                  }
+                  onClick={() => setDeleteTarget(t)}
                   aria-label={`Delete ${t.name}`}
                   className="p-1.5 rounded-[4px] border border-red-200 bg-white text-[#D91E2A] hover:bg-red-50 cursor-pointer"
                 >
@@ -118,6 +127,16 @@ export function TestimonialsView() {
           }}
         />
       )}
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Delete Testimonial"
+        itemName={deleteTarget?.name}
+        description="This customer review will be permanently removed."
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

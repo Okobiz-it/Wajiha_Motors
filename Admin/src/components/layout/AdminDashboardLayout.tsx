@@ -29,6 +29,8 @@ import { useAdminDb } from "@/context/AdminDbContext";
 const NAV_ITEMS = [
   { href: "/", label: "Overview", Icon: LayoutDashboard },
   { href: "/hero-slides", label: "Hero Slides & Brands", Icon: Images },
+  { href: "/inquiries", label: "Bookings & Messages", Icon: MessageSquare },
+  { href: "/orders", label: "Orders", Icon: ShoppingBag },
   { href: "/cars", label: "Vehicles (Cars)", Icon: Car },
   { href: "/parts", label: "Car Parts", Icon: Cog },
   { href: "/accessories", label: "Car Accessories", Icon: Package },
@@ -36,8 +38,6 @@ const NAV_ITEMS = [
   { href: "/gallery", label: "Gallery", Icon: Camera },
   { href: "/testimonials", label: "Customer Reviews", Icon: Quote },
   { href: "/engineers", label: "Lead Engineers", Icon: Users },
-  { href: "/inquiries", label: "Bookings & Messages", Icon: MessageSquare },
-  { href: "/orders", label: "Orders", Icon: ShoppingBag },
 ] as const;
 
 export function AdminDashboardLayout({

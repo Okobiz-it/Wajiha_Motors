@@ -6,6 +6,7 @@ import { FormEvent, useState } from "react";
 import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import type { AdminBrand } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
+import { ConfirmDeleteModal } from "../modals/ConfirmDeleteModal";
 import { ModalWrapper } from "../modals/ModalWrapper";
 import { deleteUploadedMedia, SingleImageUploader } from "../ui/ImageUploader";
 
@@ -23,6 +24,8 @@ export function BrandsView({
   const { db, persistDb } = useAdminDb();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminBrand | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminBrand | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   if (!db) return null;
 
@@ -50,12 +53,16 @@ export function BrandsView({
         ? "Create, edit, or delete brands available for Car Accessories & Client /accessories filters."
         : "Upload brand logo + brand name to display in Homepage “জনপ্রিয় ব্র্যান্ডসমূহ” and Vehicle selectors.";
 
-  const handleDelete = async (brand: AdminBrand) => {
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     const ok = await persistDb(
-      { ...db, brands: db.brands.filter((x) => x.id !== brand.id) },
-      `Brand "${brand.name}" removed.`
+      { ...db, brands: db.brands.filter((x) => x.id !== deleteTarget.id) },
+      `Brand "${deleteTarget.name}" removed.`
     );
-    if (ok && brand.logo) await deleteUploadedMedia(brand.logo);
+    if (ok && deleteTarget.logo) await deleteUploadedMedia(deleteTarget.logo);
+    setDeleting(false);
+    setDeleteTarget(null);
   };
 
   return (
@@ -137,7 +144,7 @@ export function BrandsView({
               </button>
               <button
                 type="button"
-                onClick={() => handleDelete(brand)}
+                onClick={() => setDeleteTarget(brand)}
                 aria-label={`Delete ${brand.name}`}
                 className="p-1.5 rounded-[4px] border border-red-200 bg-white text-[#D91E2A] hover:bg-red-50 cursor-pointer"
               >
@@ -166,6 +173,15 @@ export function BrandsView({
           }}
         />
       )}
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Delete Brand"
+        itemName={deleteTarget?.name}
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

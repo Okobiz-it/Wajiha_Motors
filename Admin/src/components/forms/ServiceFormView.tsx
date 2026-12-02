@@ -182,7 +182,7 @@ function ServiceFormInner({
   const submitDisabled = saving || Boolean(slugError) || (Boolean(initial) && !isDirty);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 max-w-6xl">
+    <form onSubmit={handleSubmit} className="space-y-6 w-full">
       <div className="bg-white rounded-[4px] border border-[#DCE3EC] px-6 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <Link href="/services" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0054A6] hover:text-[#D91E2A]">
@@ -276,14 +276,6 @@ function ServiceFormInner({
               </div>
             </div>
           </div>
-
-          <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
-            <SpecTableBuilder title="সার্ভিসের বিবরণ ও স্পেসিফিকেশন" addButtonLabel="Add Services" pairs={specPairs} onChange={setSpecPairs} />
-          </div>
-
-          <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
-            <RichTextEditor label="সার্ভিসের আওতাভুক্ত সুবিধাসমূহ" helperText="Displays cleanly under সার্ভিসের আওতাভুক্ত সুবিধাসমূহ on Client service details page" value={richContent} onChange={setRichContent} />
-          </div>
         </div>
 
         <div className="lg:col-span-4 space-y-6">
@@ -304,6 +296,15 @@ function ServiceFormInner({
           <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
             <MultiImageUploader label="Service Gallery & Card Thumbnail" folder="services" images={images} thumbnail={thumbnail} onChange={(nextImgs, nextThumb) => { setImages(nextImgs); setThumbnail(nextThumb); }} />
           </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="xl:col-span-6 bg-white rounded-[4px] border border-[#DCE3EC] p-6">
+          <SpecTableBuilder title="সার্ভিসের বিবরণ ও স্পেসিফিকেশন" addButtonLabel="Add Services" pairs={specPairs} onChange={setSpecPairs} />
+        </div>
+        <div className="xl:col-span-6 bg-white rounded-[4px] border border-[#DCE3EC] p-6">
+          <RichTextEditor label="সার্ভিসের আওতাভুক্ত সুবিধাসমূহ" helperText="Displays cleanly under সার্ভিসের আওতাভুক্ত সুবিধাসমূহ on Client service details page" value={richContent} onChange={setRichContent} />
         </div>
       </div>
     </form>

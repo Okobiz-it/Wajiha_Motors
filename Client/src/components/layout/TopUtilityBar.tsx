@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Mail, Phone, ShieldCheck, User, LogOut } from "lucide-react";
 import { useFixTurbo } from "@/context/FixTurboContext";

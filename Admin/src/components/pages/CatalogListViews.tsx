@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Award, FolderTree, Layers, Pencil, Plus, Search, Star, Trash2 } from "lucide-react";
 import type { AdminCar, AdminPart } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
+import { ConfirmDeleteModal } from "../modals/ConfirmDeleteModal";
 import { deleteUploadedMedia } from "../ui/ImageUploader";
 import { PaginationBar } from "../ui/PaginationBar";
 
@@ -15,6 +16,8 @@ export function CarsListView() {
   const { db, persistDb, notify } = useAdminDb();
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(1);
+  const [deleteTarget, setDeleteTarget] = useState<AdminCar | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   if (!db) return null;
 
@@ -38,13 +41,21 @@ export function CarsListView() {
     );
   };
 
-  const handleDelete = async (car: AdminCar) => {
-    const imgs = car.images?.length ? car.images : car.image ? [car.image] : [];
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const imgs = deleteTarget.images?.length
+      ? deleteTarget.images
+      : deleteTarget.image
+        ? [deleteTarget.image]
+        : [];
     const ok = await persistDb(
-      { ...db, cars: db.cars.filter((c) => c.id !== car.id) },
-      `Deleted "${car.name}".`
+      { ...db, cars: db.cars.filter((c) => c.id !== deleteTarget.id) },
+      `Deleted "${deleteTarget.name}".`
     );
     if (ok) await deleteUploadedMedia(imgs);
+    setDeleting(false);
+    setDeleteTarget(null);
   };
 
   return (
@@ -74,8 +85,8 @@ export function CarsListView() {
             href="/cars/categories"
             className="h-10 px-3.5 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] hover:border-[#0054A6] text-[#062A53] font-heading font-bold text-xs uppercase tracking-wider inline-flex items-center gap-1.5"
           >
-            <FolderTree className="w-3.5 h-3.5 text-[#0054A6]" />
-            Categories
+            <Award className="w-3.5 h-3.5 text-[#0054A6]" />
+            Car Brands
           </Link>
           <span className="text-xs font-bold text-slate-500 px-1">Featured: {featuredCount}/6</span>
           <Link
@@ -129,7 +140,7 @@ export function CarsListView() {
                           : "bg-blue-100 text-[#0054A6]"
                       }`}
                     >
-                      {car.condition === "New" ? "à¦¨à¦¤à§à¦¨" : "à¦°à¦¿à¦•à¦¨à§à¦¡à¦¿à¦¶à¦¨à¦¡"}
+                      {car.condition === "New" ? "নতুন" : "রিকন্ডিশনড"}
                     </span>
                   </td>
                   <td className="py-3 px-4">
@@ -156,7 +167,7 @@ export function CarsListView() {
                     </Link>
                     <button
                       type="button"
-                      onClick={() => handleDelete(car)}
+                      onClick={() => setDeleteTarget(car)}
                       aria-label={`Delete ${car.name}`}
                       className="p-1.5 rounded-[4px] border border-[#DCE3EC] text-[#D91E2A] hover:border-[#D91E2A] cursor-pointer"
                     >
@@ -176,6 +187,15 @@ export function CarsListView() {
         currentPage={safePage}
         onPageChange={setPage}
       />
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Delete Vehicle"
+        itemName={deleteTarget ? `${deleteTarget.year} ${deleteTarget.name}` : undefined}
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }
@@ -184,6 +204,8 @@ export function ProductsListView({ mode }: { mode: "parts" | "accessories" }) {
   const { db, persistDb, notify } = useAdminDb();
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(1);
+  const [deleteTarget, setDeleteTarget] = useState<AdminPart | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   if (!db) return null;
 
@@ -211,14 +233,22 @@ export function ProductsListView({ mode }: { mode: "parts" | "accessories" }) {
     );
   };
 
-  const handleDelete = async (item: AdminPart) => {
-    const imgs = item.images?.length ? item.images : item.image ? [item.image] : [];
-    const nextList = items.filter((x) => x.id !== item.id);
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const imgs = deleteTarget.images?.length
+      ? deleteTarget.images
+      : deleteTarget.image
+        ? [deleteTarget.image]
+        : [];
+    const nextList = items.filter((x) => x.id !== deleteTarget.id);
     const ok = await persistDb(
       isAccessory ? { ...db, accessories: nextList } : { ...db, parts: nextList },
-      `Deleted "${item.name}".`
+      `Deleted "${deleteTarget.name}".`
     );
     if (ok) await deleteUploadedMedia(imgs);
+    setDeleting(false);
+    setDeleteTarget(null);
   };
 
   return (
@@ -295,13 +325,13 @@ export function ProductsListView({ mode }: { mode: "parts" | "accessories" }) {
                     <span className="text-slate-500">{item.brand}</span>
                   </td>
                   <td className="py-3 px-4 tabular-nums">
-                    <span className="font-bold text-[#D91E2A]">à§³{item.price.toFixed(2)}</span>
+                    <span className="font-bold text-[#D91E2A]">৳{item.price.toFixed(2)}</span>
                     {item.mrp > item.price && (
                       <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="text-[11px] text-slate-400 line-through">à§³{item.mrp}</span>
+                        <span className="text-[11px] text-slate-400 line-through">৳{item.mrp}</span>
                         <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] bg-red-50 text-[#D91E2A]">
                           {item.discountType === "fixed"
-                            ? `-à§³${item.discountValue}`
+                            ? `-৳${item.discountValue}`
                             : `-${item.discountPercent}%`}
                         </span>
                       </div>
@@ -340,7 +370,7 @@ export function ProductsListView({ mode }: { mode: "parts" | "accessories" }) {
                     </Link>
                     <button
                       type="button"
-                      onClick={() => handleDelete(item)}
+                      onClick={() => setDeleteTarget(item)}
                       aria-label={`Delete ${item.name}`}
                       className="p-1.5 rounded-[4px] border border-[#DCE3EC] text-[#D91E2A] hover:border-[#D91E2A] cursor-pointer"
                     >
@@ -359,6 +389,15 @@ export function ProductsListView({ mode }: { mode: "parts" | "accessories" }) {
         pageSize={PAGE_SIZE}
         currentPage={safePage}
         onPageChange={setPage}
+      />
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title={`Delete ${isAccessory ? "Accessory" : "Car Part"}`}
+        itemName={deleteTarget?.name}
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
       />
     </div>
   );

@@ -269,7 +269,7 @@ function ProductFormInner({
   const submitDisabled = saving || Boolean(slugError) || (Boolean(initial) && !isDirty);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 max-w-6xl">
+    <form onSubmit={handleSubmit} className="space-y-6 w-full">
       <div className="bg-white rounded-[4px] border border-[#DCE3EC] px-6 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <Link href={backHref} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0054A6] hover:text-[#D91E2A]">
@@ -441,14 +441,6 @@ function ProductFormInner({
               )}
             </div>
           </div>
-
-          <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
-            <SpecTableBuilder title="বিস্তারিত স্পেসিফিকেশন" addButtonLabel="Add Specification" pairs={specPairs} onChange={setSpecPairs} />
-          </div>
-
-          <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
-            <RichTextEditor label="বৈশিষ্ট্য ও ফিটমেন্ট তথ্য" helperText="Displays under বৈশিষ্ট্য ও ফিটমেন্ট তথ্য on Client details page" value={richContent} onChange={setRichContent} />
-          </div>
         </div>
 
         <div className="lg:col-span-4 space-y-6">
@@ -471,6 +463,15 @@ function ProductFormInner({
           <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
             <MultiImageUploader label={`${isAccessory ? "Accessory" : "Car Part"} Gallery & Thumbnail`} folder={mode} images={images} thumbnail={thumbnail} onChange={(nextImgs, nextThumb) => { setImages(nextImgs); setThumbnail(nextThumb); }} />
           </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="xl:col-span-6 bg-white rounded-[4px] border border-[#DCE3EC] p-6">
+          <SpecTableBuilder title="বিস্তারিত স্পেসিফিকেশন" addButtonLabel="Add Specification" pairs={specPairs} onChange={setSpecPairs} />
+        </div>
+        <div className="xl:col-span-6 bg-white rounded-[4px] border border-[#DCE3EC] p-6">
+          <RichTextEditor label="বৈশিষ্ট্য ও ফিটমেন্ট তথ্য" helperText="Displays under বৈশিষ্ট্য ও ফিটমেন্ট তথ্য on Client details page" value={richContent} onChange={setRichContent} />
         </div>
       </div>
     </form>

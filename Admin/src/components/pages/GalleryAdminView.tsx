@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 import { ImagePlus, Pencil, Plus, Trash2 } from "lucide-react";
 import type { AdminGalleryItem } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
+import { ConfirmDeleteModal } from "../modals/ConfirmDeleteModal";
 import { ModalWrapper } from "../modals/ModalWrapper";
 import { deleteUploadedMedia, SingleImageUploader } from "../ui/ImageUploader";
 
@@ -12,19 +13,25 @@ export function GalleryAdminView() {
   const { db, persistDb } = useAdminDb();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminGalleryItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminGalleryItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   if (!db) return null;
 
   const sorted = [...(db.gallery || [])].sort((a, b) => (a.order || 0) - (b.order || 0));
 
-  const handleDelete = async (item: AdminGalleryItem) => {
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     const ok = await persistDb(
-      { ...db, gallery: db.gallery.filter((x) => x.id !== item.id) },
-      `Gallery item "${item.title}" deleted.`
+      { ...db, gallery: db.gallery.filter((x) => x.id !== deleteTarget.id) },
+      `Gallery item "${deleteTarget.title}" deleted.`
     );
-    if (ok && item.image) {
-      await deleteUploadedMedia(item.image);
+    if (ok && deleteTarget.image) {
+      await deleteUploadedMedia(deleteTarget.image);
     }
+    setDeleting(false);
+    setDeleteTarget(null);
   };
 
   return (
@@ -104,7 +111,7 @@ export function GalleryAdminView() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDelete(item)}
+                  onClick={() => setDeleteTarget(item)}
                   className="h-8 px-2.5 rounded-[4px] border border-red-200 text-xs font-bold text-[#D91E2A] hover:bg-red-50 inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" /> Delete
@@ -133,6 +140,15 @@ export function GalleryAdminView() {
           }}
         />
       )}
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Delete Gallery Photo"
+        itemName={deleteTarget?.title}
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

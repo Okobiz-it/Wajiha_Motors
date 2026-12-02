@@ -248,7 +248,7 @@ function CarFormInner({
   const submitDisabled = saving || Boolean(slugError) || (Boolean(initial) && !isDirty);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 max-w-6xl">
+    <form onSubmit={handleSubmit} className="space-y-6 w-full">
       <div className="bg-white rounded-[4px] border border-[#DCE3EC] px-6 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <Link href="/cars" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0054A6] hover:text-[#D91E2A]">
@@ -416,14 +416,6 @@ function CarFormInner({
               <textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Brief vehicle summary..." className="w-full p-3 rounded-[4px] border border-[#DCE3EC] text-sm" />
             </div>
           </div>
-
-          <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
-            <SpecTableBuilder title="বিস্তারিত স্পেসিফিকেশন" addButtonLabel="Add Specification" pairs={specPairs} onChange={setSpecPairs} />
-          </div>
-
-          <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
-            <RichTextEditor label="বিস্তারিত স্পেসিফিকেশন এর নিচের তথ্য / শর্তাবলি" helperText="Displays cleanly below বিস্তারিত স্পেসিফিকেশন on Client vehicle details page" value={richContent} onChange={setRichContent} />
-          </div>
         </div>
 
         <div className="lg:col-span-4 space-y-6">
@@ -444,6 +436,15 @@ function CarFormInner({
           <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
             <MultiImageUploader label="Vehicle Gallery & Card Thumbnail" folder="cars" images={images} thumbnail={thumbnail} onChange={(nextImgs, nextThumb) => { setImages(nextImgs); setThumbnail(nextThumb); }} />
           </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="xl:col-span-6 bg-white rounded-[4px] border border-[#DCE3EC] p-6">
+          <SpecTableBuilder title="বিস্তারিত স্পেসিফিকেশন" addButtonLabel="Add Specification" pairs={specPairs} onChange={setSpecPairs} />
+        </div>
+        <div className="xl:col-span-6 bg-white rounded-[4px] border border-[#DCE3EC] p-6">
+          <RichTextEditor label="বিস্তারিত স্পেসিফিকেশন এর নিচের তথ্য / শর্তাবলি" helperText="Displays cleanly below বিস্তারিত স্পেসিফিকেশন on Client vehicle details page" value={richContent} onChange={setRichContent} />
         </div>
       </div>
     </form>

@@ -330,13 +330,13 @@ async function EngineersGrid() {
           key={eng.id}
           className="rounded-[4px] border border-[#DCE3EC] hover:border-[#0054A6] bg-white p-6 space-y-3 shadow-2xs transition-colors"
         >
-          <div className="w-12 h-12 rounded-[4px] bg-[#0054A6] text-white flex items-center justify-center p-2">
+          <div className="w-14 h-14 rounded-[4px] bg-[#0054A6] text-white flex items-center justify-center p-1.5">
             <Image
               src="/images/engineer-icon.png"
               alt=""
-              width={32}
-              height={32}
-              className="w-8 h-8 object-contain"
+              width={44}
+              height={44}
+              className="w-11 h-11 object-contain"
             />
           </div>
           <div>

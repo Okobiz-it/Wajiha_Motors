@@ -4,17 +4,31 @@ import { FormEvent, useState } from "react";
 import { Pencil, Plus, Trash2, User } from "lucide-react";
 import type { AdminEngineer } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
+import { ConfirmDeleteModal } from "../modals/ConfirmDeleteModal";
 import { ModalWrapper } from "../modals/ModalWrapper";
 
 export function EngineersView() {
   const { db, persistDb } = useAdminDb();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminEngineer | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminEngineer | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   if (!db) return null;
 
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    await persistDb(
+      { ...db, engineers: db.engineers.filter((x) => x.id !== deleteTarget.id) },
+      `Removed "${deleteTarget.name}".`
+    );
+    setDeleting(false);
+    setDeleteTarget(null);
+  };
+
   return (
-    <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-5 max-w-5xl">
+    <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-5 w-full">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-xl font-extrabold uppercase text-[#062A53]">
@@ -69,12 +83,7 @@ export function EngineersView() {
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  persistDb(
-                    { ...db, engineers: db.engineers.filter((x) => x.id !== eng.id) },
-                    `Removed "${eng.name}".`
-                  )
-                }
+                onClick={() => setDeleteTarget(eng)}
                 aria-label={`Delete ${eng.name}`}
                 className="p-1.5 rounded-[4px] border border-red-200 bg-white text-[#D91E2A] hover:bg-red-50 cursor-pointer"
               >
@@ -102,6 +111,16 @@ export function EngineersView() {
           }}
         />
       )}
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Delete Lead Engineer"
+        itemName={deleteTarget?.name}
+        description="This engineer profile will be permanently removed."
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }
