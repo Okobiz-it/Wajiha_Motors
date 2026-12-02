@@ -23,7 +23,7 @@ const USAGE_LABELS: Record<string, string> = {
 type CarUsageType = string;
 
 const CONDITIONS: CarCondition[] = ["New", "Refurbished"];
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 12;
 
 interface CarsListingClientProps {
   cars?: Car[];

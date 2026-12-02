@@ -36,7 +36,7 @@ async function CarDetailsLoader({ params }: { params: Promise<{ slug: string }> 
   const relatedCars = storefront.cars
     .filter((c) => c.id !== car.id)
     .sort((a, b) => Number(b.vehicleType === car.vehicleType) - Number(a.vehicleType === car.vehicleType))
-    .slice(0, 4);
+    .slice(0, 3);
 
   return <CarDetailsClient car={car} relatedCars={relatedCars} />;
 }

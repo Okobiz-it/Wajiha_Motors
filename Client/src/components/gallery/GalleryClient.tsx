@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import type { GalleryItem } from "@/data/types";
 import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
 
-const PAGE_SIZE = 21;
+const PAGE_SIZE = 18;
 
 function truncateTitle(text: string, maxLen = 46): string {
   const clean = (text || "").trim();

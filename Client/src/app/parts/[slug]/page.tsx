@@ -36,7 +36,7 @@ async function PartDetailsLoader({ params }: { params: Promise<{ slug: string }>
   const relatedParts = storefront.parts
     .filter((p) => p.id !== part.id)
     .sort((a, b) => Number(b.category === part.category) - Number(a.category === part.category))
-    .slice(0, 4);
+    .slice(0, 3);
 
   return <PartDetailsClient part={part} relatedParts={relatedParts} />;
 }

@@ -13,7 +13,7 @@ import { PartCard } from "@/components/cards/PartCard";
 import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 12;
 
 interface PartsListingClientProps {
   parts?: CarPart[];
