@@ -36,28 +36,44 @@ body {
 @media print {
   @page {
     size: A4 portrait;
-    margin: 12mm;
+    margin: 0;
   }
 
+  html,
   body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
     background: #ffffff !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  body * {
-    visibility: hidden !important;
+  body *:not(#wm-printable-receipt):not(#wm-printable-receipt *):not(:has(#wm-printable-receipt)) {
+    display: none !important;
   }
 
-  #wm-printable-receipt,
-  #wm-printable-receipt * {
-    visibility: visible !important;
+  .wm-receipt-dialog,
+  .wm-receipt-card {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
   }
 
   #wm-printable-receipt {
-    position: fixed !important;
-    left: 0 !important;
-    top: 0 !important;
+    position: static !important;
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
@@ -65,5 +81,15 @@ body {
     border: none !important;
     box-shadow: none !important;
     background: #ffffff !important;
+  }
+
+  #wm-printable-receipt thead {
+    display: table-header-group;
+  }
+
+  #wm-printable-receipt tr,
+  #wm-printable-receipt .wm-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
