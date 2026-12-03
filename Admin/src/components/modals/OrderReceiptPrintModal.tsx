@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { CheckCircle2, Printer, ShieldCheck, X } from "lucide-react";
 import type { AdminOrder, OrderItem, SiteSettings } from "@/types/admin";
 
@@ -69,7 +70,7 @@ export function OrderReceiptPrintModal({
 
   const isBkash = order.paymentMethod === "bKash";
 
-  return (
+  const content = (
     <div
       role="dialog"
       aria-modal="true"
@@ -117,7 +118,7 @@ export function OrderReceiptPrintModal({
             />
           </div>
 
-          <div className="p-6 sm:p-8 space-y-5">
+          <div className="p-6 sm:p-8 print:p-0 space-y-5">
             {/* Receipt Metadata Strip */}
             <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#DCE3EC]">
               <div>
@@ -337,4 +338,7 @@ export function OrderReceiptPrintModal({
       </div>
     </div>
   );
+
+  if (typeof document === "undefined") return null;
+  return createPortal(content, document.body);
 }

@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   List,
   RotateCcw,
+  Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
@@ -67,6 +68,7 @@ function CarsListingInner({
     return Array.from(new Set([...fromAdmin, ...cars.map((c) => c.vehicleType)]));
   }, [bodyTypes, cars]);
 
+  const [keyword, setKeyword] = useState(() => searchParams.get("q") || "");
   const [selectedUsageTypes, setSelectedUsageTypes] = useState<CarUsageType[]>(() => {
     const u = searchParams.get("usage");
     if (u) {
@@ -110,6 +112,7 @@ function CarsListingInner({
   };
 
   const resetAll = () => {
+    setKeyword("");
     setSelectedUsageTypes([]);
     setSelectedConditions([]);
     setSelectedTypes([]);
@@ -120,6 +123,11 @@ function CarsListingInner({
 
   const filteredCars = useMemo(() => {
     const list = cars.filter((car) => {
+      if (keyword.trim()) {
+        const q = keyword.trim().toLowerCase();
+        const hay = `${car.name} ${car.make} ${car.model} ${car.year} ${car.vehicleType} ${car.fuelType} ${car.transmission} ${car.description || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       if (selectedUsageTypes.length > 0) {
         const usage: CarUsageType =
           car.usageType || (car.vehicleType === "Truck" ? "Commercial" : "Passenger");
@@ -149,6 +157,7 @@ function CarsListingInner({
     return [...list].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
   }, [
     cars,
+    keyword,
     selectedUsageTypes,
     selectedConditions,
     selectedTypes,
@@ -164,6 +173,18 @@ function CarsListingInner({
 
   // Active removable pills
   const activePills: { key: string; label: string; onRemove: () => void }[] = [
+    ...(keyword.trim()
+      ? [
+          {
+            key: `q-${keyword}`,
+            label: `খোঁজ: ${keyword.trim()}`,
+            onRemove: () => {
+              setCurrentPage(1);
+              setKeyword("");
+            },
+          },
+        ]
+      : []),
     ...selectedUsageTypes.map((u) => ({
       key: `usage-${u}`,
       label: u,
@@ -198,6 +219,27 @@ function CarsListingInner({
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>সব রিসেট</span>
         </button>
+      </div>
+
+      {/* Keyword Search */}
+      <div>
+        <label htmlFor="cars-keyword" className="block text-xs font-bold tracking-wider text-slate-500 mb-2">
+          নাম দিয়ে খুঁজুন
+        </label>
+        <div className="relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <input
+            id="cars-keyword"
+            type="search"
+            value={keyword}
+            onChange={(e) => {
+              setCurrentPage(1);
+              setKeyword(e.target.value);
+            }}
+            placeholder="গাড়ির নাম, মডেল বা ব্র্যান্ড..."
+            className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#E2E8F0] bg-white text-sm text-[#0B192C] focus:outline-none focus:border-[#D91E2A]"
+          />
+        </div>
       </div>
 
       {/* 1. Car Usage Type */}

@@ -33,12 +33,12 @@ body {
   letter-spacing: 0.02em;
 }
 
-@media print {
-  @page {
-    size: A4 portrait;
-    margin: 0;
-  }
+@page {
+  size: A4 portrait;
+  margin: 0 !important;
+}
 
+@media print {
   html,
   body {
     margin: 0 !important;
@@ -51,7 +51,7 @@ body {
     print-color-adjust: exact !important;
   }
 
-  body *:not(#wm-printable-receipt):not(#wm-printable-receipt *):not(:has(#wm-printable-receipt)) {
+  body > *:not(.wm-receipt-dialog) {
     display: none !important;
   }
 
@@ -74,6 +74,7 @@ body {
 
   #wm-printable-receipt {
     position: static !important;
+    display: block !important;
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
