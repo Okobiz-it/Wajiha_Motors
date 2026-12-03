@@ -182,9 +182,9 @@ export function OrdersView() {
       </div>
 
       {selectedOrder && (
-        <ModalWrapper title={`Order Details — ${selectedOrder.id}`} onClose={() => setSelectedOrder(null)}>
+        <ModalWrapper title={`Order Details — ${selectedOrder.id}`} maxWidth="max-w-3xl" onClose={() => setSelectedOrder(null)}>
           <div className="space-y-5 text-sm">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-[#F5F7FA] p-4 rounded-[4px] border border-[#DCE3EC]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs bg-[#F5F7FA] p-4 rounded-[4px] border border-[#DCE3EC]">
               <div>
                 <span className="text-slate-400 font-bold uppercase block">Customer</span>
                 <span className="font-bold text-sm text-[#062A53]">{selectedOrder.customerName}</span>
@@ -196,7 +196,12 @@ export function OrdersView() {
                 <p className="font-mono font-bold text-[#0054A6]">TrxID: {selectedOrder.trxId}</p>
                 {selectedOrder.walletNumber && <p className="text-slate-500">Wallet: {selectedOrder.walletNumber}</p>}
               </div>
-              <div className="sm:col-span-2">
+              <div>
+                <span className="text-slate-400 font-bold uppercase block">Order Status &amp; Date</span>
+                <span className="font-bold text-[#062A53]">{selectedOrder.status}</span>
+                {selectedOrder.createdAt && <p className="text-slate-500 mt-0.5">{selectedOrder.createdAt}</p>}
+              </div>
+              <div className="sm:col-span-2 lg:col-span-3">
                 <span className="text-slate-400 font-bold uppercase block">Delivery Address</span>
                 <span className="font-medium text-[#062A53]">
                   {selectedOrder.zone} • {selectedOrder.division ? `${selectedOrder.division}, ` : ""}{selectedOrder.area}

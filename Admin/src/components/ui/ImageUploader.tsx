@@ -193,69 +193,71 @@ export function MultiImageUploader({
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        {images.map((url, idx) => {
-          const isThumb = (thumbnail || images[0]) === url;
-          return (
-            <div
-              key={`${url}-${idx}`}
-              className={`rounded-[4px] border-2 overflow-hidden bg-white ${
-                isThumb ? "border-[#0054A6] shadow-sm" : "border-[#DCE3EC]"
-              }`}
-            >
-              <div className="relative aspect-[4/3] bg-[#F5F7FA]">
-                <Image src={url} alt={`Gallery ${idx + 1}`} fill sizes="200px" className="object-cover" />
-                {isThumb && (
-                  <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-[4px] bg-[#0054A6] text-white text-[10px] font-bold">
-                    Thumb
-                  </span>
-                )}
-              </div>
-              <div className="p-1.5 flex items-center justify-between gap-1 bg-white border-t border-[#DCE3EC]">
-                <button
-                  type="button"
-                  onClick={() => onChange(images, url)}
-                  className={`flex-1 inline-flex items-center justify-center gap-1 py-1 px-1.5 rounded-[4px] text-[11px] font-bold cursor-pointer ${
-                    isThumb
-                      ? "bg-[#0054A6]/10 text-[#0054A6]"
-                      : "text-slate-600 hover:bg-[#F5F7FA]"
-                  }`}
-                >
-                  <Star className={`w-3 h-3 shrink-0 ${isThumb ? "fill-current" : ""}`} />
-                  <span className="truncate">{isThumb ? "Cover" : "Set Thumb"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleRemove(url)}
-                  aria-label="Remove image"
-                  className="p-1 rounded-[4px] text-[#D91E2A] hover:bg-red-50 cursor-pointer shrink-0"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          );
-        })}
+      <label className="w-full py-6 px-4 rounded-[4px] border-2 border-dashed border-[#DCE3EC] hover:border-[#0054A6] bg-[#F5F7FA] flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition-colors">
+        {uploading ? (
+          <Loader2 className="w-7 h-7 text-[#0054A6] animate-spin" />
+        ) : (
+          <ImagePlus className="w-7 h-7 text-[#0054A6]" />
+        )}
+        <span className="text-xs font-bold text-[#062A53]">
+          {uploading ? "Uploading..." : "Click to upload image (Compressed via Sharp)"}
+        </span>
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          onChange={handleFiles}
+          className="hidden"
+          disabled={uploading}
+        />
+      </label>
 
-        <label className="aspect-[4/3] rounded-[4px] border-2 border-dashed border-[#DCE3EC] hover:border-[#0054A6] bg-[#F5F7FA] flex flex-col items-center justify-center gap-1.5 p-3 text-center cursor-pointer transition-colors">
-          {uploading ? (
-            <Loader2 className="w-6 h-6 text-[#0054A6] animate-spin" />
-          ) : (
-            <ImagePlus className="w-6 h-6 text-[#0054A6]" />
-          )}
-          <span className="text-[11px] font-bold text-[#062A53]">
-            {uploading ? "Uploading..." : "+ Upload Images"}
-          </span>
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            onChange={handleFiles}
-            className="hidden"
-            disabled={uploading}
-          />
-        </label>
-      </div>
+      {images.length > 0 && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          {images.map((url, idx) => {
+            const isThumb = (thumbnail || images[0]) === url;
+            return (
+              <div
+                key={`${url}-${idx}`}
+                className={`rounded-[4px] border-2 overflow-hidden bg-white ${
+                  isThumb ? "border-[#0054A6] shadow-sm" : "border-[#DCE3EC]"
+                }`}
+              >
+                <div className="relative aspect-[4/3] bg-[#F5F7FA]">
+                  <Image src={url} alt={`Gallery ${idx + 1}`} fill sizes="160px" className="object-cover" />
+                  {isThumb && (
+                    <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-[4px] bg-[#0054A6] text-white text-[10px] font-bold">
+                      Thumb
+                    </span>
+                  )}
+                </div>
+                <div className="p-1 flex items-center justify-between gap-1 bg-white border-t border-[#DCE3EC]">
+                  <button
+                    type="button"
+                    onClick={() => onChange(images, url)}
+                    className={`flex-1 inline-flex items-center justify-center gap-1 py-1 px-1 rounded-[4px] text-[10px] font-bold cursor-pointer ${
+                      isThumb
+                        ? "bg-[#0054A6]/10 text-[#0054A6]"
+                        : "text-slate-600 hover:bg-[#F5F7FA]"
+                    }`}
+                  >
+                    <Star className={`w-3 h-3 shrink-0 ${isThumb ? "fill-current" : ""}`} />
+                    <span className="truncate">{isThumb ? "Cover" : "Set Thumb"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRemove(url)}
+                    aria-label="Remove image"
+                    className="p-1 rounded-[4px] text-[#D91E2A] hover:bg-red-50 cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {uploadError && (
         <p className="text-xs font-bold text-[#D91E2A] flex items-center gap-1">

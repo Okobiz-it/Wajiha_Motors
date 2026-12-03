@@ -132,7 +132,7 @@ export function InquiriesView() {
       )}
 
       {selectedInquiry && (
-        <ModalWrapper title={`Inquiry Details — ${selectedInquiry.id}`} onClose={() => setSelectedInquiry(null)}>
+        <ModalWrapper title={`Inquiry Details — ${selectedInquiry.id}`} maxWidth="max-w-3xl" onClose={() => setSelectedInquiry(null)}>
           <div className="space-y-5 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#DCE3EC]">
               <div>
