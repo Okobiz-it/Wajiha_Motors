@@ -7,7 +7,7 @@ import { CarsListingClient } from "@/components/cars/CarsListingClient";
 export const metadata: Metadata = {
   title: "গাড়ি কিনুন | ওয়াজিহা মোটরস",
   description:
-    "নতুন ও ১৮০-পয়েন্ট পরীক্ষিত রিকন্ডিশনড SUV, সেডান, ট্রাক ও হ্যাচব্যাক গাড়ি দেখুন ওয়াজিহা মোটরস শোরুমে।",
+    "নতুন ও ১৮০-পয়েন্ট রিকন্ডিশনড SUV, সেডান, ট্রাক ও হ্যাচব্যাক গাড়ি দেখুন ওয়াজিহা মোটরস শোরুমে।",
 };
 
 async function CarsListingLoader() {

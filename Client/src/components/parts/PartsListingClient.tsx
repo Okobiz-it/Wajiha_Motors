@@ -306,7 +306,7 @@ function PartsListingInner({
               </div>
 
               <div className="flex items-center gap-2">
-                <label htmlFor="parts-sort" className="text-xs font-bold text-slate-500">
+                <label htmlFor="parts-sort" className="text-xs font-bold text-slate-500 whitespace-nowrap shrink-0">
                   বাছাই করুন:
                 </label>
                 <CustomSelect

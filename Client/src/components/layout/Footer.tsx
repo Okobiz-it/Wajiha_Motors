@@ -39,7 +39,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="ওয়াজিহা মোটরস Facebook পেজ"
-                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[4px] bg-[#1877F2] hover:bg-[#166FE5] text-white text-xs font-bold transition-colors"
+                className="w-9 h-9 rounded-[4px] bg-[#1877F2] hover:bg-[#166FE5] text-white flex items-center justify-center transition-colors"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -53,7 +53,6 @@ export function Footer() {
                 >
                   <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
                 </svg>
-                <span>Facebook পেজ</span>
               </a>
             </div>
           </div>
@@ -133,15 +132,24 @@ export function Footer() {
             <h3 className="font-heading text-base font-bold tracking-wide text-white mb-4 border-b border-white/15 pb-2">
               লোকেশন ম্যাপ
             </h3>
-            <div className="rounded-[4px] overflow-hidden border border-white/20 bg-[#0B3B75] shadow-xs space-y-0">
-              <iframe
-                title="ওয়াজিহা মোটরস লোকেশন ম্যাপ — মির্জাপুর, দিনাজপুর"
-                src="https://maps.google.com/maps?q=Government+College+Mor,+Terminal+Road,+Mirzapur,+Dinajpur&z=15&output=embed"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="w-full h-40 border-0"
-                allowFullScreen
-              />
+            <div className="rounded-[4px] overflow-hidden border border-white/20 bg-[#0B3B75] shadow-xs">
+              <div className="relative">
+                <iframe
+                  title="ওয়াজিহা মোটরস লোকেশন ম্যাপ — মির্জাপুর, দিনাজপুর"
+                  src="https://maps.google.com/maps?q=Government+College+Mor,+Terminal+Road,+Mirzapur,+Dinajpur&z=15&output=embed"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="w-full h-40 border-0 pointer-events-none"
+                  allowFullScreen
+                />
+                <a
+                  href="https://maps.app.goo.gl/Zv8yZNYNpN17maYCA"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="গুগল ম্যাপে লোকেশন দেখুন"
+                  className="absolute inset-0 z-10"
+                />
+              </div>
               <a
                 href="https://maps.app.goo.gl/Zv8yZNYNpN17maYCA"
                 target="_blank"

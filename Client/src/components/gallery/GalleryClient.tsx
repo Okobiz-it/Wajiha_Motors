@@ -9,12 +9,6 @@ import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
 
 const PAGE_SIZE = 18;
 
-function truncateTitle(text: string, maxLen = 46): string {
-  const clean = (text || "").trim();
-  if (clean.length <= maxLen) return clean;
-  return `${clean.slice(0, maxLen).trimEnd()}...`;
-}
-
 export function GalleryClient({ items = [] }: { items?: GalleryItem[] }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -104,7 +98,7 @@ export function GalleryClient({ items = [] }: { items?: GalleryItem[] }) {
                       title={item.title}
                       className="font-heading text-sm font-bold text-[#062A53] group-hover:text-[#0054A6] truncate transition-colors"
                     >
-                      {truncateTitle(item.title)}
+                      {item.title}
                     </p>
                   </div>
                 </button>
@@ -169,19 +163,19 @@ export function GalleryClient({ items = [] }: { items?: GalleryItem[] }) {
             role="dialog"
             aria-modal="true"
             aria-label={activeItem.title}
-            className="fixed inset-0 z-50 bg-[#062A53]/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+            className="fixed inset-0 z-50 bg-[#062A53] flex items-stretch justify-stretch p-0"
             onClick={closeLightbox}
           >
             <motion.div
               key={activeItem.id}
-              initial={{ opacity: 0, scale: 0.97 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-5xl bg-white rounded-[4px] shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 max-h-[90vh]"
+              className="relative w-screen h-screen bg-white overflow-hidden grid grid-cols-1 lg:grid-cols-12"
             >
               {/* Left Side: Image + Prev/Next */}
-              <div className="lg:col-span-7 relative bg-[#0B192C] aspect-[4/3] lg:aspect-auto lg:min-h-[460px]">
+              <div className="lg:col-span-8 relative bg-[#0B192C] h-[52vh] lg:h-full">
                 <Image
                   src={activeItem.image}
                   alt={activeItem.title}
@@ -213,7 +207,7 @@ export function GalleryClient({ items = [] }: { items?: GalleryItem[] }) {
               </div>
 
               {/* Right Side: Title & Description */}
-              <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between bg-white overflow-y-auto">
+              <div className="lg:col-span-4 p-6 sm:p-8 flex flex-col justify-between bg-white overflow-y-auto h-[48vh] lg:h-full border-t lg:border-t-0 lg:border-l border-[#DCE3EC]">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#DCE3EC]">
                     <span className="px-2.5 py-1 rounded-[4px] bg-[#F5F7FA] border border-[#DCE3EC] text-[#0054A6] text-xs font-bold tabular-nums">

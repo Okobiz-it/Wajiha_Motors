@@ -225,7 +225,7 @@ export function HomeSearchWidget({
                 >
                   <option value="">নতুন ও রিকন্ডিশনড</option>
                   <option value="New">নতুন গাড়ি</option>
-                  <option value="Refurbished">পরীক্ষিত রিকন্ডিশনড</option>
+                  <option value="Refurbished">রিকন্ডিশনড</option>
                 </CustomSelect>
               </div>
 

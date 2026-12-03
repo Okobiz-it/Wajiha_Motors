@@ -252,7 +252,7 @@ function AccessoriesListingInner({
               </span>
 
               <div className="flex items-center gap-2">
-                <label htmlFor="acc-sort" className="text-xs font-bold text-slate-500">
+                <label htmlFor="acc-sort" className="text-xs font-bold text-slate-500 whitespace-nowrap shrink-0">
                   বাছাই করুন:
                 </label>
                 <CustomSelect
