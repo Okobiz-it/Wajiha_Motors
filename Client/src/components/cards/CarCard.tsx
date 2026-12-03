@@ -22,7 +22,7 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
         <div className="relative md:w-80 h-56 md:h-auto shrink-0 bg-[#F4F6F9]">
           <Image
             src={car.thumbnail || car.images[0]}
-            alt={`${car.year} ${car.name}`}
+            alt={car.name}
             fill
             sizes="(max-width: 768px) 100vw, 320px"
             className="object-cover"
@@ -31,21 +31,16 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
 
         <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between gap-4 min-w-0">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-[11px] font-bold tracking-wide text-slate-500 truncate">
-                  {car.make} • {car.vehicleType}
-                </p>
-                <Link
-                  href={`/cars/${car.slug}`}
-                  className="font-heading text-2xl font-bold text-[#0B192C] hover:text-[#D91E2A] transition-colors truncate block"
-                >
-                  {car.name} {car.year}
-                </Link>
-              </div>
-              <span className="px-2.5 py-1 rounded-[4px] bg-[#F4F6F9] border border-[#E2E8F0] text-[11px] font-bold text-[#0B192C] shrink-0">
-                {car.horsepower} • {car.drivetrain}
-              </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold tracking-wide text-slate-500 truncate">
+                {car.make} • {car.vehicleType}
+              </p>
+              <Link
+                href={`/cars/${car.slug}`}
+                className="font-heading text-2xl font-bold text-[#0B192C] hover:text-[#D91E2A] transition-colors truncate block"
+              >
+                {car.name}
+              </Link>
             </div>
 
             <p className="text-sm text-slate-600 mt-2 line-clamp-2 leading-relaxed">{car.description}</p>
@@ -92,7 +87,7 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
       <Link href={`/cars/${car.slug}`} className="relative aspect-[16/10] bg-[#F4F6F9] block overflow-hidden border-b border-[#E2E8F0]">
         <Image
           src={car.thumbnail || car.images[0]}
-          alt={`${car.year} ${car.name}`}
+          alt={car.name}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -108,7 +103,7 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
             href={`/cars/${car.slug}`}
             className="font-heading text-xl font-bold text-[#0B192C] hover:text-[#D91E2A] transition-colors mt-1 block truncate"
           >
-            {car.name} {car.year}
+            {car.name}
           </Link>
 
           <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 mt-3.5 py-3.5 border-y border-[#E2E8F0] text-xs font-medium text-slate-600 tabular-nums">

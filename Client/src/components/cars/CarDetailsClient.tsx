@@ -46,7 +46,7 @@ export function CarDetailsClient({ car, relatedCars }: CarDetailsClientProps) {
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
           <span className="text-[#062A53] font-semibold truncate">
-            {car.year} {car.name}
+            {car.name}
           </span>
         </nav>
 
@@ -76,7 +76,7 @@ export function CarDetailsClient({ car, relatedCars }: CarDetailsClientProps) {
                 <div key={img + idx} className="relative h-full w-full shrink-0">
                   <Image
                     src={img}
-                    alt={`${car.year} ${car.name} ছবি ${idx + 1}`}
+                    alt={`${car.name} ছবি ${idx + 1}`}
                     fill
                     priority={idx === 0}
                     fetchPriority={idx === 0 ? "high" : "auto"}
@@ -140,29 +140,24 @@ export function CarDetailsClient({ car, relatedCars }: CarDetailsClientProps) {
       <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-14 space-y-8">
         <div>
           <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#062A53]">
-            {car.year} {car.name}
+            {car.name}
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-3xl leading-relaxed">
-            {car.description}
-          </p>
+          {car.description && (
+            <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-3xl leading-relaxed">
+              {car.description}
+            </p>
+          )}
         </div>
 
         {/* Full Specifications Table (2-column split when > 8 rows) */}
         {(() => {
           const specEntries = Object.entries({
-            "মডেল": `${car.make} ${car.model} (${car.year})`,
+            "ব্র্যান্ড": car.make,
             "অবস্থা": conditionLabel,
             "বডি টাইপ": car.vehicleType,
             "মাইলেজ": `${car.mileage.toLocaleString()} মাইল`,
-            "ইঞ্জিন": car.engine,
-            "হর্সপাওয়ার": car.horsepower,
             "ট্রান্সমিশন": car.transmission,
-            "ড্রাইভট্রেইন": car.drivetrain,
             "জ্বালানির ধরন": car.fuelType,
-            "বাইরের রঙ": car.exteriorColor,
-            "ভেতরের রঙ": car.interiorColor,
-            "চেসিস / VIN নম্বর": car.vin,
-            "ওয়ারেন্টি": car.warranty,
             ...car.specs,
           });
           const shouldSplit = specEntries.length > 8;

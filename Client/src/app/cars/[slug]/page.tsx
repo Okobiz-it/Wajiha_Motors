@@ -21,7 +21,7 @@ export async function generateMetadata({
   const car = storefront.cars.find((c) => c.slug === slug);
   if (!car) return { title: "Vehicle Not Found | WAJIAH MOTORS" };
   return {
-    title: `${car.year} ${car.name} (${car.condition}) | WAJIAH MOTORS`,
+    title: `${car.name} (${car.condition === "New" ? "নতুন" : "রিকন্ডিশনড"}) | ওয়াজিহা মোটরস`,
     description: car.description,
   };
 }

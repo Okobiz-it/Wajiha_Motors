@@ -117,7 +117,7 @@ function CarFormInner({
   const [name, setName] = useState(initial?.name || "");
   const [slug, setSlug] = useState(initial?.slug || "");
   const [slugTouched, setSlugTouched] = useState(Boolean(initial));
-  const year = initial?.year || 2025;
+  const year = initial?.year || 0;
   const model = initial?.model || "";
   const [usageType, setUsageType] = useState(initUsage);
   const [make, setMake] = useState(initMake);
@@ -211,7 +211,7 @@ function CarFormInner({
       name: name.trim(),
       year: Number(year),
       make,
-      model: model.trim() || name.trim(),
+      model: model.trim(),
       usageType,
       condition,
       vehicleType,
@@ -221,10 +221,10 @@ function CarFormInner({
       engine: engine.trim(),
       drivetrain: drivetrain.trim(),
       horsepower: horsepower.trim(),
-      exteriorColor: initial?.exteriorColor || "Pearl White",
-      interiorColor: initial?.interiorColor || "Black",
-      vin: initial?.vin || "VERIFIED",
-      warranty: initial?.warranty || "1 Year Official Warranty",
+      exteriorColor: initial?.exteriorColor || "",
+      interiorColor: initial?.interiorColor || "",
+      vin: initial?.vin || "",
+      warranty: initial?.warranty || "",
       featured,
       images,
       thumbnail: resolvedThumb,

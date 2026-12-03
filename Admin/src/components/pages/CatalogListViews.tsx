@@ -122,7 +122,7 @@ export function CarsListView() {
                       </div>
                       <div>
                         <p className="font-bold text-[#062A53]">
-                          {car.year} {car.name}
+                          {car.name}
                         </p>
                         <p className="text-xs text-slate-500">{car.make}</p>
                       </div>
@@ -191,7 +191,7 @@ export function CarsListView() {
       <ConfirmDeleteModal
         open={Boolean(deleteTarget)}
         title="Delete Vehicle"
-        itemName={deleteTarget ? `${deleteTarget.year} ${deleteTarget.name}` : undefined}
+        itemName={deleteTarget?.name}
         loading={deleting}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={confirmDelete}

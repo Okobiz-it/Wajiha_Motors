@@ -71,7 +71,7 @@ export function BookingModal() {
       mode === "appointment"
         ? selectedSrv?.name || "Service Package"
         : car
-          ? `${car.year} ${car.name}`
+          ? car.name
           : titles[mode];
 
     try {
@@ -117,10 +117,10 @@ export function BookingModal() {
   const subtitles: Record<typeof mode, string> = {
     appointment: "ওয়াজিহা মোটরস-এর সার্টিফাইড সার্ভিস বে-তে নির্ধারিত মূল্যে বুকিং দিন।",
     "test-drive": car
-      ? `${car.year} ${car.name} টেস্ট ড্রাইভের জন্য আপনার সুবিধাজনক সময় জানান।`
+      ? `${car.name} টেস্ট ড্রাইভের জন্য আপনার সুবিধাজনক সময় জানান।`
       : "গাড়ি টেস্ট ড্রাইভের জন্য আপনার পছন্দের তারিখ ও সময় নির্বাচন করুন।",
     "buy-car": car
-      ? `${car.year} ${car.name} গাড়িটি ক্রয় করতে আপনার তথ্য দিয়ে অনুসন্ধান পাঠান।`
+      ? `${car.name} গাড়িটি ক্রয় করতে আপনার তথ্য দিয়ে অনুসন্ধান পাঠান।`
       : "আমাদের বিক্রয় বিশেষজ্ঞদের সাথে সরাসরি যোগাযোগ করুন।",
     "trade-in": "আপনার গাড়ির এক্সচেঞ্জ মূল্য জানতে বা বিশেষ মডেল খুঁজতে তথ্য পাঠান।",
   };
@@ -177,7 +177,7 @@ export function BookingModal() {
               <div className="px-4 py-3 rounded-[4px] bg-[#F4F6F9] border border-[#E2E8F0]">
                 <p className="text-xs font-semibold text-slate-500">নির্বাচিত গাড়ি</p>
                 <p className="font-bold text-sm text-[#0B192C]">
-                  {car.year} {car.name}
+                  {car.name}
                 </p>
               </div>
             )}

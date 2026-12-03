@@ -56,14 +56,6 @@ function fixMojibakeDeep<T>(value: T): T {
   return value;
 }
 
-const DEFAULT_BODY_TYPES = [
-  { id: "bt-1", name: "SUV", active: true },
-  { id: "bt-2", name: "Sedan", active: true },
-  { id: "bt-3", name: "Hatchback", active: true },
-  { id: "bt-4", name: "Truck", active: true },
-  { id: "bt-5", name: "Coupe", active: true },
-];
-
 function normalizeDb(rawInput: Partial<AdminDatabase>): AdminDatabase {
   const raw = fixMojibakeDeep(rawInput);
   const siteSettings = {
@@ -85,7 +77,7 @@ function normalizeDb(rawInput: Partial<AdminDatabase>): AdminDatabase {
     heroSlides: raw.heroSlides || [],
     categories: raw.categories || [],
     brands: raw.brands || [],
-    bodyTypes: Array.isArray(raw.bodyTypes) ? raw.bodyTypes : DEFAULT_BODY_TYPES,
+    bodyTypes: Array.isArray(raw.bodyTypes) ? raw.bodyTypes : [],
     cars: (raw.cars || []).map((c) => {
       const images = c.images && c.images.length > 0 ? c.images : c.image ? [c.image] : [];
       const thumbnail = c.thumbnail || c.image || images[0] || "";
@@ -99,11 +91,11 @@ function normalizeDb(rawInput: Partial<AdminDatabase>): AdminDatabase {
         specs: c.specs || {},
         richContent: c.richContent || "",
         description: c.description || "",
-        drivetrain: c.drivetrain || "FWD",
-        exteriorColor: c.exteriorColor || "Pearl White",
-        interiorColor: c.interiorColor || "Black",
-        vin: c.vin || "N/A",
-        warranty: c.warranty || "1 Year Official Warranty",
+        drivetrain: c.drivetrain || "",
+        exteriorColor: c.exteriorColor || "",
+        interiorColor: c.interiorColor || "",
+        vin: c.vin || "",
+        warranty: c.warranty || "",
       };
     }),
     parts: (raw.parts || []).map((p) => {
@@ -153,11 +145,8 @@ function normalizeDb(rawInput: Partial<AdminDatabase>): AdminDatabase {
         ...s,
         slug: s.slug || s.id,
         subtitle: s.subtitle || "",
-        recommendedInterval: s.recommendedInterval || "Every 6 Months",
-        supportedVehicles:
-          s.supportedVehicles && s.supportedVehicles.length > 0
-            ? s.supportedVehicles
-            : ["Sedan", "SUV", "Truck"],
+        recommendedInterval: s.recommendedInterval || "",
+        supportedVehicles: Array.isArray(s.supportedVehicles) ? s.supportedVehicles : [],
         images,
         thumbnail,
         specs: s.specs || {},
