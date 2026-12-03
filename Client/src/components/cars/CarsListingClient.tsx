@@ -14,7 +14,6 @@ import {
 import type { Car, CarCondition, StoreBodyType, StoreBrand, StoreCategory, VehicleType } from "@/data/types";
 import { CarCard } from "@/components/cards/CarCard";
 import { useFixTurbo } from "@/context/FixTurboContext";
-import { CustomSelect } from "@/components/ui/CustomSelect";
 
 const USAGE_LABELS: Record<string, string> = {
   Passenger: "প্যাসেঞ্জার (Passenger)",
@@ -96,7 +95,6 @@ function CarsListingInner({
     const matched = brandList.find((br) => br.toLowerCase() === b.toLowerCase());
     return [matched || b];
   });
-  const [sortBy, setSortBy] = useState<"featured" | "year-desc" | "mileage-asc">("featured");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -111,13 +109,12 @@ function CarsListingInner({
     setSelectedConditions([]);
     setSelectedTypes([]);
     setSelectedBrands([]);
-    setSortBy("featured");
     setCurrentPage(1);
     router.replace("/cars", { scroll: false });
   };
 
   const filteredCars = useMemo(() => {
-    let list = cars.filter((car) => {
+    const list = cars.filter((car) => {
       if (selectedUsageTypes.length > 0) {
         const usage: CarUsageType =
           car.usageType || (car.vehicleType === "Truck" ? "Commercial" : "Passenger");
@@ -144,22 +141,13 @@ function CarsListingInner({
       return true;
     });
 
-    if (sortBy === "year-desc") {
-      list = [...list].sort((a, b) => b.year - a.year);
-    } else if (sortBy === "mileage-asc") {
-      list = [...list].sort((a, b) => a.mileage - b.mileage);
-    } else {
-      list = [...list].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
-    }
-
-    return list;
+    return [...list].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
   }, [
     cars,
     selectedUsageTypes,
     selectedConditions,
     selectedTypes,
     selectedBrands,
-    sortBy,
   ]);
 
   const totalPages = Math.max(1, Math.ceil(filteredCars.length / PAGE_SIZE));
@@ -250,9 +238,9 @@ function CarsListingInner({
         <h3 className="text-xs font-bold tracking-wider text-slate-500 mb-2.5">
           বডি টাইপ
         </h3>
-        <div className="space-y-2">
+        <div className="grid grid-cols-2 gap-2">
           {vehicleTypeList.map((type) => (
-            <label key={type} className="flex items-center gap-2.5 text-sm text-[#0B192C] cursor-pointer">
+            <label key={type} className="flex items-center gap-2 text-sm text-[#0B192C] cursor-pointer">
               <input
                 type="checkbox"
                 checked={selectedTypes.includes(type)}
@@ -350,22 +338,6 @@ function CarsListingInner({
               </p>
 
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <label htmlFor="cars-sort" className="text-xs font-bold text-slate-500 whitespace-nowrap shrink-0">
-                    বাছাই করুন:
-                  </label>
-                  <CustomSelect
-                    id="cars-sort"
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                    className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A] min-w-[160px]"
-                  >
-                    <option value="featured">সবচেয়ে জনপ্রিয়</option>
-                    <option value="year-desc">নতুন মডেল আগে</option>
-                    <option value="mileage-asc">কম মাইলেজ আগে</option>
-                  </CustomSelect>
-                </div>
-
                 <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-white p-0.5">
                   <button
                     type="button"

@@ -40,7 +40,7 @@ function AccessoriesListingInner({
 
   const brandList = useMemo(() => {
     const fromAdmin = brands
-      .filter((b) => b.active && (b.type === "Accessories" || b.type === "Parts" || b.type === "All"))
+      .filter((b) => b.active && (b.type === "Accessories" || b.type === "All"))
       .map((b) => b.name);
     return Array.from(new Set([...fromAdmin, ...accessories.map((a) => a.brand)]));
   }, [brands, accessories]);
@@ -57,7 +57,12 @@ function AccessoriesListingInner({
     const matched = categoryList.find((c) => c.toLowerCase() === cat.toLowerCase());
     return [(matched || cat) as PartCategory];
   });
-  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
+  const [selectedBrands, setSelectedBrands] = useState<string[]>(() => {
+    const b = searchParams.get("brand");
+    if (!b) return [];
+    const matched = brandList.find((br) => br.toLowerCase() === b.toLowerCase());
+    return [matched || b];
+  });
   const [maxPrice, setMaxPrice] = useState(sliderMax);
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
   const [currentPage, setCurrentPage] = useState(1);

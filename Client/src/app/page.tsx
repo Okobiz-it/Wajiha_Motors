@@ -405,22 +405,22 @@ async function HomeContent() {
         <div className="ft-marquee-wrapper relative w-full overflow-hidden py-5">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-24 bg-gradient-to-r from-white to-transparent z-10"
+            className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-20 bg-gradient-to-r from-white to-transparent z-10"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-24 bg-gradient-to-l from-white to-transparent z-10"
+            className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-20 bg-gradient-to-l from-white to-transparent z-10"
           />
 
           <div className="ft-marquee-ltr">
             {[0, 1].map((loopIdx) => (
-              <div key={loopIdx} className="flex gap-6 pr-6" aria-hidden={loopIdx === 1}>
+              <div key={loopIdx} className="flex gap-4 sm:gap-6 pr-4 sm:pr-6" aria-hidden={loopIdx === 1}>
                 {visibleTestimonials.map((t, idx) => (
                   <article
                     key={`${loopIdx}-${t.id}`}
                     className={`ft-wave-card ${
                       idx % 2 === 1 ? "ft-wave-card-alt" : ""
-                    } w-[330px] sm:w-[380px] shrink-0 p-6 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] flex flex-col justify-between gap-4 shadow-xs cursor-pointer relative`}
+                    } w-[260px] sm:w-[360px] shrink-0 p-4 sm:p-6 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] flex flex-col justify-between gap-3 sm:gap-4 shadow-xs cursor-pointer relative`}
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">

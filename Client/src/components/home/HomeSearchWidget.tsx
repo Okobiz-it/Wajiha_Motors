@@ -37,11 +37,12 @@ export function HomeSearchWidget({
 
   // Shop Parts state
   const [partCategory, setPartCategory] = useState("");
-  const [partMake, setPartMake] = useState("");
+  const [partBrand, setPartBrand] = useState("");
   const [partKeyword, setPartKeyword] = useState("");
 
   // Accessories state
   const [accCategory, setAccCategory] = useState("");
+  const [accBrand, setAccBrand] = useState("");
   const [accKeyword, setAccKeyword] = useState("");
 
   // Book Service state
@@ -67,18 +68,31 @@ export function HomeSearchWidget({
     return Array.from(seen.values());
   }, [brands, cars]);
 
-  const partMakesList = useMemo(() => {
-    const fromParts = parts.flatMap((p) => p.compatibleMakes || []);
+  const partBrandList = useMemo(() => {
     const fromBrands = brands
-      .filter((b) => b.active && (b.type === "Vehicles" || b.type === "Vehicles & Parts" || b.type === "All"))
+      .filter((b) => b.active && (b.type === "Parts" || b.type === "Vehicles & Parts" || b.type === "All"))
       .map((b) => b.name);
+    const fromParts = parts.map((p) => p.brand);
     const seen = new Map<string, string>();
-    for (const m of [...fromParts, ...fromBrands]) {
+    for (const m of [...fromBrands, ...fromParts]) {
       const k = m.trim().toLowerCase();
       if (k && !seen.has(k)) seen.set(k, m.trim());
     }
     return Array.from(seen.values());
   }, [brands, parts]);
+
+  const accBrandList = useMemo(() => {
+    const fromBrands = brands
+      .filter((b) => b.active && (b.type === "Accessories" || b.type === "All"))
+      .map((b) => b.name);
+    const fromAcc = accessories.map((a) => a.brand);
+    const seen = new Map<string, string>();
+    for (const m of [...fromBrands, ...fromAcc]) {
+      const k = m.trim().toLowerCase();
+      if (k && !seen.has(k)) seen.set(k, m.trim());
+    }
+    return Array.from(seen.values());
+  }, [brands, accessories]);
 
   const partCategoryList = useMemo(() => {
     const fromCats = categories.filter((c) => c.active && c.vertical === "Parts").map((c) => c.name);
@@ -110,13 +124,14 @@ export function HomeSearchWidget({
     } else if (activeTab === "parts") {
       const params = new URLSearchParams();
       if (partCategory) params.set("category", partCategory);
-      if (partMake) params.set("make", partMake);
+      if (partBrand) params.set("brand", partBrand);
       if (partKeyword.trim()) params.set("q", partKeyword.trim());
       const q = params.toString();
       router.push(q ? `/parts?${q}` : "/parts");
     } else if (activeTab === "accessories") {
       const params = new URLSearchParams();
       if (accCategory) params.set("category", accCategory);
+      if (accBrand) params.set("brand", accBrand);
       if (accKeyword.trim()) params.set("q", accKeyword.trim());
       const q = params.toString();
       router.push(q ? `/accessories?${q}` : "/accessories");
@@ -263,17 +278,17 @@ export function HomeSearchWidget({
               </div>
 
               <div>
-                <label htmlFor="home-part-make" className="block text-[11px] font-bold text-slate-500 leading-none mb-1.5">
-                  গাড়ির ব্র্যান্ড
+                <label htmlFor="home-part-brand" className="block text-[11px] font-bold text-slate-500 leading-none mb-1.5">
+                  পার্টসের ব্র্যান্ড
                 </label>
                 <CustomSelect
-                  id="home-part-make"
-                  value={partMake}
-                  onChange={(e) => setPartMake(e.target.value)}
+                  id="home-part-brand"
+                  value={partBrand}
+                  onChange={(e) => setPartBrand(e.target.value)}
                   className="w-full h-[44px] px-3.5 rounded-[4px] border border-[#E2E8F0] bg-[#F4F6F9] text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A]"
                 >
                   <option value="">সকল ব্র্যান্ড</option>
-                  {partMakesList.map((m) => (
+                  {partBrandList.map((m) => (
                     <option key={m} value={m}>
                       {m}
                     </option>
@@ -308,7 +323,7 @@ export function HomeSearchWidget({
           )}
 
           {activeTab === "accessories" && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
               <div>
                 <label htmlFor="home-acc-cat" className="block text-[11px] font-bold text-slate-500 leading-none mb-1.5">
                   অ্যাক্সেসরিজ ক্যাটাগরি
@@ -323,6 +338,25 @@ export function HomeSearchWidget({
                   {accCategoryList.map((c) => (
                     <option key={c} value={c}>
                       {c}
+                    </option>
+                  ))}
+                </CustomSelect>
+              </div>
+
+              <div>
+                <label htmlFor="home-acc-brand" className="block text-[11px] font-bold text-slate-500 leading-none mb-1.5">
+                  অ্যাক্সেসরিজ ব্র্যান্ড
+                </label>
+                <CustomSelect
+                  id="home-acc-brand"
+                  value={accBrand}
+                  onChange={(e) => setAccBrand(e.target.value)}
+                  className="w-full h-[44px] px-3.5 rounded-[4px] border border-[#E2E8F0] bg-[#F4F6F9] text-sm font-medium text-[#0B192C] focus:outline-none focus:border-[#D91E2A]"
+                >
+                  <option value="">সকল ব্র্যান্ড</option>
+                  {accBrandList.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
                     </option>
                   ))}
                 </CustomSelect>

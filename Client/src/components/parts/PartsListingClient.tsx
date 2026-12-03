@@ -62,7 +62,12 @@ function PartsListingInner({
     const matched = categoryList.find((c) => c.toLowerCase() === cat.toLowerCase());
     return [(matched || cat) as PartCategory];
   });
-  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
+  const [selectedBrands, setSelectedBrands] = useState<string[]>(() => {
+    const b = searchParams.get("brand");
+    if (!b) return [];
+    const matched = brandList.find((br) => br.toLowerCase() === b.toLowerCase());
+    return [matched || b];
+  });
   const [maxPrice, setMaxPrice] = useState(sliderMax);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
