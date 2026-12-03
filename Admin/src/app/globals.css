@@ -102,7 +102,12 @@ body {
     display: table-footer-group;
   }
 
-  #wm-printable-receipt tr,
+  #wm-printable-receipt .wm-outer-body-row {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  #wm-printable-receipt .wm-item-row,
   #wm-printable-receipt .wm-avoid-break {
     break-inside: avoid;
     page-break-inside: avoid;

@@ -73,7 +73,7 @@ function normalizeDb(rawInput: Partial<AdminDatabase>): AdminDatabase {
     phone: "01974796781 / 01715796781",
     email: "hossenrafaet@gmail.com, m.rafaeth@yahoo.com",
     address: "সরকারি কলেজ মোড়, টার্মিনাল রোড, মির্জাপুর, দিনাজপুর",
-    bkashMerchant: "01974796781",
+    bkashMerchant: "01715796781",
     nagadMerchant: "01715796781",
     insideDhakaFee: 60,
     outsideDhakaFee: 120,

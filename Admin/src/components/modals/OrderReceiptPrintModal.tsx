@@ -135,11 +135,11 @@ export function OrderReceiptPrintModal({
             </tfoot>
 
             <tbody>
-              <tr>
+              <tr className="wm-outer-body-row">
                 <td className="p-0 align-top">
                   <div className="p-6 sm:p-8 print:px-7 print:py-5 space-y-5">
             {/* Receipt Metadata Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#DCE3EC]">
+            <div className="wm-avoid-break flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#DCE3EC]">
               <div>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[4px] bg-emerald-50 border border-emerald-300 text-emerald-700 text-[11px] font-extrabold uppercase tracking-widest mb-1.5">
                   <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
@@ -228,7 +228,7 @@ export function OrderReceiptPrintModal({
             </div>
 
             {/* Line Items Table */}
-            <div className="border border-[#DCE3EC] rounded-[4px] overflow-hidden">
+            <div className="border border-[#DCE3EC] rounded-[4px] overflow-hidden print:overflow-visible">
               <table className="w-full text-xs text-left border-collapse">
                 <thead className="bg-[#062A53] text-white uppercase tracking-wider text-[10px]">
                   <tr>
@@ -241,7 +241,7 @@ export function OrderReceiptPrintModal({
                 </thead>
                 <tbody className="divide-y divide-[#DCE3EC]">
                   {lineItems.map((item, idx) => (
-                    <tr key={`${item.name}-${idx}`} className={idx % 2 === 0 ? "bg-white" : "bg-[#F5F7FA]/60"}>
+                    <tr key={`${item.name}-${idx}`} className={`wm-item-row ${idx % 2 === 0 ? "bg-white" : "bg-[#F5F7FA]/60"}`}>
                       <td className="py-3 px-3 text-center text-slate-500 font-mono">{idx + 1}</td>
                       <td className="py-3 px-3">
                         <p className="font-bold text-[#062A53]">{item.name}</p>
