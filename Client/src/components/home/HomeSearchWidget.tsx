@@ -22,10 +22,6 @@ interface HomeSearchWidgetProps {
 export function HomeSearchWidget({
   brands = [],
   categories = [],
-  cars = [],
-  parts = [],
-  accessories = [],
-  services = [],
 }: HomeSearchWidgetProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<SearchTab>("cars");
@@ -50,67 +46,59 @@ export function HomeSearchWidget({
 
   const carCategoryList = useMemo(() => {
     const fromCats = categories.filter((c) => c.active && c.vertical === "Cars").map((c) => c.name);
-    const fromCars = cars.map((c) => c.usageType || (c.vehicleType === "Truck" ? "Commercial" : "Passenger"));
-    const merged = Array.from(new Set([...fromCats, ...fromCars].filter(Boolean)));
-    return merged.length > 0 ? merged : ["Passenger", "Commercial"];
-  }, [categories, cars]);
+    return Array.from(new Set(fromCats.filter(Boolean)));
+  }, [categories]);
 
   const carMakesList = useMemo(() => {
-    const fromCars = cars.map((c) => c.make);
     const fromBrands = brands
       .filter((b) => b.active && (b.type === "Vehicles" || b.type === "Vehicles & Parts" || b.type === "All"))
       .map((b) => b.name);
     const seen = new Map<string, string>();
-    for (const m of [...fromCars, ...fromBrands]) {
+    for (const m of fromBrands) {
       const k = m.trim().toLowerCase();
       if (k && !seen.has(k)) seen.set(k, m.trim());
     }
     return Array.from(seen.values());
-  }, [brands, cars]);
+  }, [brands]);
 
   const partBrandList = useMemo(() => {
     const fromBrands = brands
       .filter((b) => b.active && (b.type === "Parts" || b.type === "Vehicles & Parts" || b.type === "All"))
       .map((b) => b.name);
-    const fromParts = parts.map((p) => p.brand);
     const seen = new Map<string, string>();
-    for (const m of [...fromBrands, ...fromParts]) {
+    for (const m of fromBrands) {
       const k = m.trim().toLowerCase();
       if (k && !seen.has(k)) seen.set(k, m.trim());
     }
     return Array.from(seen.values());
-  }, [brands, parts]);
+  }, [brands]);
 
   const accBrandList = useMemo(() => {
     const fromBrands = brands
       .filter((b) => b.active && (b.type === "Accessories" || b.type === "All"))
       .map((b) => b.name);
-    const fromAcc = accessories.map((a) => a.brand);
     const seen = new Map<string, string>();
-    for (const m of [...fromBrands, ...fromAcc]) {
+    for (const m of fromBrands) {
       const k = m.trim().toLowerCase();
       if (k && !seen.has(k)) seen.set(k, m.trim());
     }
     return Array.from(seen.values());
-  }, [brands, accessories]);
+  }, [brands]);
 
   const partCategoryList = useMemo(() => {
     const fromCats = categories.filter((c) => c.active && c.vertical === "Parts").map((c) => c.name);
-    const fromParts = parts.map((p) => p.category);
-    return Array.from(new Set([...fromCats, ...fromParts].filter(Boolean)));
-  }, [categories, parts]);
+    return Array.from(new Set(fromCats.filter(Boolean)));
+  }, [categories]);
 
   const accCategoryList = useMemo(() => {
     const fromCats = categories.filter((c) => c.active && c.vertical === "Accessories").map((c) => c.name);
-    const fromAcc = accessories.map((a) => a.category);
-    return Array.from(new Set([...fromCats, ...fromAcc].filter(Boolean)));
-  }, [categories, accessories]);
+    return Array.from(new Set(fromCats.filter(Boolean)));
+  }, [categories]);
 
   const serviceCategoryList = useMemo(() => {
     const fromCats = categories.filter((c) => c.active && c.vertical === "Services").map((c) => c.name);
-    const fromSrv = services.map((s) => s.category);
-    return Array.from(new Set([...fromCats, ...fromSrv].filter(Boolean)));
-  }, [categories, services]);
+    return Array.from(new Set(fromCats.filter(Boolean)));
+  }, [categories]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();

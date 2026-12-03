@@ -259,9 +259,6 @@ function ServiceFormInner({
                   {categoryOptions.map((c) => (
                     <option key={c.id} value={c.name}>{c.name}</option>
                   ))}
-                  {!categoryOptions.some((c) => c.name === category) && category && (
-                    <option value={category}>{category}</option>
-                  )}
                 </select>
               </div>
               <div>

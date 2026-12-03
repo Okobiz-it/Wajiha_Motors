@@ -111,12 +111,21 @@ export function BodyTypesView({
           initial={editing}
           onClose={() => setModalOpen(false)}
           onSave={async (saved) => {
-            const exists = db.bodyTypes.some((b) => b.id === saved.id);
+            const prev = db.bodyTypes.find((b) => b.id === saved.id);
+            const exists = Boolean(prev);
             const nextBodyTypes = exists
               ? db.bodyTypes.map((b) => (b.id === saved.id ? saved : b))
               : [...db.bodyTypes, saved];
+            const nextCars =
+              prev && prev.name !== saved.name
+                ? db.cars.map((c) =>
+                    c.vehicleType.toLowerCase() === prev.name.toLowerCase()
+                      ? { ...c, vehicleType: saved.name }
+                      : c
+                  )
+                : db.cars;
             await persistDb(
-              { ...db, bodyTypes: nextBodyTypes },
+              { ...db, bodyTypes: nextBodyTypes, cars: nextCars },
               exists ? `Body type "${saved.name}" updated.` : `Body type "${saved.name}" created.`
             );
             setModalOpen(false);

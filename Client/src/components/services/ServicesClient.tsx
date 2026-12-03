@@ -7,13 +7,6 @@ import type { AutoService, StoreCategory } from "@/data/types";
 import { ServiceCard } from "@/components/cards/ServiceCard";
 import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
 
-const CATEGORY_LABELS: Record<string, string> = {
-  "Car Wash": "কার ওয়াশ",
-  "Detailing & Wax": "ডিটেইলিং ও ওয়াক্স",
-  "Mechanical Service": "মেকানিক্যাল সার্ভিস",
-  "Value Combos": "সাশ্রয়ী কম্বো",
-};
-
 interface ServicesClientProps {
   services?: AutoService[];
   categories?: StoreCategory[];
@@ -36,16 +29,15 @@ function ServicesInner({ services = [], categories = [] }: ServicesClientProps) 
     const fromAdmin = categories
       .filter((c) => c.active && c.vertical === "Services")
       .map((c) => c.name);
-    const fromServices = services.map((s) => s.category);
-    const uniqueNames = Array.from(new Set([...fromAdmin, ...fromServices].filter(Boolean)));
+    const uniqueNames = Array.from(new Set(fromAdmin.filter(Boolean)));
     return [
       { id: "All Packages", label: "সকল প্যাকেজ" },
       ...uniqueNames.map((name) => ({
         id: name,
-        label: CATEGORY_LABELS[name] || name,
+        label: name,
       })),
     ];
-  }, [categories, services]);
+  }, [categories]);
 
   const resetFilters = () => {
     setActiveTab("All Packages");

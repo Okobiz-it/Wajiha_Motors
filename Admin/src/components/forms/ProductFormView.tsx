@@ -346,9 +346,6 @@ function ProductFormInner({
                   {categoryOptions.map((c) => (
                     <option key={c.id} value={c.name}>{c.name}</option>
                   ))}
-                  {!categoryOptions.some((c) => c.name === category) && category && (
-                    <option value={category}>{category}</option>
-                  )}
                 </select>
               </div>
               <div>
@@ -357,9 +354,6 @@ function ProductFormInner({
                   {brandOptions.map((b) => (
                     <option key={b.id} value={b.name}>{b.name}</option>
                   ))}
-                  {!brandOptions.some((b) => b.name === brand) && brand && (
-                    <option value={brand}>{brand}</option>
-                  )}
                 </select>
               </div>
               <div>

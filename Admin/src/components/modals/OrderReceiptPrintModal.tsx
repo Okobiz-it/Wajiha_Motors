@@ -107,18 +107,37 @@ export function OrderReceiptPrintModal({
         </div>
 
         {/* Printable Document Body */}
-        <div id="wm-printable-receipt" className="bg-white text-[#062A53] print:pb-16">
-          {/* Uploaded Top Receipt Banner (full width, no side padding) */}
-          <div className="w-full border-b-2 border-[#062A53]/15 bg-white">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={settings.receiptBanner || "/images/receipt-banner.jpg"}
-              alt="ওয়াজিহা মোটরস"
-              className="w-full h-auto block object-contain"
-            />
-          </div>
+        <div id="wm-printable-receipt" className="bg-white text-[#062A53]">
+          <table className="w-full border-collapse">
+            {/* Repeats top banner cleanly on every printed page */}
+            <thead className="print:table-header-group">
+              <tr>
+                <td className="p-0">
+                  <div className="w-full border-b-2 border-[#062A53]/15 bg-white">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={settings.receiptBanner || "/images/receipt-banner.jpg"}
+                      alt="ওয়াজিহা মোটরস"
+                      className="w-full h-auto block object-contain"
+                    />
+                  </div>
+                </td>
+              </tr>
+            </thead>
 
-          <div className="p-6 sm:p-8 print:px-7 print:py-5 space-y-5">
+            {/* Reserves bottom footer space on every printed page */}
+            <tfoot className="hidden print:table-footer-group">
+              <tr>
+                <td className="p-0">
+                  <div className="h-[52px]" aria-hidden="true" />
+                </td>
+              </tr>
+            </tfoot>
+
+            <tbody>
+              <tr>
+                <td className="p-0 align-top">
+                  <div className="p-6 sm:p-8 print:px-7 print:py-5 space-y-5">
             {/* Receipt Metadata Strip */}
             <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#DCE3EC]">
               <div>
@@ -301,9 +320,8 @@ export function OrderReceiptPrintModal({
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-dashed border-[#DCE3EC] flex items-center justify-between text-[11px] text-slate-500 max-w-xs">
-                  <span>Authorized Signature (Accounts)</span>
-                  <span className="font-heading font-bold text-[#062A53]">WAJIAH MOTORS</span>
+                <div className="pt-3 border-t border-dashed border-[#DCE3EC] text-[11px] italic text-slate-500 max-w-xs">
+                  *System generated receipt. No need to signature.
                 </div>
               </div>
 
@@ -333,10 +351,17 @@ export function OrderReceiptPrintModal({
                 </div>
               </div>
             </div>
-          </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
 
-          {/* Designed Bottom Footer (pinned to bottom of PDF pages on print) */}
-          <footer className="border-t-2 border-[#0054A6] bg-[#F5F7FA] px-7 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#062A53] print:fixed print:bottom-0 print:inset-x-0 print:z-50">
+          {/* Designed Bottom Footer (fixed to very bottom of every printed PDF page) */}
+          <footer
+            id="wm-receipt-footer"
+            className="border-t-2 border-[#0054A6] bg-[#F5F7FA] px-7 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#062A53]"
+          >
             <div className="flex items-center gap-2 font-bold">
               <span className="inline-block w-2 h-2 rounded-full bg-[#D91E2A]" aria-hidden="true" />
               <span>WAJIAH MOTORS</span>

@@ -182,12 +182,34 @@ export function BrandsView({
           initial={editing}
           onClose={() => setModalOpen(false)}
           onSave={async (saved) => {
-            const exists = db.brands.some((b) => b.id === saved.id);
+            const prev = db.brands.find((b) => b.id === saved.id);
+            const exists = Boolean(prev);
             const nextBrands = exists
               ? db.brands.map((b) => (b.id === saved.id ? saved : b))
               : [saved, ...db.brands];
+            let nextCars = db.cars;
+            let nextParts = db.parts;
+            let nextAccessories = db.accessories;
+            if (prev && prev.name !== saved.name) {
+              const oldLower = prev.name.toLowerCase();
+              if (mode === "vehicles" || mode === "homepage" || saved.type === "Vehicles" || saved.type === "Vehicles & Parts" || saved.type === "All") {
+                nextCars = db.cars.map((c) =>
+                  c.make.toLowerCase() === oldLower ? { ...c, make: saved.name } : c
+                );
+              }
+              if (mode === "parts" || saved.type === "Parts" || saved.type === "Vehicles & Parts" || saved.type === "All") {
+                nextParts = db.parts.map((p) =>
+                  p.brand.toLowerCase() === oldLower ? { ...p, brand: saved.name } : p
+                );
+              }
+              if (mode === "accessories" || saved.type === "Accessories" || saved.type === "All") {
+                nextAccessories = db.accessories.map((a) =>
+                  a.brand.toLowerCase() === oldLower ? { ...a, brand: saved.name } : a
+                );
+              }
+            }
             const ok = await persistDb(
-              { ...db, brands: nextBrands },
+              { ...db, brands: nextBrands, cars: nextCars, parts: nextParts, accessories: nextAccessories },
               exists ? `Brand "${saved.name}" updated.` : `Brand "${saved.name}" added.`
             );
             if (ok) setModalOpen(false);

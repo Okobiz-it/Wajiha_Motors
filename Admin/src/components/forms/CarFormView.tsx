@@ -311,9 +311,6 @@ function CarFormInner({
                   {carCategoryOptions.map((c) => (
                     <option key={c.id} value={c.name}>{c.name}</option>
                   ))}
-                  {!carCategoryOptions.some((c) => c.name === usageType) && usageType && (
-                    <option value={usageType}>{usageType}</option>
-                  )}
                 </select>
               </div>
               <div>
@@ -322,9 +319,6 @@ function CarFormInner({
                   {brandOptions.map((b) => (
                     <option key={b.id} value={b.name}>{b.name}</option>
                   ))}
-                  {!brandOptions.some((b) => b.name === make) && make && (
-                    <option value={make}>{make}</option>
-                  )}
                 </select>
               </div>
               <div>
@@ -333,9 +327,6 @@ function CarFormInner({
                   {activeBodyTypes.map((bt) => (
                     <option key={bt.id} value={bt.name}>{bt.name}</option>
                   ))}
-                  {!activeBodyTypes.some((bt) => bt.name === vehicleType) && vehicleType && (
-                    <option value={vehicleType}>{vehicleType}</option>
-                  )}
                 </select>
               </div>
               <div>
@@ -354,7 +345,7 @@ function CarFormInner({
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
               <div>
-                <label className="block font-bold text-slate-600 mb-1">1. Mileage (মাইল) *</label>
+                <label className="block font-bold text-slate-600 mb-1">1. Mileage (মাইলেজ) *</label>
                 <input type="number" required value={mileage} onChange={(e) => setMileage(Number(e.target.value) || 0)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm" />
               </div>
               <div>

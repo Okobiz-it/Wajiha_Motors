@@ -51,22 +51,20 @@ function CarsListingInner({
     const fromAdmin = categories
       .filter((c) => c.active && c.vertical === "Cars")
       .map((c) => c.name);
-    const fromCars = cars.map((c) => c.usageType || (c.vehicleType === "Truck" ? "Commercial" : "Passenger"));
-    const merged = Array.from(new Set([...fromAdmin, ...fromCars].filter(Boolean)));
-    return merged.length > 0 ? merged : ["Passenger", "Commercial"];
-  }, [categories, cars]);
+    return Array.from(new Set(fromAdmin.filter(Boolean)));
+  }, [categories]);
 
   const brandList = useMemo(() => {
     const fromBrands = brands
       .filter((b) => b.active && (b.type === "Vehicles" || b.type === "Vehicles & Parts" || b.type === "All"))
       .map((b) => b.name);
-    return Array.from(new Set([...fromBrands, ...cars.map((c) => c.make)]));
-  }, [brands, cars]);
+    return Array.from(new Set(fromBrands.filter(Boolean)));
+  }, [brands]);
 
   const vehicleTypeList = useMemo(() => {
     const fromAdmin = bodyTypes.filter((b) => b.active).map((b) => b.name);
-    return Array.from(new Set([...fromAdmin, ...cars.map((c) => c.vehicleType)]));
-  }, [bodyTypes, cars]);
+    return Array.from(new Set(fromAdmin.filter(Boolean)));
+  }, [bodyTypes]);
 
   const [keyword, setKeyword] = useState(() => searchParams.get("q") || "");
   const [selectedUsageTypes, setSelectedUsageTypes] = useState<CarUsageType[]>(() => {
@@ -243,22 +241,24 @@ function CarsListingInner({
       </div>
 
       {/* 1. Car Usage Type */}
-      <div>
-        <h3 className="text-xs font-bold tracking-wider text-slate-500 mb-2.5">গাড়ির ধরন</h3>
-        <div className="space-y-2">
-          {usageTypeList.map((u) => (
-            <label key={u} className="flex items-center gap-2.5 text-sm text-[#0B192C] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedUsageTypes.includes(u)}
-                onChange={() => toggleItem(selectedUsageTypes, u, setSelectedUsageTypes)}
-                className="w-4 h-4 accent-[#D91E2A] rounded"
-              />
-              <span className="font-medium">{USAGE_LABELS[u] || u}</span>
-            </label>
-          ))}
+      {usageTypeList.length > 0 && (
+        <div>
+          <h3 className="text-xs font-bold tracking-wider text-slate-500 mb-2.5">গাড়ির ধরন</h3>
+          <div className="space-y-2">
+            {usageTypeList.map((u) => (
+              <label key={u} className="flex items-center gap-2.5 text-sm text-[#0B192C] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={selectedUsageTypes.includes(u)}
+                  onChange={() => toggleItem(selectedUsageTypes, u, setSelectedUsageTypes)}
+                  className="w-4 h-4 accent-[#D91E2A] rounded"
+                />
+                <span className="font-medium">{USAGE_LABELS[u] || u}</span>
+              </label>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 2. Brand */}
       <div>

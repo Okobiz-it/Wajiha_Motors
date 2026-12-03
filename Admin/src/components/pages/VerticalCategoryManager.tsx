@@ -130,12 +130,44 @@ export function VerticalCategoryManager({
           initial={editing}
           onClose={() => setModalOpen(false)}
           onSave={async (saved) => {
-            const exists = db.categories.some((c) => c.id === saved.id);
+            const prev = db.categories.find((c) => c.id === saved.id);
+            const exists = Boolean(prev);
             const nextCategories = exists
               ? db.categories.map((c) => (c.id === saved.id ? saved : c))
               : [...db.categories, saved];
+            let nextCars = db.cars;
+            let nextParts = db.parts;
+            let nextAccessories = db.accessories;
+            let nextServices = db.services;
+            if (prev && prev.name !== saved.name) {
+              const oldLower = prev.name.toLowerCase();
+              if (vertical === "Cars") {
+                nextCars = db.cars.map((c) =>
+                  (c.usageType || "").toLowerCase() === oldLower ? { ...c, usageType: saved.name } : c
+                );
+              } else if (vertical === "Parts") {
+                nextParts = db.parts.map((p) =>
+                  p.category.toLowerCase() === oldLower ? { ...p, category: saved.name } : p
+                );
+              } else if (vertical === "Accessories") {
+                nextAccessories = db.accessories.map((a) =>
+                  a.category.toLowerCase() === oldLower ? { ...a, category: saved.name } : a
+                );
+              } else if (vertical === "Services") {
+                nextServices = db.services.map((s) =>
+                  s.category.toLowerCase() === oldLower ? { ...s, category: saved.name } : s
+                );
+              }
+            }
             const ok = await persistDb(
-              { ...db, categories: nextCategories },
+              {
+                ...db,
+                categories: nextCategories,
+                cars: nextCars,
+                parts: nextParts,
+                accessories: nextAccessories,
+                services: nextServices,
+              },
               exists ? `Category "${saved.name}" updated.` : `Category "${saved.name}" added.`
             );
             if (ok) setModalOpen(false);

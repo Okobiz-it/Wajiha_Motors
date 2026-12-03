@@ -84,7 +84,7 @@ function normalizeDb(rawInput: Partial<AdminDatabase>): AdminDatabase {
     heroSlides: raw.heroSlides || [],
     categories: raw.categories || [],
     brands: raw.brands || [],
-    bodyTypes: raw.bodyTypes && raw.bodyTypes.length > 0 ? raw.bodyTypes : DEFAULT_BODY_TYPES,
+    bodyTypes: Array.isArray(raw.bodyTypes) ? raw.bodyTypes : DEFAULT_BODY_TYPES,
     cars: (raw.cars || []).map((c) => {
       const images = c.images && c.images.length > 0 ? c.images : c.image ? [c.image] : [];
       const thumbnail = c.thumbnail || c.image || images[0] || "";

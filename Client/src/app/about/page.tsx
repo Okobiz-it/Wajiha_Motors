@@ -95,11 +95,13 @@ export default function AboutPage() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {[
-                  "১. যানবাহন বিক্রয়",
-                  "২. অটোমোটিভ সার্ভিসিং",
-                  "৩. জেনুইন স্পেয়ার পার্টস",
-                  "৪. গ্রাহক সহায়তা",
-                  "৫. কমার্শিয়াল ভেহিকেল সলিউশন",
+                  "১। ভেহিকেল সার্ভিস",
+                  "২। গাড়ি বিক্রি",
+                  "৩।সকল ব্যান্ডের স্পেয়ার পার্টস বিক্রি",
+                  "৪। কার/ পিকআপ ওয়াশ",
+                  "৫। ডেইন্ট, পেইন্ট",
+                  "৫। BRTA রেজিস্ট্রেশন, লইসেন্স সহায়তা প্রধান",
+                  "৬। আধুনিক স্ক্যানার দিয়ে গাড়ি ডায়গনিসিস করা",
                 ].map((point) => (
                   <div key={point} className="flex items-start gap-2 text-sm font-semibold text-[#0B192C]">
                     <CheckCircle2 className="w-4 h-4 text-[#D91E2A] shrink-0 mt-0.5" aria-hidden="true" />
@@ -149,10 +151,10 @@ export default function AboutPage() {
             <div className="lg:col-span-7 space-y-4">
               <div>
                 <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#062A53]">
-                  মোঃ রাফায়েত হোসেন
+                  মোঃ রেফায়েত হোসেন
                 </h2>
                 <p className="text-sm font-bold text-[#D91E2A] mt-1">
-                  Incharge | Wajiha Motors
+                  ফাউন্ডার | ওয়াজিহা মটরস্
                 </p>
               </div>
 
@@ -240,7 +242,7 @@ export default function AboutPage() {
                 অভিজ্ঞ বিশেষজ্ঞ দল
               </span>
               <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0B192C]">
-                আমাদের প্রধান প্রকৌশলীগণ
+                আমাদের প্রধান টেকনিশিয়ানগণ
               </h2>
             </div>
           </div>

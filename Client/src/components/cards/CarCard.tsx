@@ -53,7 +53,7 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-[#E2E8F0] text-xs font-medium text-slate-600 tabular-nums">
               <div className="flex items-center gap-1.5 truncate">
                 <Gauge className="w-4 h-4 text-[#D91E2A] shrink-0" aria-hidden="true" />
-                <span className="truncate">{car.mileage.toLocaleString()} মাইল</span>
+                <span className="truncate">{car.mileage.toLocaleString()} মাইলেজ</span>
               </div>
               <div className="flex items-center gap-1.5 truncate">
                 <ShieldCheck className="w-4 h-4 text-[#D91E2A] shrink-0" aria-hidden="true" />
@@ -114,7 +114,7 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
           <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 mt-3.5 py-3.5 border-y border-[#E2E8F0] text-xs font-medium text-slate-600 tabular-nums">
             <div className="flex items-center gap-1.5 truncate">
               <Gauge className="w-3.5 h-3.5 text-[#D91E2A] shrink-0" aria-hidden="true" />
-              <span className="truncate">{car.mileage.toLocaleString()} মাইল</span>
+              <span className="truncate">{car.mileage.toLocaleString()} মাইলেজ</span>
             </div>
             <div className="flex items-center gap-1.5 truncate">
               <ShieldCheck className="w-3.5 h-3.5 text-[#D91E2A] shrink-0" aria-hidden="true" />

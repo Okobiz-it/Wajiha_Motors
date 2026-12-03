@@ -37,15 +37,15 @@ function AccessoriesListingInner({
 
   const categoryList = useMemo(() => {
     const fromAdmin = categories.filter((c) => c.active && c.vertical === "Accessories").map((c) => c.name);
-    return Array.from(new Set([...fromAdmin, ...accessories.map((a) => a.category)]));
-  }, [categories, accessories]);
+    return Array.from(new Set(fromAdmin.filter(Boolean)));
+  }, [categories]);
 
   const brandList = useMemo(() => {
     const fromAdmin = brands
       .filter((b) => b.active && (b.type === "Accessories" || b.type === "All"))
       .map((b) => b.name);
-    return Array.from(new Set([...fromAdmin, ...accessories.map((a) => a.brand)]));
-  }, [brands, accessories]);
+    return Array.from(new Set(fromAdmin.filter(Boolean)));
+  }, [brands]);
 
   const { sliderMin, sliderMax } = useMemo(() => {
     const prices = accessories.map((a) => a.price).filter((p) => Number.isFinite(p) && p >= 0);

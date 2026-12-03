@@ -38,15 +38,15 @@ function PartsListingInner({
 
   const categoryList = useMemo(() => {
     const fromAdmin = categories.filter((c) => c.active && c.vertical === "Parts").map((c) => c.name);
-    return Array.from(new Set([...fromAdmin, ...parts.map((p) => p.category)]));
-  }, [categories, parts]);
+    return Array.from(new Set(fromAdmin.filter(Boolean)));
+  }, [categories]);
 
   const brandList = useMemo(() => {
     const fromAdmin = brands
       .filter((b) => b.active && (b.type === "Parts" || b.type === "Vehicles & Parts" || b.type === "All"))
       .map((b) => b.name);
-    return Array.from(new Set([...fromAdmin, ...parts.map((p) => p.brand)]));
-  }, [brands, parts]);
+    return Array.from(new Set(fromAdmin.filter(Boolean)));
+  }, [brands]);
 
   const { sliderMin, sliderMax } = useMemo(() => {
     const prices = parts.map((p) => p.price).filter((p) => Number.isFinite(p) && p >= 0);

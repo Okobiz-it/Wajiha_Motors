@@ -32,7 +32,7 @@ export function EngineersView() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-xl font-extrabold uppercase text-[#062A53]">
-            Lead Engineers (আমাদের প্রধান প্রকৌশলীগণ)
+            Lead Engineers (আমাদের প্রধান টেকনিশিয়ানগণ)
           </h2>
           <p className="text-xs text-slate-500">
             Manage engineer names and designations shown on the About page.
