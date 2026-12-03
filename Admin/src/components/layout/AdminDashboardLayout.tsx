@@ -227,24 +227,7 @@ export function AdminDashboardLayout({
               {activeLabel}
             </h1>
           </div>
-
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-[4px] bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              Live DB Synced
-            </span>
-            <a
-              href="http://localhost:3000"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-[#DCE3EC] bg-white hover:border-[#0054A6] text-xs font-bold text-[#062A53]"
-            >
-              <span>Live Site</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          </div>
         </header>
-
         <main className="p-4 sm:p-8 flex-1 space-y-6">
           {loading || !db ? (
             <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-12 text-center text-sm font-semibold text-[#062A53]">
