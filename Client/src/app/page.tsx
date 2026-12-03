@@ -296,7 +296,7 @@ async function HomeContent() {
       <FeaturedCarsSection cars={storefront.cars} />
 
       {/* 8. Trending Car Parts (Fixed full-width cards + Subheading added) */}
-      <section className="py-14 lg:py-[72px] bg-white">
+      <section className="pt-14 pb-8 lg:pt-[72px] lg:pb-10 bg-white">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
             <span className="inline-block text-xs font-bold tracking-wider text-[#D91E2A] mb-2">
@@ -328,7 +328,7 @@ async function HomeContent() {
       </section>
 
       {/* 8B. Trending Car Accessories */}
-      <section className="py-14 lg:py-[72px] bg-[#F5F7FA] border-y border-[#DCE3EC]">
+      <section className="pt-14 pb-8 lg:pt-[72px] lg:pb-10 bg-[#F5F7FA] border-y border-[#DCE3EC]">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
             <span className="inline-block text-xs font-bold tracking-wider text-[#D91E2A] mb-2">
@@ -360,7 +360,7 @@ async function HomeContent() {
       </section>
 
       {/* 9. Car Care & Combos */}
-      <section className="py-14 lg:py-[72px] bg-white border-b border-[#DCE3EC]">
+      <section className="pt-14 pb-8 lg:pt-[72px] lg:pb-10 bg-white border-b border-[#DCE3EC]">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
             <span className="inline-block text-xs font-bold tracking-wider text-[#D91E2A] mb-2">

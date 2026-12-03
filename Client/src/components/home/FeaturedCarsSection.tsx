@@ -8,7 +8,7 @@ export function FeaturedCarsSection({ cars = [] }: { cars?: Car[] }) {
   const featuredCars = (featured.length > 0 ? featured : cars).slice(0, 6);
 
   return (
-    <section className="py-14 lg:py-[72px] bg-[#F4F6F9]">
+    <section className="pt-14 pb-8 lg:pt-[72px] lg:pb-10 bg-[#F4F6F9]">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-8">
           <span className="inline-block text-xs font-bold tracking-wider text-[#D91E2A] mb-2">
