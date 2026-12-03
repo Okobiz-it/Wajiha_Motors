@@ -14,11 +14,6 @@ interface CarCardProps {
 
 export function CarCard({ car, view = "grid" }: CarCardProps) {
   const isNew = car.condition === "New";
-
-  const badgeClass = isNew
-    ? "bg-[#D91E2A] text-white"
-    : "bg-[#0B192C] text-white";
-
   const conditionLabel = isNew ? "নতুন" : "রিকন্ডিশনড";
 
   if (view === "list") {
@@ -32,11 +27,6 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
             sizes="(max-width: 768px) 100vw, 320px"
             className="object-cover"
           />
-          <span
-            className={`absolute top-3 left-3 px-2.5 py-1 rounded-[4px] text-[11px] font-bold tracking-wide shadow-xs ${badgeClass}`}
-          >
-            {conditionLabel}
-          </span>
         </div>
 
         <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between gap-4 min-w-0">
@@ -107,11 +97,6 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover group-hover:scale-105 transition-transform duration-300"
         />
-        <span
-          className={`absolute top-3 left-3 px-2.5 py-1 rounded-[4px] text-[11px] font-bold tracking-wide shadow-xs ${badgeClass}`}
-        >
-          {conditionLabel}
-        </span>
       </Link>
 
       <div className="p-5 flex-1 flex flex-col justify-between min-w-0">

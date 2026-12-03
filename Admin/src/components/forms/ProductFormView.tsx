@@ -159,7 +159,7 @@ function ProductFormInner({
   const [mrp, setMrp] = useState(initial?.mrp ?? 500);
   const [discountType, setDiscountType] = useState<DiscountType>(initDiscountType);
   const [discountValue, setDiscountValue] = useState<number>(initDiscountValue);
-  const [stockCount, setStockCount] = useState(initial?.stockCount ?? 20);
+  const stockCount = initial?.stockCount ?? 20;
   const [inStock, setInStock] = useState(initial?.inStock ?? true);
   const [images, setImages] = useState<string[]>(initImages);
   const [thumbnail, setThumbnail] = useState(initThumb);
@@ -366,17 +366,11 @@ function ProductFormInner({
                 <label className="block font-bold uppercase text-slate-500 mb-1">SKU Code</label>
                 <input value={sku} onChange={(e) => setSku(e.target.value)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] font-mono text-sm" />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold uppercase text-slate-500 mb-1">Stock Qty</label>
-                  <input type="number" value={stockCount} onChange={(e) => setStockCount(Number(e.target.value) || 0)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm" />
-                </div>
-                <div className="flex items-end">
-                  <label className="flex items-center gap-2 h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] w-full cursor-pointer font-bold text-[#062A53]">
-                    <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} className="w-4 h-4 accent-[#0054A6]" />
-                    In Stock
-                  </label>
-                </div>
+              <div className="flex items-end">
+                <label className="flex items-center gap-2 h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] w-full cursor-pointer font-bold text-[#062A53]">
+                  <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} className="w-4 h-4 accent-[#0054A6]" />
+                  In Stock
+                </label>
               </div>
             </div>
           </div>

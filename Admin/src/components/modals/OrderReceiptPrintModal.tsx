@@ -107,8 +107,8 @@ export function OrderReceiptPrintModal({
         </div>
 
         {/* Printable Document Body */}
-        <div id="wm-printable-receipt" className="bg-white text-[#062A53]">
-          {/* Uploaded Top Receipt Banner */}
+        <div id="wm-printable-receipt" className="bg-white text-[#062A53] print:pb-16">
+          {/* Uploaded Top Receipt Banner (full width, no side padding) */}
           <div className="w-full border-b-2 border-[#062A53]/15 bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -118,7 +118,7 @@ export function OrderReceiptPrintModal({
             />
           </div>
 
-          <div className="p-6 sm:p-8 print:p-0 space-y-5">
+          <div className="p-6 sm:p-8 print:px-7 print:py-5 space-y-5">
             {/* Receipt Metadata Strip */}
             <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#DCE3EC]">
               <div>
@@ -334,6 +334,19 @@ export function OrderReceiptPrintModal({
               </div>
             </div>
           </div>
+
+          {/* Designed Bottom Footer (pinned to bottom of PDF pages on print) */}
+          <footer className="border-t-2 border-[#0054A6] bg-[#F5F7FA] px-7 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#062A53] print:fixed print:bottom-0 print:inset-x-0 print:z-50">
+            <div className="flex items-center gap-2 font-bold">
+              <span className="inline-block w-2 h-2 rounded-full bg-[#D91E2A]" aria-hidden="true" />
+              <span>WAJIAH MOTORS</span>
+              <span className="text-slate-400 font-normal">&bull;</span>
+              <span className="font-semibold text-slate-600">Official Verified Payment Receipt</span>
+            </div>
+            <div className="text-slate-600 font-medium tabular-nums">
+              সরকারি কলেজ মোড়, টার্মিনাল রোড, মির্জাপুর, দিনাজপুর &bull; Hotline: 01974796781, 01715796781
+            </div>
+          </footer>
         </div>
       </div>
     </div>

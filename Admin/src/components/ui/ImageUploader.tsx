@@ -121,7 +121,7 @@ export function SingleImageUploader({
             <ImagePlus className="w-7 h-7 text-[#0054A6]" />
           )}
           <span className="text-xs font-bold text-[#062A53]">
-            {uploading ? "Compressing with Sharp & uploading..." : "Click to upload image (Compressed via Sharp)"}
+            {uploading ? "Compressing with Sharp & uploading..." : "Click to upload image"}
           </span>
           <input type="file" accept="image/*" onChange={handleFile} className="hidden" disabled={uploading} />
         </label>
@@ -200,7 +200,7 @@ export function MultiImageUploader({
           <ImagePlus className="w-7 h-7 text-[#0054A6]" />
         )}
         <span className="text-xs font-bold text-[#062A53]">
-          {uploading ? "Uploading..." : "Click to upload image (Compressed via Sharp)"}
+          {uploading ? "Uploading..." : "Click to upload image"}
         </span>
         <input
           type="file"

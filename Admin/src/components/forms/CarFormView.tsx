@@ -59,8 +59,6 @@ export function CarFormView({ carId }: { carId?: string }) {
 function buildCarSnapshot(v: {
   name: string;
   slug: string;
-  year: number;
-  model: string;
   usageType: string;
   make: string;
   vehicleType: string;
@@ -68,10 +66,6 @@ function buildCarSnapshot(v: {
   mileage: number;
   transmission: string;
   fuelType: string;
-  engine: string;
-  horsepower: string;
-  drivetrain: string;
-  description: string;
   images: string[];
   thumbnail: string;
   specs: Record<string, string>;
@@ -97,6 +91,20 @@ function CarFormInner({
   );
   const activeBodyTypes = db.bodyTypes.filter((b) => b.active);
   const carCategoryOptions = db.categories.filter((c) => c.active && c.vertical === "Cars");
+  const fuelTypeOptions = Array.from(
+    new Set(
+      [
+        "Hybrid",
+        "Gasoline",
+        "Diesel",
+        "Electric",
+        "Octane",
+        "Petrol",
+        "CNG",
+        ...db.cars.map((c) => (c.fuelType || "").trim()),
+      ].filter(Boolean)
+    )
+  );
   const featuredCount = db.cars.filter((c) => c.featured).length;
 
   const initUsage = initial?.usageType || carCategoryOptions[0]?.name || "Passenger";
@@ -109,19 +117,19 @@ function CarFormInner({
   const [name, setName] = useState(initial?.name || "");
   const [slug, setSlug] = useState(initial?.slug || "");
   const [slugTouched, setSlugTouched] = useState(Boolean(initial));
-  const [year, setYear] = useState(initial?.year || 2025);
-  const [model, setModel] = useState(initial?.model || "");
+  const year = initial?.year || 2025;
+  const model = initial?.model || "";
   const [usageType, setUsageType] = useState(initUsage);
   const [make, setMake] = useState(initMake);
   const [vehicleType, setVehicleType] = useState(initBody);
   const [condition, setCondition] = useState<"New" | "Refurbished">(initial?.condition || "New");
   const [mileage, setMileage] = useState(initial?.mileage ?? 0);
   const [transmission, setTransmission] = useState<"Automatic" | "Manual">(initial?.transmission || "Automatic");
-  const [fuelType, setFuelType] = useState(initial?.fuelType || "Hybrid");
-  const [engine, setEngine] = useState(initial?.engine || "2.0L Turbo");
-  const [horsepower, setHorsepower] = useState(initial?.horsepower || "200 HP");
-  const [drivetrain, setDrivetrain] = useState(initial?.drivetrain || "AWD");
-  const [description, setDescription] = useState(initial?.description || "");
+  const [fuelType, setFuelType] = useState(initial?.fuelType || fuelTypeOptions[0] || "Hybrid");
+  const engine = initial?.engine || "";
+  const horsepower = initial?.horsepower || "";
+  const drivetrain = initial?.drivetrain || "";
+  const description = initial?.description || "";
   const [images, setImages] = useState<string[]>(initImages);
   const [thumbnail, setThumbnail] = useState(initThumb);
   const [specPairs, setSpecPairs] = useState<SpecPair[]>(initSpecPairs);
@@ -145,8 +153,6 @@ function CarFormInner({
     return buildCarSnapshot({
       name: (initial.name || "").trim(),
       slug: slugify(initial.slug || ""),
-      year: Number(initial.year || 2025),
-      model: (initial.model || "").trim(),
       usageType: initUsage,
       make: initMake,
       vehicleType: initBody,
@@ -154,10 +160,6 @@ function CarFormInner({
       mileage: Number(initial.mileage ?? 0),
       transmission: initial.transmission || "Automatic",
       fuelType: (initial.fuelType || "Hybrid").trim(),
-      engine: (initial.engine || "2.0L Turbo").trim(),
-      horsepower: (initial.horsepower || "200 HP").trim(),
-      drivetrain: (initial.drivetrain || "AWD").trim(),
-      description: (initial.description || "").trim(),
       images: initImages,
       thumbnail: initThumb,
       specs: pairsToSpecsRecord(initSpecPairs),
@@ -169,8 +171,6 @@ function CarFormInner({
   const currentSnapshot = buildCarSnapshot({
     name: name.trim(),
     slug: normalizedSlug,
-    year: Number(year),
-    model: model.trim(),
     usageType,
     make,
     vehicleType,
@@ -178,10 +178,6 @@ function CarFormInner({
     mileage: Number(mileage),
     transmission,
     fuelType: fuelType.trim(),
-    engine: engine.trim(),
-    horsepower: horsepower.trim(),
-    drivetrain: drivetrain.trim(),
-    description: description.trim(),
     images,
     thumbnail,
     specs: pairsToSpecsRecord(specPairs),
@@ -192,12 +188,7 @@ function CarFormInner({
 
   const handleNameChange = (val: string) => {
     setName(val);
-    if (!slugTouched) setSlug(slugify(`${val}-${year}`));
-  };
-
-  const handleYearChange = (val: number) => {
-    setYear(val);
-    if (!slugTouched) setSlug(slugify(`${name}-${val}`));
+    if (!slugTouched) setSlug(slugify(val));
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -256,7 +247,7 @@ function CarFormInner({
             <span>Back to Vehicles</span>
           </Link>
           <h2 className="font-heading text-xl font-extrabold uppercase text-[#062A53]">
-            {initial ? `Edit Vehicle: ${initial.year} ${initial.name}` : "Add New Vehicle"}
+            {initial ? `Edit Vehicle: ${initial.name}` : "Add New Vehicle"}
           </h2>
         </div>
 
@@ -285,7 +276,7 @@ function CarFormInner({
               Basic Details &amp; Classification
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div>
+              <div className="sm:col-span-2">
                 <label className="block font-bold uppercase text-slate-500 mb-1">Vehicle Name *</label>
                 <input
                   required
@@ -294,27 +285,6 @@ function CarFormInner({
                   placeholder="Toyota RAV4 Hybrid XLE"
                   className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
                 />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold uppercase text-slate-500 mb-1">Year *</label>
-                  <input
-                    type="number"
-                    required
-                    value={year}
-                    onChange={(e) => handleYearChange(Number(e.target.value) || 0)}
-                    className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold uppercase text-slate-500 mb-1">Model</label>
-                  <input
-                    value={model}
-                    onChange={(e) => setModel(e.target.value)}
-                    placeholder="RAV4"
-                    className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
-                  />
-                </div>
               </div>
 
               <SlugField
@@ -327,7 +297,7 @@ function CarFormInner({
                 }}
                 onRegenerate={() => {
                   setSlugTouched(false);
-                  setSlug(slugify(`${name}-${year}`));
+                  setSlug(slugify(name));
                 }}
               />
 
@@ -396,24 +366,18 @@ function CarFormInner({
               </div>
               <div>
                 <label className="block font-bold text-slate-600 mb-1">3. Fuel Type *</label>
-                <input required value={fuelType} onChange={(e) => setFuelType(e.target.value)} placeholder="Hybrid / Gasoline / Diesel" className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm" />
+                <select
+                  value={fuelType}
+                  onChange={(e) => setFuelType(e.target.value)}
+                  className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm"
+                >
+                  {fuelTypeOptions.map((ft) => (
+                    <option key={ft} value={ft}>
+                      {ft}
+                    </option>
+                  ))}
+                </select>
               </div>
-              <div>
-                <label className="block font-bold text-slate-600 mb-1">Engine</label>
-                <input value={engine} onChange={(e) => setEngine(e.target.value)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm" />
-              </div>
-              <div>
-                <label className="block font-bold text-slate-600 mb-1">Horsepower</label>
-                <input value={horsepower} onChange={(e) => setHorsepower(e.target.value)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm" />
-              </div>
-              <div>
-                <label className="block font-bold text-slate-600 mb-1">Drivetrain</label>
-                <input value={drivetrain} onChange={(e) => setDrivetrain(e.target.value)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm" />
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Short Summary Description</label>
-              <textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Brief vehicle summary..." className="w-full p-3 rounded-[4px] border border-[#DCE3EC] text-sm" />
             </div>
           </div>
         </div>
