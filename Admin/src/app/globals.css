@@ -95,16 +95,11 @@ body {
   }
 
   #wm-printable-receipt thead {
-    display: table-header-group;
+    display: table-header-group !important;
   }
 
   #wm-printable-receipt tfoot {
-    display: table-footer-group;
-  }
-
-  #wm-printable-receipt .wm-outer-body-row {
-    break-inside: auto !important;
-    page-break-inside: auto !important;
+    display: table-footer-group !important;
   }
 
   #wm-printable-receipt .wm-item-row,
