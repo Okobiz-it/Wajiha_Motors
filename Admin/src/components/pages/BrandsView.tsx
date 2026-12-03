@@ -228,8 +228,8 @@ function BrandFormModal({
           ? "Vehicles"
           : "Vehicles & Parts";
   const [name, setName] = useState(initial?.name || "");
-  const [country, setCountry] = useState(initial?.country || "Japan");
-  const [type, setType] = useState<AdminBrand["type"]>(initial?.type || defaultType);
+  const country = initial?.country ?? "Japan";
+  const type: AdminBrand["type"] = initial?.type || defaultType;
   const [logo, setLogo] = useState(initial?.logo || "");
   const [showOnHome, setShowOnHome] = useState(initial?.showOnHome ?? mode === "homepage");
   const [active, setActive] = useState(initial?.active ?? true);

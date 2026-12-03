@@ -161,7 +161,7 @@ export function BookingModal() {
             <p className="text-sm text-slate-600 max-w-sm mx-auto">
               আপনার রেফারেন্স নম্বর{" "}
               <span className="font-bold text-[#0B192C]">{submittedRef}</span>। ওয়াজিহা মোটরস-এর
-              একজন প্রতিনিধি ১৫ মিনিটের মধ্যে আপনার সাথে যোগাযোগ করবেন।
+              একজন প্রতিনিধি দ্রুত আপনার সাথে যোগাযোগ করবেন।
             </p>
             <button
               type="button"

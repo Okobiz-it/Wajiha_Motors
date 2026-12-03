@@ -165,6 +165,7 @@ export interface OrderItem {
   name: string;
   sku?: string;
   category?: string;
+  image?: string;
   quantity: number;
   unitPrice: number;
   mrp?: number;

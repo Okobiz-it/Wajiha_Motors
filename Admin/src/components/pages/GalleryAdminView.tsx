@@ -89,11 +89,11 @@ export function GalleryAdminView() {
                     {item.active !== false ? `#${item.order} Active` : "Hidden"}
                   </span>
                 </div>
-                <div className="p-4 space-y-1.5">
-                  <h3 className="font-heading text-sm font-extrabold text-[#062A53] line-clamp-1">
+                <div className="p-4 space-y-1">
+                  <h3 className="font-heading text-sm font-extrabold text-[#062A53] truncate" title={item.title}>
                     {item.title}
                   </h3>
-                  <p className="text-xs text-slate-600 line-clamp-2">
+                  <p className="text-xs text-slate-600 truncate" title={item.description || "No description provided."}>
                     {item.description || "No description provided."}
                   </p>
                 </div>

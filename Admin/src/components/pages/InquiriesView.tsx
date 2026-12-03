@@ -5,6 +5,9 @@ import { Calendar, Eye, Mail, MapPin, Phone } from "lucide-react";
 import type { AdminInquiry } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
 import { ModalWrapper } from "../modals/ModalWrapper";
+import { PaginationControls } from "../ui/PaginationControls";
+
+const PAGE_SIZE = 12;
 
 type InquiryFilter = "ALL" | "CAR" | "SERVICE" | "CONTACT";
 
@@ -25,6 +28,7 @@ function StatusBadge({ status }: { status: AdminInquiry["status"] }) {
 export function InquiriesView() {
   const { db, persistDb } = useAdminDb();
   const [filter, setFilter] = useState<InquiryFilter>("ALL");
+  const [page, setPage] = useState(1);
   const [selectedInquiry, setSelectedInquiry] = useState<AdminInquiry | null>(null);
 
   if (!db) return null;
@@ -36,6 +40,10 @@ export function InquiriesView() {
     if (filter === "SERVICE") return t.includes("service");
     return t.includes("contact");
   });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedInquiries = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const updateInquiryStatus = async (inq: AdminInquiry, nextStatus: AdminInquiry["status"]) => {
     const updated = { ...inq, status: nextStatus };
@@ -70,7 +78,10 @@ export function InquiriesView() {
             <button
               key={tab.id}
               type="button"
-              onClick={() => setFilter(tab.id)}
+              onClick={() => {
+                setFilter(tab.id);
+                setPage(1);
+              }}
               className={`px-3 py-1.5 rounded-[4px] text-xs font-bold cursor-pointer transition-colors ${
                 filter === tab.id
                   ? "bg-[#0054A6] text-white"
@@ -87,7 +98,7 @@ export function InquiriesView() {
         <p className="text-sm text-slate-500 py-8 text-center">No entries found for this filter.</p>
       ) : (
         <div className="space-y-3">
-          {filtered.map((inq) => (
+          {paginatedInquiries.map((inq) => (
             <div
               key={inq.id}
               onClick={() => setSelectedInquiry(inq)}
@@ -130,6 +141,16 @@ export function InquiriesView() {
           ))}
         </div>
       )}
+
+      <PaginationControls
+        page={safePage}
+        totalItems={filtered.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={(next) => {
+          setPage(next);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
 
       {selectedInquiry && (
         <ModalWrapper title={`Inquiry Details — ${selectedInquiry.id}`} maxWidth="max-w-3xl" onClose={() => setSelectedInquiry(null)}>
