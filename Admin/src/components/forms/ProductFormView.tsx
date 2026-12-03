@@ -136,8 +136,8 @@ function ProductFormInner({
         : b.type === "Parts" || b.type === "Vehicles & Parts" || b.type === "All")
   );
 
-  const initBrand = initial?.brand || brandOptions[0]?.name || "Brembo";
-  const initCat = initial?.category || categoryOptions[0]?.name || (isAccessory ? "Interiors" : "Brakes & Rotors");
+  const initBrand = initial?.brand || brandOptions[0]?.name || "";
+  const initCat = initial?.category || categoryOptions[0]?.name || "";
   const initDiscountType: DiscountType =
     initial?.discountType || (initial && initial.discountPercent > 0 ? "percent" : "none");
   const initDiscountValue = initial?.discountValue ?? (initial?.discountPercent || 0);
@@ -259,9 +259,9 @@ function ProductFormInner({
       thumbnail: resolvedThumb,
       specs: pairsToSpecsRecord(specPairs),
       richContent,
-      compatibleMakes: initial?.compatibleMakes || ["Toyota", "Honda", "BMW"],
-      compatibleModels: initial?.compatibleModels || ["Universal Fit"],
-      compatibleEngines: initial?.compatibleEngines || ["Standard"],
+      compatibleMakes: initial?.compatibleMakes || [],
+      compatibleModels: initial?.compatibleModels || [],
+      compatibleEngines: initial?.compatibleEngines || [],
     });
     setSaving(false);
   };

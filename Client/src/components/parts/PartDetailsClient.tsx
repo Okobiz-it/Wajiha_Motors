@@ -226,10 +226,16 @@ export function PartDetailsClient({
             />
           ) : (
             <ol className="list-decimal list-inside space-y-2 text-sm text-slate-700 leading-relaxed">
-              <li>শতভাগ আসল ও কারখানা-পরীক্ষিত {part.brand} ব্র্যান্ডের পণ্য।</li>
-              <li>মানানসই ব্র্যান্ড: {part.compatibleMakes.join(", ")}।</li>
-              <li>উপযোগী মডেলসমূহ: {part.compatibleModels.join(", ")}।</li>
-              <li>উপযোগী ইঞ্জিন: {part.compatibleEngines.join(", ")}।</li>
+              {part.brand && <li>শতভাগ আসল ও কারখানা-পরীক্ষিত {part.brand} ব্র্যান্ডের পণ্য।</li>}
+              {part.compatibleMakes.length > 0 && (
+                <li>মানানসই ব্র্যান্ড: {part.compatibleMakes.join(", ")}।</li>
+              )}
+              {part.compatibleModels.length > 0 && (
+                <li>উপযোগী মডেলসমূহ: {part.compatibleModels.join(", ")}।</li>
+              )}
+              {part.compatibleEngines.length > 0 && (
+                <li>উপযোগী ইঞ্জিন: {part.compatibleEngines.join(", ")}।</li>
+              )}
               <li>ওয়াজিহা মোটরস-এর অরিজিনাল পণ্যের নিশ্চয়তা ও রিপ্লেসমেন্ট গ্যারান্টি।</li>
             </ol>
           )}
