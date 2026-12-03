@@ -3,6 +3,8 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
+  LayoutGrid,
+  List,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -65,8 +67,14 @@ function AccessoriesListingInner({
   });
   const [maxPrice, setMaxPrice] = useState(sliderMax);
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [currentPage, setCurrentPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const goToPage = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const resetAll = () => {
     setKeyword("");
@@ -256,21 +264,50 @@ function AccessoriesListingInner({
                 <span className="text-[#D91E2A]">{paginatedItems.length}</span> টি দেখানো হচ্ছে
               </span>
 
-              <div className="flex items-center gap-2">
-                <label htmlFor="acc-sort" className="text-xs font-bold text-slate-500 whitespace-nowrap shrink-0">
-                  বাছাই করুন:
-                </label>
-                <CustomSelect
-                  id="acc-sort"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                  className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0B192C] min-w-[160px]"
-                >
-                  <option value="featured">সবচেয়ে জনপ্রিয়</option>
-                  <option value="price-asc">দাম: কম থেকে বেশি</option>
-                  <option value="price-desc">দাম: বেশি থেকে কম</option>
-                  <option value="rating">সর্বোচ্চ রেটিং</option>
-                </CustomSelect>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <label htmlFor="acc-sort" className="text-xs font-bold text-slate-500 whitespace-nowrap shrink-0">
+                    বাছাই করুন:
+                  </label>
+                  <CustomSelect
+                    id="acc-sort"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                    className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0B192C] min-w-[160px]"
+                  >
+                    <option value="featured">সবচেয়ে জনপ্রিয়</option>
+                    <option value="price-asc">দাম: কম থেকে বেশি</option>
+                    <option value="price-desc">দাম: বেশি থেকে কম</option>
+                    <option value="rating">সর্বোচ্চ রেটিং</option>
+                  </CustomSelect>
+                </div>
+
+                <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-white p-0.5">
+                  <button
+                    type="button"
+                    aria-label="গ্রিড ভিউ"
+                    onClick={() => setViewMode("grid")}
+                    className={`p-1.5 rounded-md cursor-pointer ${
+                      viewMode === "grid"
+                        ? "bg-[#0B192C] text-white"
+                        : "text-slate-500 hover:text-[#0B192C]"
+                    }`}
+                  >
+                    <LayoutGrid className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="লিস্ট ভিউ"
+                    onClick={() => setViewMode("list")}
+                    className={`p-1.5 rounded-md cursor-pointer ${
+                      viewMode === "list"
+                        ? "bg-[#0B192C] text-white"
+                        : "text-slate-500 hover:text-[#0B192C]"
+                    }`}
+                  >
+                    <List className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -288,11 +325,41 @@ function AccessoriesListingInner({
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              <div className={viewMode === "grid" ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" : "space-y-4"}>
                 {paginatedItems.map((item) => (
-                  <PartCard key={item.id} part={item} basePath="/accessories" />
+                  <PartCard key={item.id} part={item} basePath="/accessories" viewMode={viewMode} />
                 ))}
               </div>
+            )}
+
+            {totalPages > 1 && (
+              <nav aria-label="অ্যাক্সেসরিজ পৃষ্ঠা ন্যাভিগেশন" className="flex items-center justify-center gap-2 pt-4">
+                {Array.from({ length: totalPages }).map((_, idx) => {
+                  const pageNum = idx + 1;
+                  return (
+                    <button
+                      key={pageNum}
+                      type="button"
+                      onClick={() => goToPage(pageNum)}
+                      className={`w-10 h-10 rounded-lg font-heading font-bold text-sm cursor-pointer ${
+                        pageNum === safePage
+                          ? "bg-[#D91E2A] text-white"
+                          : "bg-[#F4F6F9] text-[#0B192C] border border-[#E2E8F0]"
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => goToPage(Math.min(totalPages, safePage + 1))}
+                  className="px-4 h-10 rounded-lg bg-[#0B192C] disabled:bg-slate-200 disabled:text-slate-400 text-white font-heading font-bold text-xs tracking-wide cursor-pointer disabled:cursor-not-allowed"
+                >
+                  পরবর্তী
+                </button>
+              </nav>
             )}
           </div>
         </div>

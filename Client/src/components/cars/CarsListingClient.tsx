@@ -99,6 +99,11 @@ function CarsListingInner({
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
+  const goToPage = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const toggleItem = <T,>(arr: T[], item: T, setter: (v: T[]) => void) => {
     setCurrentPage(1);
     setter(arr.includes(item) ? arr.filter((x) => x !== item) : [...arr, item]);
@@ -431,7 +436,7 @@ function CarsListingInner({
                     <button
                       key={pageNum}
                       type="button"
-                      onClick={() => setCurrentPage(pageNum)}
+                      onClick={() => goToPage(pageNum)}
                       className={`w-10 h-10 rounded-lg font-heading font-bold text-sm transition-colors cursor-pointer ${active ? "bg-[#D91E2A] text-white shadow-xs" : "bg-[#F4F6F9] text-[#0B192C] border border-[#E2E8F0] hover:border-[#0B192C]"}`}
                     >
                       {pageNum}
@@ -441,7 +446,7 @@ function CarsListingInner({
                 <button
                   type="button"
                   disabled={safePage >= totalPages}
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  onClick={() => goToPage(Math.min(totalPages, safePage + 1))}
                   className="px-4 h-10 rounded-lg bg-[#0B192C] disabled:bg-slate-200 disabled:text-slate-400 text-white font-heading font-bold text-xs tracking-wide hover:bg-[#D91E2A] transition-colors cursor-pointer disabled:cursor-not-allowed"
                 >
                   পরবর্তী

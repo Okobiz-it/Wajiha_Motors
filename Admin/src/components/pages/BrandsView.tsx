@@ -285,42 +285,15 @@ function BrandFormModal({
             Active &amp; Visible on Storefront
           </label>
         ) : (
-          <>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block font-bold uppercase text-slate-500 mb-1">Country</label>
-                <input
-                  value={country}
-                  onChange={(e) => setCountry(e.target.value)}
-                  className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
-                />
-              </div>
-              <div>
-                <label className="block font-bold uppercase text-slate-500 mb-1">Scope</label>
-                <select
-                  value={type}
-                  onChange={(e) => setType(e.target.value as AdminBrand["type"])}
-                  className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm"
-                >
-                  <option value="Vehicles">Vehicles Only</option>
-                  <option value="Parts">Parts Only</option>
-                  <option value="Accessories">Accessories Only</option>
-                  <option value="Vehicles & Parts">Vehicles &amp; Parts</option>
-                  <option value="All">All Categories</option>
-                </select>
-              </div>
-            </div>
-
-            <label className="flex items-center gap-2 font-bold text-[#062A53] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showOnHome}
-                onChange={(e) => setShowOnHome(e.target.checked)}
-                className="w-4 h-4 accent-[#0054A6]"
-              />
-              Show in Homepage &ldquo;জনপ্রিয় ব্র্যান্ডসমূহ&rdquo;
-            </label>
-          </>
+          <label className="flex items-center gap-2 font-bold text-[#062A53] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={showOnHome}
+              onChange={(e) => setShowOnHome(e.target.checked)}
+              className="w-4 h-4 accent-[#0054A6]"
+            />
+            Show in Homepage &ldquo;জনপ্রিয় ব্র্যান্ডসমূহ&rdquo;
+          </label>
         )}
 
         <div className="flex justify-end gap-2 pt-2 border-t border-[#DCE3EC]">
