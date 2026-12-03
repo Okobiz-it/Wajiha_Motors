@@ -66,17 +66,18 @@ const DEFAULT_BODY_TYPES = [
 
 function normalizeDb(rawInput: Partial<AdminDatabase>): AdminDatabase {
   const raw = fixMojibakeDeep(rawInput);
-  const siteSettings = raw.siteSettings || {
+  const siteSettings = {
     brandName: "WAJIAH MOTORS",
     tagline: "Dinajpur Trusted Auto Hub",
     hotline: "০১৯৭৪-৭৯৬৭৮১ / ০১৭১৫-৭৯৬৭৮১",
     phone: "01974796781 / 01715796781",
     email: "hossenrafaet@gmail.com, m.rafaeth@yahoo.com",
     address: "সরকারি কলেজ মোড়, টার্মিনাল রোড, মির্জাপুর, দিনাজপুর",
-    bkashMerchant: "01715796781",
-    nagadMerchant: "01715796781",
     insideDhakaFee: 60,
     outsideDhakaFee: 120,
+    ...(raw.siteSettings || {}),
+    bkashMerchant: "01715796781",
+    nagadMerchant: "01715796781",
   };
 
   return {
