@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { FolderTree, Pencil, Plus, Search, Star, Trash2 } from "lucide-react";
+import { FolderTree, GripVertical, Pencil, Plus, Search, Star, Trash2 } from "lucide-react";
 import type { AdminService } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
+import { moveToPageEdge, reorderByIds } from "@/lib/reorder";
 import { ConfirmDeleteModal } from "../modals/ConfirmDeleteModal";
 import { deleteUploadedMedia } from "../ui/ImageUploader";
 import { PaginationBar } from "../ui/PaginationBar";
@@ -18,6 +19,8 @@ export function ServicesListView() {
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<AdminService | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
 
   if (!db) return null;
 
@@ -42,6 +45,22 @@ export function ServicesListView() {
       },
       srv.featured ? `Removed "${srv.name}" from Homepage.` : `Marked "${srv.name}" Featured.`
     );
+  };
+
+  const handleReorder = (targetId: string) => {
+    if (!draggingId) return;
+    const next = reorderByIds(db.services, draggingId, targetId);
+    setDraggingId(null);
+    setDragOverId(null);
+    if (next) persistDb({ ...db, services: next }, "Service display order updated.");
+  };
+
+  const handleDropOnPage = (targetPage: number) => {
+    if (!draggingId) return;
+    const next = moveToPageEdge(db.services, draggingId, targetPage, PAGE_SIZE);
+    setDraggingId(null);
+    setDragOverId(null);
+    if (next) persistDb({ ...db, services: next }, `Moved service to page ${targetPage}.`);
   };
 
   const confirmDelete = async () => {
@@ -99,6 +118,7 @@ export function ServicesListView() {
         <table className="w-full text-sm text-left">
           <thead className="bg-[#062A53] text-white text-xs uppercase">
             <tr>
+              <th className="py-3 pl-3 pr-1 w-8" aria-label="Reorder" />
               <th className="py-3 px-4">Service Package</th>
               <th className="py-3 px-4">Category</th>
               <th className="py-3 px-4">Duration</th>
@@ -109,8 +129,32 @@ export function ServicesListView() {
           <tbody className="divide-y divide-[#DCE3EC]">
             {paged.map((srv) => {
               const thumb = srv.thumbnail || srv.image || srv.images?.[0] || "/images/wm-icon.png";
+              const isDragging = draggingId === srv.id;
+              const isDragOver = dragOverId === srv.id && draggingId !== srv.id;
               return (
-                <tr key={srv.id} className="hover:bg-[#F5F7FA]">
+                <tr
+                  key={srv.id}
+                  draggable
+                  onDragStart={() => setDraggingId(srv.id)}
+                  onDragEnd={() => {
+                    setDraggingId(null);
+                    setDragOverId(null);
+                  }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOverId(srv.id);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    handleReorder(srv.id);
+                  }}
+                  className={`hover:bg-[#F5F7FA] transition-colors ${
+                    isDragging ? "opacity-45 bg-blue-50/40" : ""
+                  } ${isDragOver ? "ring-2 ring-inset ring-[#0054A6] bg-blue-50/60" : ""}`}
+                >
+                  <td className="py-3 pl-3 pr-1 text-slate-400 cursor-grab active:cursor-grabbing" title="Drag to reorder">
+                    <GripVertical className="w-4 h-4" aria-hidden="true" />
+                  </td>
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
                       <div className="relative w-14 h-10 rounded-[4px] overflow-hidden border border-[#DCE3EC] shrink-0">
@@ -173,6 +217,8 @@ export function ServicesListView() {
         pageSize={PAGE_SIZE}
         currentPage={safePage}
         onPageChange={setPage}
+        isDragging={Boolean(draggingId)}
+        onDropOnPage={handleDropOnPage}
       />
 
       <ConfirmDeleteModal

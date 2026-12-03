@@ -26,6 +26,11 @@ export interface Car {
   mileage: number;
   transmission: TransmissionType;
   fuelType: FuelType;
+  seatCount?: string;
+  payload?: string;
+  bodyLength?: string;
+  torque?: string;
+  tireSize?: string;
   engine: string;
   drivetrain: string;
   horsepower: string;

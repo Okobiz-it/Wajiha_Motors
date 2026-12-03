@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { ArrowLeft, Save, Star } from "lucide-react";
+import { ArrowLeft, Plus, Save, Star } from "lucide-react";
 import type { AdminCar, AdminDatabase } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
 import { hasSlugCollision, slugify } from "@/lib/slug";
@@ -66,6 +66,11 @@ function buildCarSnapshot(v: {
   mileage: number;
   transmission: string;
   fuelType: string;
+  seatCount: string;
+  payload: string;
+  bodyLength: string;
+  torque: string;
+  tireSize: string;
   images: string[];
   thumbnail: string;
   specs: Record<string, string>;
@@ -116,7 +121,7 @@ function CarFormInner({
 
   const [name, setName] = useState(initial?.name || "");
   const [slug, setSlug] = useState(initial?.slug || "");
-  const [slugTouched, setSlugTouched] = useState(Boolean(initial));
+  const [slugTouched, setSlugTouched] = useState(false);
   const year = initial?.year || 0;
   const model = initial?.model || "";
   const [usageType, setUsageType] = useState(initUsage);
@@ -126,6 +131,12 @@ function CarFormInner({
   const [mileage, setMileage] = useState(initial?.mileage ?? 0);
   const [transmission, setTransmission] = useState<"Automatic" | "Manual">(initial?.transmission || "Automatic");
   const [fuelType, setFuelType] = useState(initial?.fuelType || fuelTypeOptions[0] || "Hybrid");
+  const [seatCount, setSeatCount] = useState(initial?.seatCount || "");
+  const [payload, setPayload] = useState(initial?.payload || "");
+  const [bodyLength, setBodyLength] = useState(initial?.bodyLength || "");
+  const [torque, setTorque] = useState(initial?.torque || "");
+  const [tireSize, setTireSize] = useState(initial?.tireSize || "");
+  const isCommercial = usageType.toLowerCase().includes("commercial");
   const engine = initial?.engine || "";
   const horsepower = initial?.horsepower || "";
   const drivetrain = initial?.drivetrain || "";
@@ -160,6 +171,11 @@ function CarFormInner({
       mileage: Number(initial.mileage ?? 0),
       transmission: initial.transmission || "Automatic",
       fuelType: (initial.fuelType || "Hybrid").trim(),
+      seatCount: (initial.seatCount || "").trim(),
+      payload: (initial.payload || "").trim(),
+      bodyLength: (initial.bodyLength || "").trim(),
+      torque: (initial.torque || "").trim(),
+      tireSize: (initial.tireSize || "").trim(),
       images: initImages,
       thumbnail: initThumb,
       specs: pairsToSpecsRecord(initSpecPairs),
@@ -178,6 +194,11 @@ function CarFormInner({
     mileage: Number(mileage),
     transmission,
     fuelType: fuelType.trim(),
+    seatCount: seatCount.trim(),
+    payload: payload.trim(),
+    bodyLength: bodyLength.trim(),
+    torque: torque.trim(),
+    tireSize: tireSize.trim(),
     images,
     thumbnail,
     specs: pairsToSpecsRecord(specPairs),
@@ -218,6 +239,11 @@ function CarFormInner({
       mileage: Number(mileage),
       transmission,
       fuelType: fuelType.trim(),
+      seatCount: seatCount.trim(),
+      payload: payload.trim(),
+      bodyLength: bodyLength.trim(),
+      torque: torque.trim(),
+      tireSize: tireSize.trim(),
       engine: engine.trim(),
       drivetrain: drivetrain.trim(),
       horsepower: horsepower.trim(),
@@ -315,19 +341,39 @@ function CarFormInner({
               </div>
               <div>
                 <label className="block font-bold uppercase text-slate-500 mb-1">Brand *</label>
-                <select value={make} onChange={(e) => setMake(e.target.value)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm">
-                  {brandOptions.map((b) => (
-                    <option key={b.id} value={b.name}>{b.name}</option>
-                  ))}
-                </select>
+                <div className="flex items-center gap-1.5">
+                  <select value={make} onChange={(e) => setMake(e.target.value)} className="flex-1 min-w-0 h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm">
+                    {brandOptions.map((b) => (
+                      <option key={b.id} value={b.name}>{b.name}</option>
+                    ))}
+                  </select>
+                  <Link
+                    href="/cars/categories"
+                    title="Manage Car Brands"
+                    aria-label="Manage Car Brands"
+                    className="w-10 h-10 shrink-0 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] hover:bg-[#0054A6] hover:text-white hover:border-[#0054A6] text-[#0054A6] flex items-center justify-center transition-colors"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Link>
+                </div>
               </div>
               <div>
                 <label className="block font-bold uppercase text-slate-500 mb-1">Body Type *</label>
-                <select value={vehicleType} onChange={(e) => setVehicleType(e.target.value)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm">
-                  {activeBodyTypes.map((bt) => (
-                    <option key={bt.id} value={bt.name}>{bt.name}</option>
-                  ))}
-                </select>
+                <div className="flex items-center gap-1.5">
+                  <select value={vehicleType} onChange={(e) => setVehicleType(e.target.value)} className="flex-1 min-w-0 h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm">
+                    {activeBodyTypes.map((bt) => (
+                      <option key={bt.id} value={bt.name}>{bt.name}</option>
+                    ))}
+                  </select>
+                  <Link
+                    href="/cars/body-types"
+                    title="Manage Body Types"
+                    aria-label="Manage Body Types"
+                    className="w-10 h-10 shrink-0 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] hover:bg-[#0054A6] hover:text-white hover:border-[#0054A6] text-[#0054A6] flex items-center justify-center transition-colors"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Link>
+                </div>
               </div>
               <div>
                 <label className="block font-bold uppercase text-slate-500 mb-1">গাড়ির অবস্থা *</label>
@@ -343,33 +389,94 @@ function CarFormInner({
             <h3 className="font-heading text-sm font-extrabold uppercase tracking-wider text-[#062A53] border-b border-[#DCE3EC] pb-3">
               Car Card Highlights &amp; Drivetrain
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-              <div>
-                <label className="block font-bold text-slate-600 mb-1">1. Mileage (মাইলেজ) *</label>
-                <input type="number" required value={mileage} onChange={(e) => setMileage(Number(e.target.value) || 0)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm" />
+            {isCommercial ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                <div>
+                  <label className="block font-bold text-slate-600 mb-1">1. Payload *</label>
+                  <input
+                    type="text"
+                    required
+                    value={payload}
+                    onChange={(e) => setPayload(e.target.value)}
+                    placeholder="e.g. 1.5 Ton"
+                    className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-600 mb-1">2. Body Length *</label>
+                  <input
+                    type="text"
+                    required
+                    value={bodyLength}
+                    onChange={(e) => setBodyLength(e.target.value)}
+                    placeholder="e.g. 9.5 ft"
+                    className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-600 mb-1">3. Torque *</label>
+                  <input
+                    type="text"
+                    required
+                    value={torque}
+                    onChange={(e) => setTorque(e.target.value)}
+                    placeholder="e.g. 250 Nm"
+                    className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-600 mb-1">4. Tire Size *</label>
+                  <input
+                    type="text"
+                    required
+                    value={tireSize}
+                    onChange={(e) => setTireSize(e.target.value)}
+                    placeholder="e.g. 7.00 R16"
+                    className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
+                  />
+                </div>
               </div>
-              <div>
-                <label className="block font-bold text-slate-600 mb-1">2. Transmission *</label>
-                <select value={transmission} onChange={(e) => setTransmission(e.target.value as "Automatic" | "Manual")} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm">
-                  <option value="Automatic">Automatic</option>
-                  <option value="Manual">Manual</option>
-                </select>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                <div>
+                  <label className="block font-bold text-slate-600 mb-1">1. Mileage (মাইলেজ) *</label>
+                  <input type="number" required value={mileage} onChange={(e) => setMileage(Number(e.target.value) || 0)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm" />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-600 mb-1">2. Transmission *</label>
+                  <select value={transmission} onChange={(e) => setTransmission(e.target.value as "Automatic" | "Manual")} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm">
+                    <option value="Automatic">Automatic</option>
+                    <option value="Manual">Manual</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-600 mb-1">3. Fuel Type *</label>
+                  <select
+                    value={fuelType}
+                    onChange={(e) => setFuelType(e.target.value)}
+                    className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm"
+                  >
+                    {fuelTypeOptions.map((ft) => (
+                      <option key={ft} value={ft}>
+                        {ft}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-600 mb-1">4. Seat Count (আসন) *</label>
+                  <input
+                    type="number"
+                    min={1}
+                    required
+                    value={seatCount}
+                    onChange={(e) => setSeatCount(e.target.value)}
+                    placeholder="e.g. 5"
+                    className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
+                  />
+                </div>
               </div>
-              <div>
-                <label className="block font-bold text-slate-600 mb-1">3. Fuel Type *</label>
-                <select
-                  value={fuelType}
-                  onChange={(e) => setFuelType(e.target.value)}
-                  className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm"
-                >
-                  {fuelTypeOptions.map((ft) => (
-                    <option key={ft} value={ft}>
-                      {ft}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+            )}
           </div>
         </div>
 

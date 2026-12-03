@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Award, FolderTree, Layers, Pencil, Plus, Search, Star, Trash2 } from "lucide-react";
+import { Award, FolderTree, GripVertical, Layers, Pencil, Plus, Search, Star, Trash2 } from "lucide-react";
 import type { AdminCar, AdminPart } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
+import { moveToPageEdge, reorderByIds } from "@/lib/reorder";
 import { ConfirmDeleteModal } from "../modals/ConfirmDeleteModal";
 import { deleteUploadedMedia } from "../ui/ImageUploader";
 import { PaginationBar } from "../ui/PaginationBar";
@@ -18,6 +19,8 @@ export function CarsListView() {
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<AdminCar | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
 
   if (!db) return null;
 
@@ -39,6 +42,22 @@ export function CarsListView() {
       { ...db, cars: db.cars.map((c) => (c.id === car.id ? { ...c, featured: !c.featured } : c)) },
       car.featured ? `Removed "${car.name}" from Homepage.` : `Marked "${car.name}" Featured.`
     );
+  };
+
+  const handleReorder = (targetId: string) => {
+    if (!draggingId) return;
+    const next = reorderByIds(db.cars, draggingId, targetId);
+    setDraggingId(null);
+    setDragOverId(null);
+    if (next) persistDb({ ...db, cars: next }, "Vehicle display order updated.");
+  };
+
+  const handleDropOnPage = (targetPage: number) => {
+    if (!draggingId) return;
+    const next = moveToPageEdge(db.cars, draggingId, targetPage, PAGE_SIZE);
+    setDraggingId(null);
+    setDragOverId(null);
+    if (next) persistDb({ ...db, cars: next }, `Moved vehicle to page ${targetPage}.`);
   };
 
   const confirmDelete = async () => {
@@ -103,6 +122,7 @@ export function CarsListView() {
         <table className="w-full text-sm text-left">
           <thead className="bg-[#062A53] text-white text-xs uppercase">
             <tr>
+              <th className="py-3 pl-3 pr-1 w-8" aria-label="Reorder" />
               <th className="py-3 px-4">Vehicle</th>
               <th className="py-3 px-4">Type / Body</th>
               <th className="py-3 px-4">Condition</th>
@@ -113,8 +133,32 @@ export function CarsListView() {
           <tbody className="divide-y divide-[#DCE3EC]">
             {paged.map((car) => {
               const thumb = car.thumbnail || car.image || car.images?.[0] || "/images/wm-icon.png";
+              const isDragging = draggingId === car.id;
+              const isDragOver = dragOverId === car.id && draggingId !== car.id;
               return (
-                <tr key={car.id} className="hover:bg-[#F5F7FA]">
+                <tr
+                  key={car.id}
+                  draggable
+                  onDragStart={() => setDraggingId(car.id)}
+                  onDragEnd={() => {
+                    setDraggingId(null);
+                    setDragOverId(null);
+                  }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOverId(car.id);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    handleReorder(car.id);
+                  }}
+                  className={`hover:bg-[#F5F7FA] transition-colors ${
+                    isDragging ? "opacity-45 bg-blue-50/40" : ""
+                  } ${isDragOver ? "ring-2 ring-inset ring-[#0054A6] bg-blue-50/60" : ""}`}
+                >
+                  <td className="py-3 pl-3 pr-1 text-slate-400 cursor-grab active:cursor-grabbing" title="Drag to reorder">
+                    <GripVertical className="w-4 h-4" aria-hidden="true" />
+                  </td>
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
                       <div className="relative w-14 h-10 rounded-[4px] overflow-hidden border border-[#DCE3EC] shrink-0">
@@ -186,6 +230,8 @@ export function CarsListView() {
         pageSize={PAGE_SIZE}
         currentPage={safePage}
         onPageChange={setPage}
+        isDragging={Boolean(draggingId)}
+        onDropOnPage={handleDropOnPage}
       />
 
       <ConfirmDeleteModal
@@ -206,6 +252,8 @@ export function ProductsListView({ mode }: { mode: "parts" | "accessories" }) {
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<AdminPart | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
 
   if (!db) return null;
 
@@ -231,6 +279,32 @@ export function ProductsListView({ mode }: { mode: "parts" | "accessories" }) {
       isAccessory ? { ...db, accessories: nextList } : { ...db, parts: nextList },
       item.featured ? `Removed "${item.name}" from Homepage.` : `Marked "${item.name}" Featured.`
     );
+  };
+
+  const handleReorder = (targetId: string) => {
+    if (!draggingId) return;
+    const nextList = reorderByIds(items, draggingId, targetId);
+    setDraggingId(null);
+    setDragOverId(null);
+    if (nextList) {
+      persistDb(
+        isAccessory ? { ...db, accessories: nextList } : { ...db, parts: nextList },
+        "Display order updated."
+      );
+    }
+  };
+
+  const handleDropOnPage = (targetPage: number) => {
+    if (!draggingId) return;
+    const nextList = moveToPageEdge(items, draggingId, targetPage, PAGE_SIZE);
+    setDraggingId(null);
+    setDragOverId(null);
+    if (nextList) {
+      persistDb(
+        isAccessory ? { ...db, accessories: nextList } : { ...db, parts: nextList },
+        `Moved item to page ${targetPage}.`
+      );
+    }
   };
 
   const confirmDelete = async () => {
@@ -296,6 +370,7 @@ export function ProductsListView({ mode }: { mode: "parts" | "accessories" }) {
         <table className="w-full text-sm text-left">
           <thead className="bg-[#062A53] text-white text-xs uppercase">
             <tr>
+              <th className="py-3 pl-3 pr-1 w-8" aria-label="Reorder" />
               <th className="py-3 px-4">Item</th>
               <th className="py-3 px-4">Category / Brand</th>
               <th className="py-3 px-4">Price &amp; Discount</th>
@@ -307,8 +382,32 @@ export function ProductsListView({ mode }: { mode: "parts" | "accessories" }) {
           <tbody className="divide-y divide-[#DCE3EC]">
             {paged.map((item) => {
               const thumb = item.thumbnail || item.image || item.images?.[0] || "/images/wm-icon.png";
+              const isDragging = draggingId === item.id;
+              const isDragOver = dragOverId === item.id && draggingId !== item.id;
               return (
-                <tr key={item.id} className="hover:bg-[#F5F7FA]">
+                <tr
+                  key={item.id}
+                  draggable
+                  onDragStart={() => setDraggingId(item.id)}
+                  onDragEnd={() => {
+                    setDraggingId(null);
+                    setDragOverId(null);
+                  }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOverId(item.id);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    handleReorder(item.id);
+                  }}
+                  className={`hover:bg-[#F5F7FA] transition-colors ${
+                    isDragging ? "opacity-45 bg-blue-50/40" : ""
+                  } ${isDragOver ? "ring-2 ring-inset ring-[#0054A6] bg-blue-50/60" : ""}`}
+                >
+                  <td className="py-3 pl-3 pr-1 text-slate-400 cursor-grab active:cursor-grabbing" title="Drag to reorder">
+                    <GripVertical className="w-4 h-4" aria-hidden="true" />
+                  </td>
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
                       <div className="relative w-12 h-10 rounded-[4px] overflow-hidden border border-[#DCE3EC] shrink-0">
@@ -343,7 +442,7 @@ export function ProductsListView({ mode }: { mode: "parts" | "accessories" }) {
                         item.inStock ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-[#D91E2A]"
                       }`}
                     >
-                      {item.inStock ? `${item.stockCount} pcs` : "Out"}
+                      {item.inStock ? "In Stock" : "Out"}
                     </span>
                   </td>
                   <td className="py-3 px-4">
@@ -389,6 +488,8 @@ export function ProductsListView({ mode }: { mode: "parts" | "accessories" }) {
         pageSize={PAGE_SIZE}
         currentPage={safePage}
         onPageChange={setPage}
+        isDragging={Boolean(draggingId)}
+        onDropOnPage={handleDropOnPage}
       />
 
       <ConfirmDeleteModal

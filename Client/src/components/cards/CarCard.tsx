@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Fuel, Gauge, Settings2, ShieldCheck } from "lucide-react";
+import { CircleDot, Fuel, Gauge, Ruler, Settings2, Users, Weight, Zap } from "lucide-react";
 import type { Car } from "@/data/types";
 
 interface CarCardProps {
@@ -15,6 +15,23 @@ interface CarCardProps {
 export function CarCard({ car, view = "grid" }: CarCardProps) {
   const isNew = car.condition === "New";
   const conditionLabel = isNew ? "নতুন" : "রিকন্ডিশনড";
+  const badgeClass = isNew ? "bg-[#D91E2A] text-white" : "bg-[#0B192C] text-white";
+  const isCommercial =
+    (car.usageType || "").toLowerCase().includes("commercial") || car.vehicleType === "Truck";
+
+  const highlightItems: { Icon: typeof Weight; label?: string; value: string }[] = isCommercial
+    ? [
+        { Icon: Weight, label: "Payload", value: car.payload || "—" },
+        { Icon: Ruler, label: "Body Length", value: car.bodyLength || "—" },
+        { Icon: Zap, label: "Torque", value: car.torque || "—" },
+        { Icon: CircleDot, label: "Tire Size", value: car.tireSize || "—" },
+      ]
+    : [
+        { Icon: Gauge, value: `${car.mileage.toLocaleString()} মাইল` },
+        { Icon: Settings2, value: car.transmission },
+        { Icon: Fuel, value: car.fuelType },
+        { Icon: Users, label: "Seat Count", value: car.seatCount || "—" },
+      ];
 
   if (view === "list") {
     return (
@@ -27,6 +44,11 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
             sizes="(max-width: 768px) 100vw, 320px"
             className="object-cover"
           />
+          <span
+            className={`absolute top-3 left-3 px-2.5 py-1 rounded-[4px] text-[11px] font-bold tracking-wide shadow-xs ${badgeClass}`}
+          >
+            {conditionLabel}
+          </span>
         </div>
 
         <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between gap-4 min-w-0">
@@ -45,23 +67,16 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
 
             <p className="text-sm text-slate-600 mt-2 line-clamp-2 leading-relaxed">{car.description}</p>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-[#E2E8F0] text-xs font-medium text-slate-600 tabular-nums">
-              <div className="flex items-center gap-1.5 truncate">
-                <Gauge className="w-4 h-4 text-[#D91E2A] shrink-0" aria-hidden="true" />
-                <span className="truncate">{car.mileage.toLocaleString()} মাইলেজ</span>
-              </div>
-              <div className="flex items-center gap-1.5 truncate">
-                <ShieldCheck className="w-4 h-4 text-[#D91E2A] shrink-0" aria-hidden="true" />
-                <span className="truncate">{conditionLabel}</span>
-              </div>
-              <div className="flex items-center gap-1.5 truncate">
-                <Settings2 className="w-4 h-4 text-[#D91E2A] shrink-0" aria-hidden="true" />
-                <span className="truncate">{car.transmission}</span>
-              </div>
-              <div className="flex items-center gap-1.5 truncate">
-                <Fuel className="w-4 h-4 text-[#D91E2A] shrink-0" aria-hidden="true" />
-                <span className="truncate">{car.fuelType}</span>
-              </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-[#E2E8F0] text-[13px] font-medium text-slate-600 tabular-nums">
+              {highlightItems.map(({ Icon, label, value }, idx) => (
+                <div key={idx} className="flex items-center gap-1.5 min-w-0">
+                  <Icon className="w-[18px] h-[18px] text-[#D91E2A] shrink-0" aria-hidden="true" />
+                  <span className="truncate">
+                    {label ? <span className="text-slate-500 font-normal">{label}: </span> : null}
+                    <span className="text-slate-700 font-semibold">{value}</span>
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -92,6 +107,11 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover group-hover:scale-105 transition-transform duration-300"
         />
+        <span
+          className={`absolute top-3 left-3 px-2.5 py-1 rounded-[4px] text-[11px] font-bold tracking-wide shadow-xs ${badgeClass}`}
+        >
+          {conditionLabel}
+        </span>
       </Link>
 
       <div className="p-5 flex-1 flex flex-col justify-between min-w-0">
@@ -106,23 +126,16 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
             {car.name}
           </Link>
 
-          <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 mt-3.5 py-3.5 border-y border-[#E2E8F0] text-xs font-medium text-slate-600 tabular-nums">
-            <div className="flex items-center gap-1.5 truncate">
-              <Gauge className="w-3.5 h-3.5 text-[#D91E2A] shrink-0" aria-hidden="true" />
-              <span className="truncate">{car.mileage.toLocaleString()} মাইলেজ</span>
-            </div>
-            <div className="flex items-center gap-1.5 truncate">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#D91E2A] shrink-0" aria-hidden="true" />
-              <span className="truncate">{conditionLabel}</span>
-            </div>
-            <div className="flex items-center gap-1.5 truncate">
-              <Settings2 className="w-3.5 h-3.5 text-[#D91E2A] shrink-0" aria-hidden="true" />
-              <span className="truncate">{car.transmission}</span>
-            </div>
-            <div className="flex items-center gap-1.5 truncate">
-              <Fuel className="w-3.5 h-3.5 text-[#D91E2A] shrink-0" aria-hidden="true" />
-              <span className="truncate">{car.fuelType}</span>
-            </div>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 mt-3.5 py-3.5 border-y border-[#E2E8F0] text-[13px] font-medium text-slate-600 tabular-nums">
+            {highlightItems.map(({ Icon, label, value }, idx) => (
+              <div key={idx} className="flex items-center gap-1.5 min-w-0">
+                <Icon className="w-4 h-4 text-[#D91E2A] shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  {label ? <span className="text-slate-500 font-normal">{label}: </span> : null}
+                  <span className="text-slate-700 font-semibold">{value}</span>
+                </span>
+              </div>
+            ))}
           </div>
         </div>
 

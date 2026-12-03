@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { ArrowLeft, Save, Star } from "lucide-react";
+import { ArrowLeft, Plus, Save, Star } from "lucide-react";
 import type { AdminDatabase, AdminService } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
 import { hasSlugCollision, slugify } from "@/lib/slug";
@@ -94,7 +94,7 @@ function ServiceFormInner({
 
   const [name, setName] = useState(initial?.name || "");
   const [slug, setSlug] = useState(initial?.slug || "");
-  const [slugTouched, setSlugTouched] = useState(Boolean(initial));
+  const [slugTouched, setSlugTouched] = useState(false);
   const [subtitle, setSubtitle] = useState(initial?.subtitle || "");
   const [category, setCategory] = useState(initCategory);
   const [duration, setDuration] = useState(initial?.duration || "45 Mins");
@@ -255,11 +255,21 @@ function ServiceFormInner({
               </div>
               <div>
                 <label className="block font-bold uppercase text-slate-500 mb-1">Category *</label>
-                <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm">
-                  {categoryOptions.map((c) => (
-                    <option key={c.id} value={c.name}>{c.name}</option>
-                  ))}
-                </select>
+                <div className="flex items-center gap-1.5">
+                  <select value={category} onChange={(e) => setCategory(e.target.value)} className="flex-1 min-w-0 h-10 px-3 rounded-[4px] border border-[#DCE3EC] bg-white text-sm">
+                    {categoryOptions.map((c) => (
+                      <option key={c.id} value={c.name}>{c.name}</option>
+                    ))}
+                  </select>
+                  <Link
+                    href="/services/categories"
+                    title="Manage Service Categories"
+                    aria-label="Manage Service Categories"
+                    className="w-10 h-10 shrink-0 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] hover:bg-[#0054A6] hover:text-white hover:border-[#0054A6] text-[#0054A6] flex items-center justify-center transition-colors"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Link>
+                </div>
               </div>
               <div>
                 <label className="block font-bold uppercase text-slate-500 mb-1">Duration *</label>

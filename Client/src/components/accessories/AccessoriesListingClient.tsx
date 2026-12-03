@@ -126,8 +126,6 @@ function AccessoriesListingInner({
       list = [...list].sort((a, b) => b.price - a.price);
     } else if (sortBy === "rating") {
       list = [...list].sort((a, b) => b.rating - a.rating);
-    } else {
-      list = [...list].sort((a, b) => Number(Boolean(b.trending)) - Number(Boolean(a.trending)));
     }
     return list;
   }, [accessories, keyword, selectedCategories, selectedBrands, maxPrice, sliderMax, sortBy]);

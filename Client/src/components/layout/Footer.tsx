@@ -22,10 +22,11 @@ export function Footer() {
               className="inline-flex items-center bg-white px-3 py-1.5 rounded-[4px] mb-4 shadow-xs"
             >
               <Image
-                src="/images/wm-logo.png"
+                src="/images/wm-logo.png?v=3"
                 alt="ওয়াজিহা মোটরস লোগো"
                 width={175}
                 height={48}
+                unoptimized
                 className="h-10 w-auto object-contain"
               />
             </Link>

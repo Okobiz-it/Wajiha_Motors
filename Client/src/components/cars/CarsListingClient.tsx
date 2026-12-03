@@ -152,7 +152,7 @@ function CarsListingInner({
       return true;
     });
 
-    return [...list].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+    return list;
   }, [
     cars,
     keyword,

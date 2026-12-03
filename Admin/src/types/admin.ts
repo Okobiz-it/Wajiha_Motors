@@ -50,6 +50,11 @@ export interface AdminCar {
   mileage: number;
   transmission: "Automatic" | "Manual";
   fuelType: string;
+  seatCount?: string;
+  payload?: string;
+  bodyLength?: string;
+  torque?: string;
+  tireSize?: string;
   engine: string;
   drivetrain: string;
   horsepower: string;

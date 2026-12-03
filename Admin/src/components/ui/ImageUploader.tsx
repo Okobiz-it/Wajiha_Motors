@@ -213,7 +213,7 @@ export function MultiImageUploader({
       </label>
 
       {images.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(125px,1fr))] gap-2.5">
           {images.map((url, idx) => {
             const isThumb = (thumbnail || images[0]) === url;
             return (
@@ -235,7 +235,7 @@ export function MultiImageUploader({
                   <button
                     type="button"
                     onClick={() => onChange(images, url)}
-                    className={`flex-1 inline-flex items-center justify-center gap-1 py-1 px-1 rounded-[4px] text-[10px] font-bold cursor-pointer ${
+                    className={`flex-1 min-w-0 overflow-hidden inline-flex items-center justify-center gap-1 py-1 px-1 rounded-[4px] text-[10px] font-bold cursor-pointer ${
                       isThumb
                         ? "bg-[#0054A6]/10 text-[#0054A6]"
                         : "text-slate-600 hover:bg-[#F5F7FA]"

@@ -151,13 +151,26 @@ export function CarDetailsClient({ car, relatedCars }: CarDetailsClientProps) {
 
         {/* Full Specifications Table (2-column split when > 8 rows) */}
         {(() => {
-          const specEntries = Object.entries({
+          const isCommercial =
+            (car.usageType || "").toLowerCase().includes("commercial") || car.vehicleType === "Truck";
+          const baseSpecs: Record<string, string> = {
             "ব্র্যান্ড": car.make,
             "অবস্থা": conditionLabel,
             "বডি টাইপ": car.vehicleType,
-            "মাইলেজ": `${car.mileage.toLocaleString()} মাইল`,
-            "ট্রান্সমিশন": car.transmission,
-            "জ্বালানির ধরন": car.fuelType,
+          };
+          if (isCommercial) {
+            if (car.payload) baseSpecs["পেলোড (Payload)"] = car.payload;
+            if (car.bodyLength) baseSpecs["বডি লেংথ (Body Length)"] = car.bodyLength;
+            if (car.torque) baseSpecs["টর্ক (Torque)"] = car.torque;
+            if (car.tireSize) baseSpecs["টায়ার সাইজ (Tire Size)"] = car.tireSize;
+          } else {
+            baseSpecs["মাইলেজ"] = `${car.mileage.toLocaleString()} মাইল`;
+            baseSpecs["ট্রান্সমিশন"] = car.transmission;
+            baseSpecs["জ্বালানির ধরন"] = car.fuelType;
+            if (car.seatCount) baseSpecs["আসন সংখ্যা"] = car.seatCount;
+          }
+          const specEntries = Object.entries({
+            ...baseSpecs,
             ...car.specs,
           });
           const shouldSplit = specEntries.length > 8;
