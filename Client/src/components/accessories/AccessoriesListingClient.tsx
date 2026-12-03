@@ -47,10 +47,16 @@ function AccessoriesListingInner({
     return Array.from(new Set([...fromAdmin, ...accessories.map((a) => a.brand)]));
   }, [brands, accessories]);
 
-  const sliderMax = useMemo(
-    () => Math.max(20000, ...accessories.map((a) => Math.ceil(a.price / 500) * 500)),
-    [accessories]
-  );
+  const { sliderMin, sliderMax } = useMemo(() => {
+    const prices = accessories.map((a) => a.price).filter((p) => Number.isFinite(p) && p >= 0);
+    if (prices.length === 0) return { sliderMin: 0, sliderMax: 1000 };
+    const min = Math.floor(Math.min(...prices));
+    const max = Math.ceil(Math.max(...prices));
+    return {
+      sliderMin: min === max ? Math.max(0, min - 100) : min,
+      sliderMax: max,
+    };
+  }, [accessories]);
 
   const [keyword, setKeyword] = useState(() => searchParams.get("q") || "");
   const [selectedCategories, setSelectedCategories] = useState<PartCategory[]>(() => {
@@ -209,9 +215,9 @@ function AccessoriesListingInner({
         </div>
         <input
           type="range"
-          min={2000}
+          min={sliderMin}
           max={sliderMax}
-          step={500}
+          step={1}
           value={maxPrice}
           aria-label="সর্বোচ্চ অ্যাক্সেসরিজ মূল্য"
           onChange={(e) => {

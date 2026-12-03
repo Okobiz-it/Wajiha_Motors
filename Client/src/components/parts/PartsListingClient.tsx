@@ -48,10 +48,16 @@ function PartsListingInner({
     return Array.from(new Set([...fromAdmin, ...parts.map((p) => p.brand)]));
   }, [brands, parts]);
 
-  const sliderMax = useMemo(
-    () => Math.max(1500, ...parts.map((p) => Math.ceil(p.price / 100) * 100)),
-    [parts]
-  );
+  const { sliderMin, sliderMax } = useMemo(() => {
+    const prices = parts.map((p) => p.price).filter((p) => Number.isFinite(p) && p >= 0);
+    if (prices.length === 0) return { sliderMin: 0, sliderMax: 1000 };
+    const min = Math.floor(Math.min(...prices));
+    const max = Math.ceil(Math.max(...prices));
+    return {
+      sliderMin: min === max ? Math.max(0, min - 100) : min,
+      sliderMax: max,
+    };
+  }, [parts]);
 
   // Applied vehicle compatibility filter (from URL query if any)
   const [appliedMake, setAppliedMake] = useState(() => searchParams.get("make") || "");
@@ -245,9 +251,9 @@ function PartsListingInner({
         </div>
         <input
           type="range"
-          min={25}
+          min={sliderMin}
           max={sliderMax}
-          step={25}
+          step={1}
           value={maxPrice}
           aria-label="সর্বোচ্চ পার্টস মূল্য"
           onChange={(e) => {

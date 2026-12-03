@@ -96,8 +96,32 @@ export async function updateRawStoreDatabase(
   return next;
 }
 
+function fixMojibake(str: string): string {
+  if (!str || !/[àâã]/.test(str)) return str;
+  try {
+    const decoded = Buffer.from(str, "latin1").toString("utf8");
+    if (!decoded.includes("\uFFFD") && /[\u0980-\u09FF]/.test(decoded)) {
+      return decoded;
+    }
+  } catch {
+    // ignore
+  }
+  return str;
+}
+
+function fixSpecsRecord(raw: unknown): Record<string, string> | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof v === "string") {
+      out[fixMojibake(k)] = fixMojibake(v);
+    }
+  }
+  return out;
+}
+
 function asString(v: unknown, fallback = ""): string {
-  return typeof v === "string" ? v : fallback;
+  return typeof v === "string" ? fixMojibake(v) : fallback;
 }
 
 function asNumber(v: unknown, fallback = 0): number {
@@ -250,14 +274,12 @@ function mapAdminService(raw: Record<string, unknown>): AutoService {
     images: orderedImages,
     shortDescription: asString(raw.subtitle, asString(raw.shortDescription, "")),
     specs:
-      raw.specs && typeof raw.specs === "object"
-        ? (raw.specs as Record<string, string>)
-        : {
-            "সার্ভিস সময়": asString(raw.duration, "45 Mins"),
-            "ওয়ারেন্টি": asString(raw.warranty, "Service Warranty"),
-            "পরবর্তী ইন্টারভাল": asString(raw.recommendedInterval, "Every 5,000 KM"),
-            "সার্ভিস প্যাকেজ": asString(raw.badge, "Verified"),
-          },
+      fixSpecsRecord(raw.specs) || {
+        "সার্ভিস সময়": asString(raw.duration, "45 Mins"),
+        "ওয়ারেন্টি": asString(raw.warranty, "Service Warranty"),
+        "পরবর্তী ইন্টারভাল": asString(raw.recommendedInterval, "Every 5,000 KM"),
+        "সার্ভিস প্যাকেজ": asString(raw.badge, "Verified"),
+      },
     richContent: asString(raw.richContent, ""),
     includedItems: asStringArray(raw.includedItems),
     workflowSteps: Array.isArray(raw.workflowSteps)

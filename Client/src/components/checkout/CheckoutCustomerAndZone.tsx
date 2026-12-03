@@ -205,13 +205,11 @@ export function CheckoutCustomerAndZone({
             {
               id: "inside-dhaka" as const,
               title: "ঢাকার ভেতরে",
-              subtitle: "একই দিনে / ২৪ ঘণ্টায় এক্সপ্রেস ডেলিভারি",
               fee: 60,
             },
             {
               id: "outside-dhaka" as const,
               title: "ঢাকার বাইরে",
-              subtitle: "২–৪ দিনে সারাদেশে কুরিয়ার ডেলিভারি",
               fee: 120,
             },
           ].map((opt) => {
@@ -221,23 +219,20 @@ export function CheckoutCustomerAndZone({
                 key={opt.id}
                 type="button"
                 onClick={() => setDeliveryZone(opt.id)}
-                className={`text-left p-4 rounded-[4px] border-2 transition-all cursor-pointer flex items-start justify-between gap-3 ${
+                className={`text-left p-4 rounded-[4px] border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${
                   selected
                     ? "border-[#D91E2A] bg-red-50/40"
                     : "border-[#E2E8F0] bg-[#F4F6F9] hover:border-slate-300"
                 }`}
               >
-                <div className="flex items-start gap-2.5">
+                <div className="flex items-center gap-2.5">
                   <MapPin
-                    className={`w-4 h-4 mt-0.5 shrink-0 ${
+                    className={`w-4 h-4 shrink-0 ${
                       selected ? "text-[#D91E2A]" : "text-slate-500"
                     }`}
                     aria-hidden="true"
                   />
-                  <div>
-                    <p className="font-heading font-bold text-base text-[#0B192C]">{opt.title}</p>
-                    <p className="text-xs text-slate-500 mt-0.5">{opt.subtitle}</p>
-                  </div>
+                  <p className="font-heading font-bold text-base text-[#0B192C]">{opt.title}</p>
                 </div>
                 <span className="font-heading font-extrabold text-lg text-[#D91E2A] tabular-nums">
                   ৳{opt.fee}
