@@ -164,7 +164,7 @@ export function CarDetailsClient({ car, relatedCars }: CarDetailsClientProps) {
             if (car.torque) baseSpecs["টর্ক (Torque)"] = car.torque;
             if (car.tireSize) baseSpecs["টায়ার সাইজ (Tire Size)"] = car.tireSize;
           } else {
-            baseSpecs["মাইলেজ"] = `${car.mileage.toLocaleString()} মাইল`;
+            baseSpecs["মাইলেজ"] = `${car.mileage.toLocaleString()} মাইলেজ`;
             baseSpecs["ট্রান্সমিশন"] = car.transmission;
             baseSpecs["জ্বালানির ধরন"] = car.fuelType;
             if (car.seatCount) baseSpecs["আসন সংখ্যা"] = car.seatCount;

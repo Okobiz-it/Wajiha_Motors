@@ -481,20 +481,6 @@ function CarFormInner({
         </div>
 
         <div className="lg:col-span-4 space-y-6">
-          <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6 space-y-3">
-            <h3 className="font-heading text-sm font-extrabold uppercase tracking-wider text-[#062A53]">Homepage Placement</h3>
-            <label className={`flex items-start gap-2.5 p-3.5 rounded-[4px] border cursor-pointer ${featured ? "bg-amber-50 border-amber-300 text-[#062A53]" : "bg-[#F5F7FA] border-[#DCE3EC] text-slate-600"}`}>
-              <input type="checkbox" checked={featured} disabled={!featured && maxFeaturedReached} onChange={(e) => setFeatured(e.target.checked)} className="w-4 h-4 accent-[#0054A6] mt-0.5" />
-              <div className="text-xs space-y-1">
-                <p className="font-bold flex items-center gap-1.5">
-                  <Star className="w-3.5 h-3.5 text-amber-500" />
-                  Featured on Homepage
-                </p>
-                <p className="text-[11px] text-slate-500">Shows in &ldquo;এক নজরে আমাদের গাড়িগুলো&rdquo; ({otherFeaturedCount}/6 slots used).</p>
-              </div>
-            </label>
-          </div>
-
           <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
             <MultiImageUploader label="Vehicle Gallery & Card Thumbnail" folder="cars" images={images} thumbnail={thumbnail} onChange={(nextImgs, nextThumb) => { setImages(nextImgs); setThumbnail(nextThumb); }} />
           </div>
@@ -508,6 +494,16 @@ function CarFormInner({
         <div className="xl:col-span-6 bg-white rounded-[4px] border border-[#DCE3EC] p-6">
           <RichTextEditor label="বিস্তারিত স্পেসিফিকেশন এর নিচের তথ্য / শর্তাবলি" helperText="Displays cleanly below বিস্তারিত স্পেসিফিকেশন on Client vehicle details page" value={richContent} onChange={setRichContent} />
         </div>
+      </div>
+
+      <div className="bg-white rounded-[4px] border border-[#DCE3EC] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <span className="font-heading text-xs font-extrabold uppercase tracking-wider text-[#062A53]">Homepage Placement</span>
+        <label className={`inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-[4px] border cursor-pointer text-xs ${featured ? "bg-amber-50 border-amber-300 text-[#062A53]" : "bg-[#F5F7FA] border-[#DCE3EC] text-slate-600"}`}>
+          <input type="checkbox" checked={featured} disabled={!featured && maxFeaturedReached} onChange={(e) => setFeatured(e.target.checked)} className="w-4 h-4 accent-[#0054A6]" />
+          <Star className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+          <span className="font-bold">Featured on Homepage</span>
+          <span className="text-[11px] text-slate-500">(Shows in &ldquo;এক নজরে আমাদের গাড়িগুলো&rdquo; • {otherFeaturedCount}/6 slots used)</span>
+        </label>
       </div>
     </form>
   );

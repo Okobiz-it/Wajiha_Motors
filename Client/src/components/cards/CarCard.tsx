@@ -27,7 +27,7 @@ export function CarCard({ car, view = "grid" }: CarCardProps) {
         { Icon: CircleDot, label: "Tire Size", value: car.tireSize || "—" },
       ]
     : [
-        { Icon: Gauge, value: `${car.mileage.toLocaleString()} মাইল` },
+        { Icon: Gauge, value: `${car.mileage.toLocaleString()} মাইলেজ` },
         { Icon: Settings2, value: car.transmission },
         { Icon: Fuel, value: car.fuelType },
         { Icon: Users, label: "Seat Count", value: car.seatCount || "—" },

@@ -193,13 +193,13 @@ export function MultiImageUploader({
         </span>
       </div>
 
-      <label className="w-full py-6 px-4 rounded-[4px] border-2 border-dashed border-[#DCE3EC] hover:border-[#0054A6] bg-[#F5F7FA] flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition-colors">
+      <label className="w-full py-4 px-3 rounded-[4px] border-2 border-dashed border-[#DCE3EC] hover:border-[#0054A6] bg-[#F5F7FA] flex flex-col items-center justify-center gap-1.5 text-center cursor-pointer transition-colors">
         {uploading ? (
-          <Loader2 className="w-7 h-7 text-[#0054A6] animate-spin" />
+          <Loader2 className="w-6 h-6 text-[#0054A6] animate-spin" />
         ) : (
-          <ImagePlus className="w-7 h-7 text-[#0054A6]" />
+          <ImagePlus className="w-6 h-6 text-[#0054A6]" />
         )}
-        <span className="text-xs font-bold text-[#062A53]">
+        <span className="text-[11px] font-bold text-[#062A53]">
           {uploading ? "Uploading..." : "Click to upload image"}
         </span>
         <input
@@ -213,44 +213,44 @@ export function MultiImageUploader({
       </label>
 
       {images.length > 0 && (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(125px,1fr))] gap-2.5">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2">
           {images.map((url, idx) => {
             const isThumb = (thumbnail || images[0]) === url;
             return (
               <div
                 key={`${url}-${idx}`}
-                className={`rounded-[4px] border-2 overflow-hidden bg-white ${
-                  isThumb ? "border-[#0054A6] shadow-sm" : "border-[#DCE3EC]"
+                className={`rounded-[4px] border overflow-hidden bg-white ${
+                  isThumb ? "border-[#0054A6] ring-1 ring-[#0054A6] shadow-xs" : "border-[#DCE3EC]"
                 }`}
               >
                 <div className="relative aspect-[4/3] bg-[#F5F7FA]">
-                  <Image src={url} alt={`Gallery ${idx + 1}`} fill sizes="160px" className="object-cover" />
+                  <Image src={url} alt={`Gallery ${idx + 1}`} fill sizes="120px" className="object-cover" />
                   {isThumb && (
-                    <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-[4px] bg-[#0054A6] text-white text-[10px] font-bold">
+                    <span className="absolute top-1 left-1 px-1 py-0.5 rounded-[3px] bg-[#0054A6] text-white text-[9px] leading-none font-bold">
                       Thumb
                     </span>
                   )}
                 </div>
-                <div className="p-1 flex items-center justify-between gap-1 bg-white border-t border-[#DCE3EC]">
+                <div className="p-0.5 flex items-center justify-between gap-0.5 bg-white border-t border-[#DCE3EC]">
                   <button
                     type="button"
                     onClick={() => onChange(images, url)}
-                    className={`flex-1 min-w-0 overflow-hidden inline-flex items-center justify-center gap-1 py-1 px-1 rounded-[4px] text-[10px] font-bold cursor-pointer ${
+                    className={`flex-1 min-w-0 overflow-hidden inline-flex items-center justify-center gap-0.5 py-0.5 px-1 rounded-[3px] text-[9px] font-bold cursor-pointer ${
                       isThumb
                         ? "bg-[#0054A6]/10 text-[#0054A6]"
                         : "text-slate-600 hover:bg-[#F5F7FA]"
                     }`}
                   >
-                    <Star className={`w-3 h-3 shrink-0 ${isThumb ? "fill-current" : ""}`} />
-                    <span className="truncate">{isThumb ? "Cover" : "Set Thumb"}</span>
+                    <Star className={`w-2.5 h-2.5 shrink-0 ${isThumb ? "fill-current" : ""}`} />
+                    <span className="truncate">{isThumb ? "Cover" : "Thumb"}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleRemove(url)}
                     aria-label="Remove image"
-                    className="p-1 rounded-[4px] text-[#D91E2A] hover:bg-red-50 cursor-pointer shrink-0"
+                    className="p-0.5 rounded-[3px] text-[#D91E2A] hover:bg-red-50 cursor-pointer shrink-0"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-3 h-3" />
                   </button>
                 </div>
               </div>
