@@ -7,7 +7,8 @@ import { ArrowLeft, Plus, Save, Star } from "lucide-react";
 import type { AdminCar, AdminDatabase } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
 import { hasSlugCollision, slugify } from "@/lib/slug";
-import { MultiImageUploader } from "../ui/ImageUploader";
+import { resolveGalleryThumbnail } from "@/lib/youtube";
+import { MultiImageUploader, PdfBrochureUploader } from "../ui/ImageUploader";
 import { SlugField } from "../ui/SlugField";
 import {
   pairsToSpecsRecord,
@@ -72,8 +73,11 @@ function buildCarSnapshot(v: {
   torque: string;
   tireSize: string;
   images: string[];
+  youtubeVideos: string[];
+  galleryOrder: string[];
+  brochureUrl: string;
   thumbnail: string;
-  specs: Record<string, string>;
+  specs: { label: string; value: string }[];
   richContent: string;
   featured: boolean;
 }) {
@@ -142,6 +146,13 @@ function CarFormInner({
   const drivetrain = initial?.drivetrain || "";
   const description = initial?.description || "";
   const [images, setImages] = useState<string[]>(initImages);
+  const [youtubeVideos, setYoutubeVideos] = useState<string[]>(initial?.youtubeVideos || []);
+  const [galleryOrder, setGalleryOrder] = useState<string[]>(
+    initial?.galleryOrder?.length
+      ? initial.galleryOrder
+      : [...initImages, ...(initial?.youtubeVideos || [])]
+  );
+  const [brochureUrl, setBrochureUrl] = useState(initial?.brochureUrl || "");
   const [thumbnail, setThumbnail] = useState(initThumb);
   const [specPairs, setSpecPairs] = useState<SpecPair[]>(initSpecPairs);
   const [richContent, setRichContent] = useState(initial?.richContent || "");
@@ -177,8 +188,13 @@ function CarFormInner({
       torque: (initial.torque || "").trim(),
       tireSize: (initial.tireSize || "").trim(),
       images: initImages,
+      youtubeVideos: initial.youtubeVideos || [],
+      galleryOrder: initial.galleryOrder?.length
+        ? initial.galleryOrder
+        : [...initImages, ...(initial.youtubeVideos || [])],
+      brochureUrl: initial.brochureUrl || "",
       thumbnail: initThumb,
-      specs: pairsToSpecsRecord(initSpecPairs),
+      specs: initSpecPairs.map(({ label, value }) => ({ label, value })),
       richContent: initial.richContent || "",
       featured: initial.featured ?? false,
     });
@@ -200,8 +216,11 @@ function CarFormInner({
     torque: torque.trim(),
     tireSize: tireSize.trim(),
     images,
+    youtubeVideos,
+    galleryOrder,
+    brochureUrl,
     thumbnail,
-    specs: pairsToSpecsRecord(specPairs),
+    specs: specPairs.map(({ label, value }) => ({ label, value })),
     richContent,
     featured,
   });
@@ -224,7 +243,7 @@ function CarFormInner({
     }
     setSaving(true);
     const id = initial?.id || `car-${Date.now()}`;
-    const resolvedThumb = thumbnail && images.includes(thumbnail) ? thumbnail : images[0] || "";
+    const resolvedThumb = resolveGalleryThumbnail(thumbnail, images, youtubeVideos);
 
     await onSave({
       id,
@@ -253,6 +272,9 @@ function CarFormInner({
       warranty: initial?.warranty || "",
       featured,
       images,
+      youtubeVideos,
+      galleryOrder,
+      brochureUrl: brochureUrl.trim(),
       thumbnail: resolvedThumb,
       specs: pairsToSpecsRecord(specPairs),
       richContent,
@@ -482,7 +504,26 @@ function CarFormInner({
 
         <div className="lg:col-span-4 space-y-6">
           <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
-            <MultiImageUploader label="Vehicle Gallery & Card Thumbnail" folder="cars" images={images} thumbnail={thumbnail} onChange={(nextImgs, nextThumb) => { setImages(nextImgs); setThumbnail(nextThumb); }} />
+            <MultiImageUploader
+              label="Vehicle Gallery & Card Thumbnail"
+              folder="cars"
+              images={images}
+              thumbnail={thumbnail}
+              onChange={(nextImgs, nextThumb) => { setImages(nextImgs); setThumbnail(nextThumb); }}
+              youtubeVideos={youtubeVideos}
+              onYoutubeVideosChange={setYoutubeVideos}
+              galleryOrder={galleryOrder}
+              onGalleryOrderChange={setGalleryOrder}
+            />
+          </div>
+
+          <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
+            <PdfBrochureUploader
+              label="Vehicle Brochure (PDF)"
+              folder="brochures"
+              value={brochureUrl}
+              onChange={setBrochureUrl}
+            />
           </div>
         </div>
       </div>

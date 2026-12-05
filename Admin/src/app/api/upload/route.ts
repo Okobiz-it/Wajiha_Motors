@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerAdminSession } from "@/lib/auth";
-import { compressAndUploadImage, deleteMediaAsset } from "@/lib/cloudinary";
+import { compressAndUploadImage, deleteMediaAsset, uploadBrochurePdf } from "@/lib/cloudinary";
 
 export async function POST(req: Request) {
   try {
@@ -14,12 +14,15 @@ export async function POST(req: Request) {
     const maxWidth = Number(formData.get("maxWidth") || 1400);
 
     if (!file || !(file instanceof File)) {
-      return NextResponse.json({ error: "No image file provided" }, { status: 400 });
+      return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
-    const uploaded = await compressAndUploadImage(buffer, folder, maxWidth);
+    const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+    const uploaded = isPdf
+      ? await uploadBrochurePdf(buffer, file.name, folder === "general" ? "brochures" : folder)
+      : await compressAndUploadImage(buffer, folder, maxWidth);
     return NextResponse.json(uploaded);
   } catch (err) {
     return NextResponse.json({ error: String(err) }, { status: 500 });

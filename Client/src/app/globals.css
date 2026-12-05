@@ -350,3 +350,52 @@ dialog[open]::backdrop {
     animation: none;
   }
 }
+
+@page {
+  size: A4 portrait;
+  margin: 0 !important;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.wm-car-pdf-printing > *:not(.wm-car-print-root) {
+    display: none !important;
+  }
+
+  body.wm-car-pdf-printing .wm-car-print-root {
+    position: static !important;
+    display: block !important;
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .wm-print-page {
+    position: relative !important;
+    display: block !important;
+    width: 210mm !important;
+    height: 296.5mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+  }
+
+  .wm-page-break {
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+}

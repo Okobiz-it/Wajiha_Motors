@@ -1,20 +1,22 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
   CalendarCheck,
-  ChevronLeft,
   ChevronRight,
+  FileDown,
+  FileText,
   MessageSquare,
   PhoneCall,
 } from "lucide-react";
 import type { Car } from "@/data/types";
 import { useFixTurbo } from "@/context/FixTurboContext";
 import { CarCard } from "@/components/cards/CarCard";
+import { MediaGalleryShowcase } from "@/components/shared/MediaGalleryShowcase";
+import { CarDetailsPrintDocument } from "@/components/cars/CarDetailsPrintDocument";
 
 interface CarDetailsClientProps {
   car: Car;
@@ -23,14 +25,49 @@ interface CarDetailsClientProps {
 
 export function CarDetailsClient({ car, relatedCars }: CarDetailsClientProps) {
   const { openBookingModal } = useFixTurbo();
-  const [activeImageIdx, setActiveImageIdx] = useState(0);
 
-  const prevImage = () =>
-    setActiveImageIdx((i) => (i === 0 ? car.images.length - 1 : i - 1));
-  const nextImage = () =>
-    setActiveImageIdx((i) => (i === car.images.length - 1 ? 0 : i + 1));
+  useEffect(() => {
+    const cleanup = () => document.body.classList.remove("wm-car-pdf-printing");
+    window.addEventListener("afterprint", cleanup);
+    return () => {
+      window.removeEventListener("afterprint", cleanup);
+      cleanup();
+    };
+  }, []);
+
+  const handleDownloadPdf = () => {
+    document.body.classList.add("wm-car-pdf-printing");
+    requestAnimationFrame(() => window.print());
+  };
 
   const conditionLabel = car.condition === "New" ? "নতুন" : "রিকন্ডিশনড";
+  const isCommercial =
+    (car.usageType || "").toLowerCase().includes("commercial") || car.vehicleType === "Truck";
+  const baseSpecs: Record<string, string> = {
+    "ব্র্যান্ড": car.make,
+    "অবস্থা": conditionLabel,
+    "বডি টাইপ": car.vehicleType,
+  };
+  if (isCommercial) {
+    if (car.payload) baseSpecs["পেলোড (Payload)"] = car.payload;
+    if (car.bodyLength) baseSpecs["বডি লেংথ (Body Length)"] = car.bodyLength;
+    if (car.torque) baseSpecs["টর্ক (Torque)"] = car.torque;
+    if (car.tireSize) baseSpecs["টায়ার সাইজ (Tire Size)"] = car.tireSize;
+  } else {
+    baseSpecs["মাইলেজ"] = `${car.mileage.toLocaleString()} মাইলেজ`;
+    baseSpecs["ট্রান্সমিশন"] = car.transmission;
+    baseSpecs["জ্বালানির ধরন"] = car.fuelType;
+    if (car.seatCount) baseSpecs["আসন সংখ্যা"] = car.seatCount;
+  }
+  const specEntries = Object.entries({
+    ...baseSpecs,
+    ...car.specs,
+  });
+  const shouldSplit = specEntries.length > 8;
+  const mid = Math.ceil(specEntries.length / 2);
+  const columns = shouldSplit
+    ? [specEntries.slice(0, mid), specEntries.slice(mid)]
+    : [specEntries];
 
   return (
     <div className="bg-white">
@@ -66,26 +103,12 @@ export function CarDetailsClient({ car, relatedCars }: CarDetailsClientProps) {
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-8"
       >
-        <div className="rounded-[4px] border border-[#DCE3EC] bg-white p-4 sm:p-6 shadow-xs space-y-4">
-          <div className="relative aspect-[16/8] sm:aspect-[21/9] rounded-[4px] overflow-hidden bg-[#F5F7FA] border border-[#DCE3EC]">
-            <div
-              className="flex h-full w-full transition-transform duration-500 ease-in-out"
-              style={{ transform: `translateX(-${activeImageIdx * 100}%)` }}
-            >
-              {car.images.map((img, idx) => (
-                <div key={img + idx} className="relative h-full w-full shrink-0">
-                  <Image
-                    src={img}
-                    alt={`${car.name} ছবি ${idx + 1}`}
-                    fill
-                    priority={idx === 0}
-                    fetchPriority={idx === 0 ? "high" : "auto"}
-                    sizes="100vw"
-                    className="object-cover"
-                  />
-                </div>
-              ))}
-            </div>
+        <MediaGalleryShowcase
+          images={car.images}
+          youtubeVideos={car.youtubeVideos}
+          galleryOrder={car.galleryOrder}
+          title={car.name}
+          topLeftBadge={
             <span
               className={`absolute top-4 left-4 z-10 px-3 py-1 rounded-[4px] text-xs font-bold tracking-wide shadow-sm ${
                 car.condition === "New" ? "bg-[#D91E2A] text-white" : "bg-[#0054A6] text-white"
@@ -93,127 +116,80 @@ export function CarDetailsClient({ car, relatedCars }: CarDetailsClientProps) {
             >
               {conditionLabel}
             </span>
-
-            {car.images.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={prevImage}
-                  aria-label="আগের ছবি"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-[4px] bg-[#062A53]/80 hover:bg-[#0054A6] text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={nextImage}
-                  aria-label="পরের ছবি"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-[4px] bg-[#062A53]/80 hover:bg-[#0054A6] text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <ChevronRight className="w-5 h-5" aria-hidden="true" />
-                </button>
-              </>
-            )}
-          </div>
-
-          {car.images.length > 1 && (
-            <div className="grid grid-cols-4 sm:grid-cols-6 gap-3">
-              {car.images.map((img, idx) => (
-                <button
-                  key={img + idx}
-                  type="button"
-                  onClick={() => setActiveImageIdx(idx)}
-                  aria-label={`ছবি ${idx + 1} নির্বাচন করুন`}
-                  className={`relative aspect-[16/10] rounded-[4px] overflow-hidden border-2 cursor-pointer ${
-                    idx === activeImageIdx ? "border-[#0054A6]" : "border-[#DCE3EC] opacity-75 hover:opacity-100"
-                  }`}
-                >
-                  <Image src={img} alt="" fill sizes="160px" className="object-cover" />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+          }
+        />
       </motion.section>
 
       {/* Title + Specifications Table + Terms + Inquiry CTA */}
       <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-14 space-y-8">
-        <div>
-          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#062A53]">
-            {car.name}
-          </h1>
-          {car.description && (
-            <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-3xl leading-relaxed">
-              {car.description}
-            </p>
-          )}
+        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div>
+            <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#062A53]">
+              {car.name}
+            </h1>
+            {car.description && (
+              <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-3xl leading-relaxed">
+                {car.description}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              className="h-10 px-4 rounded-[4px] border border-[#0054A6] bg-white hover:bg-[#0054A6] text-[#0054A6] hover:text-white font-heading font-bold text-xs tracking-wide inline-flex items-center gap-2 cursor-pointer transition-colors"
+            >
+              <FileDown className="w-4 h-4" aria-hidden="true" />
+              <span>Download Description</span>
+            </button>
+            {car.brochureUrl && (
+              <a
+                href={`/api/brochure?url=${encodeURIComponent(car.brochureUrl)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-10 px-4 rounded-[4px] bg-[#062A53] hover:bg-[#0054A6] text-white font-heading font-bold text-xs tracking-wide inline-flex items-center gap-2 transition-colors"
+              >
+                <FileText className="w-4 h-4" aria-hidden="true" />
+                <span>Download Brochure</span>
+              </a>
+            )}
+          </div>
         </div>
 
         {/* Full Specifications Table (2-column split when > 8 rows) */}
-        {(() => {
-          const isCommercial =
-            (car.usageType || "").toLowerCase().includes("commercial") || car.vehicleType === "Truck";
-          const baseSpecs: Record<string, string> = {
-            "ব্র্যান্ড": car.make,
-            "অবস্থা": conditionLabel,
-            "বডি টাইপ": car.vehicleType,
-          };
-          if (isCommercial) {
-            if (car.payload) baseSpecs["পেলোড (Payload)"] = car.payload;
-            if (car.bodyLength) baseSpecs["বডি লেংথ (Body Length)"] = car.bodyLength;
-            if (car.torque) baseSpecs["টর্ক (Torque)"] = car.torque;
-            if (car.tireSize) baseSpecs["টায়ার সাইজ (Tire Size)"] = car.tireSize;
-          } else {
-            baseSpecs["মাইলেজ"] = `${car.mileage.toLocaleString()} মাইলেজ`;
-            baseSpecs["ট্রান্সমিশন"] = car.transmission;
-            baseSpecs["জ্বালানির ধরন"] = car.fuelType;
-            if (car.seatCount) baseSpecs["আসন সংখ্যা"] = car.seatCount;
-          }
-          const specEntries = Object.entries({
-            ...baseSpecs,
-            ...car.specs,
-          });
-          const shouldSplit = specEntries.length > 8;
-          const mid = Math.ceil(specEntries.length / 2);
-          const columns = shouldSplit
-            ? [specEntries.slice(0, mid), specEntries.slice(mid)]
-            : [specEntries];
-
-          return (
-            <div className="space-y-3">
-              <h2 className="font-heading text-lg font-extrabold text-[#0054A6]">
-                বিস্তারিত স্পেসিফিকেশন
-              </h2>
-              <div className={shouldSplit ? "grid grid-cols-1 lg:grid-cols-2 gap-0 lg:gap-6" : ""}>
-                {columns.map((colEntries, colIdx) => (
-                  <div
-                    key={colIdx}
-                    className={`border border-[#DCE3EC] overflow-hidden ${
-                      shouldSplit
-                        ? colIdx === 0
-                          ? "rounded-t-[4px] lg:rounded-[4px] border-b-0 lg:border-b"
-                          : "rounded-b-[4px] lg:rounded-[4px]"
-                        : "rounded-[4px]"
-                    }`}
-                  >
-                    <table className="w-full text-sm text-left border-collapse">
-                      <tbody>
-                        {colEntries.map(([key, val], idx) => (
-                          <tr key={key} className={idx % 2 === 0 ? "bg-[#F5F7FA]" : "bg-white"}>
-                            <th className="py-3 px-4 font-bold text-[#062A53] w-2/5 border-b border-[#DCE3EC]">
-                              {key}
-                            </th>
-                            <td className="py-3 px-4 text-slate-700 border-b border-[#DCE3EC]">{val}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ))}
+        <div className="space-y-3">
+          <h2 className="font-heading text-lg font-extrabold text-[#0054A6]">
+            বিস্তারিত স্পেসিফিকেশন
+          </h2>
+          <div className={shouldSplit ? "grid grid-cols-1 lg:grid-cols-2 gap-0 lg:gap-6" : ""}>
+            {columns.map((colEntries, colIdx) => (
+              <div
+                key={colIdx}
+                className={`border border-[#DCE3EC] overflow-hidden ${
+                  shouldSplit
+                    ? colIdx === 0
+                      ? "rounded-t-[4px] lg:rounded-[4px] border-b-0 lg:border-b"
+                      : "rounded-b-[4px] lg:rounded-[4px]"
+                    : "rounded-[4px]"
+                }`}
+              >
+                <table className="w-full text-sm text-left border-collapse">
+                  <tbody>
+                    {colEntries.map(([key, val], idx) => (
+                      <tr key={key} className={idx % 2 === 0 ? "bg-[#F5F7FA]" : "bg-white"}>
+                        <th className="py-3 px-4 font-bold text-[#062A53] w-2/5 border-b border-[#DCE3EC]">
+                          {key}
+                        </th>
+                        <td className="py-3 px-4 text-slate-700 border-b border-[#DCE3EC]">{val}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            </div>
-          );
-        })()}
+            ))}
+          </div>
+        </div>
 
         {/* Terms & Conditions / Admin Rich Content + Inquiry / Call CTA */}
         <div className="pt-4 border-t border-[#DCE3EC] space-y-5">
@@ -284,6 +260,12 @@ export function CarDetailsClient({ car, relatedCars }: CarDetailsClientProps) {
           </div>
         </div>
       </section>
+
+      <CarDetailsPrintDocument
+        car={car}
+        conditionLabel={conditionLabel}
+        specEntries={specEntries}
+      />
     </div>
   );
 }

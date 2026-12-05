@@ -64,6 +64,9 @@ export interface AdminCar {
   warranty: string;
   featured: boolean;
   images: string[];
+  youtubeVideos?: string[];
+  galleryOrder?: string[];
+  brochureUrl?: string;
   thumbnail: string;
   image?: string;
   specs: Record<string, string>;
@@ -92,6 +95,8 @@ export interface AdminPart {
   inStock: boolean;
   featured: boolean;
   images: string[];
+  youtubeVideos?: string[];
+  galleryOrder?: string[];
   thumbnail: string;
   image?: string;
   specs: Record<string, string>;
@@ -113,6 +118,8 @@ export interface AdminService {
   recommendedInterval?: string;
   supportedVehicles?: string[];
   images: string[];
+  youtubeVideos?: string[];
+  galleryOrder?: string[];
   thumbnail: string;
   image?: string;
   specs: Record<string, string>;

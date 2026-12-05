@@ -7,6 +7,7 @@ import { ArrowLeft, Plus, Save, Star } from "lucide-react";
 import type { AdminDatabase, AdminService } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
 import { hasSlugCollision, slugify } from "@/lib/slug";
+import { resolveGalleryThumbnail } from "@/lib/youtube";
 import { MultiImageUploader } from "../ui/ImageUploader";
 import { SlugField } from "../ui/SlugField";
 import {
@@ -63,8 +64,10 @@ function buildServiceSnapshot(v: {
   category: string;
   duration: string;
   images: string[];
+  youtubeVideos: string[];
+  galleryOrder: string[];
   thumbnail: string;
-  specs: Record<string, string>;
+  specs: { label: string; value: string }[];
   richContent: string;
   featured: boolean;
 }) {
@@ -99,6 +102,12 @@ function ServiceFormInner({
   const [category, setCategory] = useState(initCategory);
   const [duration, setDuration] = useState(initial?.duration || "45 Mins");
   const [images, setImages] = useState<string[]>(initImages);
+  const [youtubeVideos, setYoutubeVideos] = useState<string[]>(initial?.youtubeVideos || []);
+  const [galleryOrder, setGalleryOrder] = useState<string[]>(
+    initial?.galleryOrder?.length
+      ? initial.galleryOrder
+      : [...initImages, ...(initial?.youtubeVideos || [])]
+  );
   const [thumbnail, setThumbnail] = useState(initThumb);
   const [specPairs, setSpecPairs] = useState<SpecPair[]>(initSpecPairs);
   const [richContent, setRichContent] = useState(initial?.richContent || "");
@@ -122,8 +131,12 @@ function ServiceFormInner({
       category: initCategory,
       duration: (initial.duration || "45 Mins").trim(),
       images: initImages,
+      youtubeVideos: initial.youtubeVideos || [],
+      galleryOrder: initial.galleryOrder?.length
+        ? initial.galleryOrder
+        : [...initImages, ...(initial.youtubeVideos || [])],
       thumbnail: initThumb,
-      specs: pairsToSpecsRecord(initSpecPairs),
+      specs: initSpecPairs.map(({ label, value }) => ({ label, value })),
       richContent: initial.richContent || "",
       featured: initial.featured ?? false,
     });
@@ -136,8 +149,10 @@ function ServiceFormInner({
     category,
     duration: duration.trim(),
     images,
+    youtubeVideos,
+    galleryOrder,
     thumbnail,
-    specs: pairsToSpecsRecord(specPairs),
+    specs: specPairs.map(({ label, value }) => ({ label, value })),
     richContent,
     featured,
   });
@@ -160,7 +175,7 @@ function ServiceFormInner({
     }
     setSaving(true);
     const id = initial?.id || `srv-${Date.now()}`;
-    const resolvedThumb = thumbnail && images.includes(thumbnail) ? thumbnail : images[0] || "";
+    const resolvedThumb = resolveGalleryThumbnail(thumbnail, images, youtubeVideos);
 
     await onSave({
       id,
@@ -170,6 +185,8 @@ function ServiceFormInner({
       category,
       duration: duration.trim(),
       images,
+      youtubeVideos,
+      galleryOrder,
       thumbnail: resolvedThumb,
       specs: pairsToSpecsRecord(specPairs),
       richContent,
@@ -287,7 +304,17 @@ function ServiceFormInner({
 
         <div className="lg:col-span-4 space-y-6">
           <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
-            <MultiImageUploader label="Service Gallery & Card Thumbnail" folder="services" images={images} thumbnail={thumbnail} onChange={(nextImgs, nextThumb) => { setImages(nextImgs); setThumbnail(nextThumb); }} />
+            <MultiImageUploader
+              label="Service Gallery & Card Thumbnail"
+              folder="services"
+              images={images}
+              thumbnail={thumbnail}
+              onChange={(nextImgs, nextThumb) => { setImages(nextImgs); setThumbnail(nextThumb); }}
+              youtubeVideos={youtubeVideos}
+              onYoutubeVideosChange={setYoutubeVideos}
+              galleryOrder={galleryOrder}
+              onGalleryOrderChange={setGalleryOrder}
+            />
           </div>
         </div>
       </div>

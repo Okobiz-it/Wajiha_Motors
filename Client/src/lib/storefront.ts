@@ -169,20 +169,11 @@ function asStringArray(v: unknown, fallback: string[] = []): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.length > 0) : fallback;
 }
 
-function orderWithThumbnail(images: string[], thumbnail?: string): string[] {
-  if (!thumbnail) return images;
-  if (images.includes(thumbnail)) {
-    return [thumbnail, ...images.filter((img) => img !== thumbnail)];
-  }
-  return [thumbnail, ...images];
-}
-
 function mapAdminCar(raw: Record<string, unknown>): Car {
   const rawImages = asStringArray(raw.images);
   const singleImage = asString(raw.image);
   const baseImages = rawImages.length > 0 ? rawImages : singleImage ? [singleImage] : [];
   const thumbnail = asString(raw.thumbnail) || baseImages[0] || "";
-  const orderedImages = orderWithThumbnail(baseImages, thumbnail);
 
   const vehicleType = asString(raw.vehicleType, "SUV");
   const usageType =
@@ -221,7 +212,10 @@ function mapAdminCar(raw: Record<string, unknown>): Car {
     warranty: asString(raw.warranty, ""),
     featured: Boolean(raw.featured),
     thumbnail,
-    images: orderedImages,
+    images: baseImages,
+    youtubeVideos: asStringArray(raw.youtubeVideos),
+    galleryOrder: asStringArray(raw.galleryOrder),
+    brochureUrl: asString(raw.brochureUrl, ""),
     highlights: asStringArray(raw.highlights),
     specs: raw.specs && typeof raw.specs === "object" ? (raw.specs as Record<string, string>) : {},
     inspectionReport: Array.isArray(raw.inspectionReport)
@@ -237,7 +231,6 @@ function mapAdminPart(raw: Record<string, unknown>): CarPart {
   const singleImage = asString(raw.image);
   const baseImages = rawImages.length > 0 ? rawImages : singleImage ? [singleImage] : [];
   const thumbnail = asString(raw.thumbnail) || baseImages[0] || "";
-  const orderedImages = orderWithThumbnail(baseImages, thumbnail);
 
   const mrp = asNumber(raw.mrp, 0);
   const price = asNumber(raw.price, mrp);
@@ -277,7 +270,9 @@ function mapAdminPart(raw: Record<string, unknown>): CarPart {
           ? raw.trending
           : false,
     thumbnail,
-    images: orderedImages,
+    images: baseImages,
+    youtubeVideos: asStringArray(raw.youtubeVideos),
+    galleryOrder: asStringArray(raw.galleryOrder),
     shortDescription: asString(raw.subtitle, asString(raw.shortDescription, "")),
     compatibleMakes: asStringArray(raw.compatibleMakes, []),
     compatibleModels: asStringArray(raw.compatibleModels, []),
@@ -293,7 +288,6 @@ function mapAdminService(raw: Record<string, unknown>): AutoService {
   const singleImage = asString(raw.image);
   const baseImages = rawImages.length > 0 ? rawImages : singleImage ? [singleImage] : [];
   const thumbnail = asString(raw.thumbnail) || baseImages[0] || "";
-  const orderedImages = orderWithThumbnail(baseImages, thumbnail);
 
   return {
     id: asString(raw.id, `srv-${Date.now()}`),
@@ -313,7 +307,9 @@ function mapAdminService(raw: Record<string, unknown>): AutoService {
     reviewCount: asNumber(raw.reviewCount, 45),
     thumbnail,
     image: thumbnail,
-    images: orderedImages,
+    images: baseImages,
+    youtubeVideos: asStringArray(raw.youtubeVideos),
+    galleryOrder: asStringArray(raw.galleryOrder),
     shortDescription: asString(raw.subtitle, asString(raw.shortDescription, "")),
     specs:
       fixSpecsRecord(raw.specs) || {

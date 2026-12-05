@@ -41,6 +41,9 @@ export interface Car {
   featured?: boolean;
   thumbnail?: string;
   images: string[];
+  youtubeVideos?: string[];
+  galleryOrder?: string[];
+  brochureUrl?: string;
   highlights: string[];
   specs: Record<string, string>;
   inspectionReport: CarInspectionItem[];
@@ -86,6 +89,8 @@ export interface CarPart {
   trending?: boolean;
   thumbnail?: string;
   images: string[];
+  youtubeVideos?: string[];
+  galleryOrder?: string[];
   shortDescription: string;
   compatibleMakes: string[];
   compatibleModels: string[];
@@ -139,6 +144,8 @@ export interface AutoService {
   thumbnail?: string;
   image: string;
   images?: string[];
+  youtubeVideos?: string[];
+  galleryOrder?: string[];
   shortDescription: string;
   specs?: Record<string, string>;
   richContent?: string;

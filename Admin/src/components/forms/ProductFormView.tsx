@@ -7,6 +7,7 @@ import { ArrowLeft, Plus, Save, Star, Tag } from "lucide-react";
 import type { AdminDatabase, AdminPart, DiscountType } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
 import { hasSlugCollision, slugify } from "@/lib/slug";
+import { resolveGalleryThumbnail } from "@/lib/youtube";
 import { MultiImageUploader } from "../ui/ImageUploader";
 import { SlugField } from "../ui/SlugField";
 import {
@@ -96,8 +97,10 @@ function buildProductSnapshot(v: {
   stockCount: number;
   inStock: boolean;
   images: string[];
+  youtubeVideos: string[];
+  galleryOrder: string[];
   thumbnail: string;
-  specs: Record<string, string>;
+  specs: { label: string; value: string }[];
   richContent: string;
   featured: boolean;
 }) {
@@ -162,6 +165,12 @@ function ProductFormInner({
   const stockCount = initial?.stockCount ?? 20;
   const [inStock, setInStock] = useState(initial?.inStock ?? true);
   const [images, setImages] = useState<string[]>(initImages);
+  const [youtubeVideos, setYoutubeVideos] = useState<string[]>(initial?.youtubeVideos || []);
+  const [galleryOrder, setGalleryOrder] = useState<string[]>(
+    initial?.galleryOrder?.length
+      ? initial.galleryOrder
+      : [...initImages, ...(initial?.youtubeVideos || [])]
+  );
   const [thumbnail, setThumbnail] = useState(initThumb);
   const [specPairs, setSpecPairs] = useState<SpecPair[]>(initSpecPairs);
   const [richContent, setRichContent] = useState(initial?.richContent || "");
@@ -193,8 +202,12 @@ function ProductFormInner({
       stockCount: Number(initial.stockCount ?? 20),
       inStock: initial.inStock ?? true,
       images: initImages,
+      youtubeVideos: initial.youtubeVideos || [],
+      galleryOrder: initial.galleryOrder?.length
+        ? initial.galleryOrder
+        : [...initImages, ...(initial.youtubeVideos || [])],
       thumbnail: initThumb,
-      specs: pairsToSpecsRecord(initSpecPairs),
+      specs: initSpecPairs.map(({ label, value }) => ({ label, value })),
       richContent: initial.richContent || "",
       featured: initial.featured ?? false,
     });
@@ -213,8 +226,10 @@ function ProductFormInner({
     stockCount: Number(stockCount),
     inStock,
     images,
+    youtubeVideos,
+    galleryOrder,
     thumbnail,
-    specs: pairsToSpecsRecord(specPairs),
+    specs: specPairs.map(({ label, value }) => ({ label, value })),
     richContent,
     featured,
   });
@@ -237,7 +252,7 @@ function ProductFormInner({
     }
     setSaving(true);
     const id = initial?.id || `${isAccessory ? "acc" : "part"}-${Date.now()}`;
-    const resolvedThumb = thumbnail && images.includes(thumbnail) ? thumbnail : images[0] || "";
+    const resolvedThumb = resolveGalleryThumbnail(thumbnail, images, youtubeVideos);
 
     await onSave({
       id,
@@ -256,6 +271,8 @@ function ProductFormInner({
       inStock,
       featured,
       images,
+      youtubeVideos,
+      galleryOrder,
       thumbnail: resolvedThumb,
       specs: pairsToSpecsRecord(specPairs),
       richContent,
@@ -453,7 +470,17 @@ function ProductFormInner({
 
         <div className="lg:col-span-4 space-y-6">
           <div className="bg-white rounded-[4px] border border-[#DCE3EC] p-6">
-            <MultiImageUploader label={`${isAccessory ? "Accessory" : "Car Part"} Gallery & Thumbnail`} folder={mode} images={images} thumbnail={thumbnail} onChange={(nextImgs, nextThumb) => { setImages(nextImgs); setThumbnail(nextThumb); }} />
+            <MultiImageUploader
+              label={`${isAccessory ? "Accessory" : "Car Part"} Gallery & Thumbnail`}
+              folder={mode}
+              images={images}
+              thumbnail={thumbnail}
+              onChange={(nextImgs, nextThumb) => { setImages(nextImgs); setThumbnail(nextThumb); }}
+              youtubeVideos={youtubeVideos}
+              onYoutubeVideosChange={setYoutubeVideos}
+              galleryOrder={galleryOrder}
+              onGalleryOrderChange={setGalleryOrder}
+            />
           </div>
         </div>
       </div>

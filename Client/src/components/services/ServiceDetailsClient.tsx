@@ -1,13 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
   CalendarCheck,
-  ChevronLeft,
   ChevronRight,
   Clock,
   PhoneCall,
@@ -15,6 +12,7 @@ import {
 import type { AutoService } from "@/data/types";
 import { useFixTurbo } from "@/context/FixTurboContext";
 import { ServiceCard } from "@/components/cards/ServiceCard";
+import { MediaGalleryShowcase } from "@/components/shared/MediaGalleryShowcase";
 
 interface ServiceDetailsClientProps {
   service: AutoService;
@@ -26,15 +24,9 @@ export function ServiceDetailsClient({
   otherServices = [],
 }: ServiceDetailsClientProps) {
   const { openBookingModal } = useFixTurbo();
-  const [activeImageIdx, setActiveImageIdx] = useState(0);
 
   const galleryImages =
     service.images && service.images.length > 0 ? service.images : [service.image];
-
-  const prevImage = () =>
-    setActiveImageIdx((i) => (i === 0 ? galleryImages.length - 1 : i - 1));
-  const nextImage = () =>
-    setActiveImageIdx((i) => (i === galleryImages.length - 1 ? 0 : i + 1));
 
   const relatedServices = otherServices.slice(0, 3);
 
@@ -70,69 +62,12 @@ export function ServiceDetailsClient({
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-8"
       >
-        <div className="rounded-[4px] border border-[#DCE3EC] bg-white p-4 sm:p-6 shadow-xs space-y-4">
-          <div className="relative aspect-[16/8] sm:aspect-[21/9] rounded-[4px] overflow-hidden bg-[#F5F7FA] border border-[#DCE3EC]">
-            <div
-              className="flex h-full w-full transition-transform duration-500 ease-in-out"
-              style={{ transform: `translateX(-${activeImageIdx * 100}%)` }}
-            >
-              {galleryImages.map((img, idx) => (
-                <div key={img + idx} className="relative h-full w-full shrink-0">
-                  <Image
-                    src={img}
-                    alt={`${service.name} ছবি ${idx + 1}`}
-                    fill
-                    priority={idx === 0}
-                    fetchPriority={idx === 0 ? "high" : "auto"}
-                    sizes="100vw"
-                    className="object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-
-            {galleryImages.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={prevImage}
-                  aria-label="আগের ছবি"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-[4px] bg-[#062A53]/80 hover:bg-[#0054A6] text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={nextImage}
-                  aria-label="পরের ছবি"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-[4px] bg-[#062A53]/80 hover:bg-[#0054A6] text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <ChevronRight className="w-5 h-5" aria-hidden="true" />
-                </button>
-              </>
-            )}
-          </div>
-
-          {galleryImages.length > 1 && (
-            <div className="grid grid-cols-4 sm:grid-cols-6 gap-3">
-              {galleryImages.map((img, idx) => (
-                <button
-                  key={img + idx}
-                  type="button"
-                  onClick={() => setActiveImageIdx(idx)}
-                  aria-label={`ছবি ${idx + 1} দেখুন`}
-                  className={`relative aspect-[16/10] rounded-[4px] overflow-hidden border-2 cursor-pointer ${
-                    idx === activeImageIdx
-                      ? "border-[#0054A6]"
-                      : "border-[#DCE3EC] opacity-75 hover:opacity-100"
-                  }`}
-                >
-                  <Image src={img} alt="" fill sizes="160px" className="object-cover" />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+        <MediaGalleryShowcase
+          images={galleryImages}
+          youtubeVideos={service.youtubeVideos}
+          galleryOrder={service.galleryOrder}
+          title={service.name}
+        />
       </motion.section>
 
       {/* Description, Specifications on Top, Service Scope on Bottom & Buy CTA */}

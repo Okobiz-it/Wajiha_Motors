@@ -1,13 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
-  ChevronLeft,
   ChevronRight,
   Minus,
   Plus,
@@ -18,6 +16,7 @@ import {
 import type { CarPart } from "@/data/types";
 import { useFixTurbo } from "@/context/FixTurboContext";
 import { PartCard } from "@/components/cards/PartCard";
+import { MediaGalleryShowcase } from "@/components/shared/MediaGalleryShowcase";
 
 interface PartDetailsClientProps {
   part: CarPart;
@@ -34,13 +33,7 @@ export function PartDetailsClient({
 }: PartDetailsClientProps) {
   const router = useRouter();
   const { addToCart } = useFixTurbo();
-  const [activeImage, setActiveImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
-
-  const prevImage = () =>
-    setActiveImage((i) => (i === 0 ? part.images.length - 1 : i - 1));
-  const nextImage = () =>
-    setActiveImage((i) => (i === part.images.length - 1 ? 0 : i + 1));
 
   const handleBuyNow = () => {
     addToCart(part, quantity);
@@ -79,75 +72,19 @@ export function PartDetailsClient({
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-8"
       >
-        <div className="rounded-[4px] border border-[#DCE3EC] bg-white p-4 sm:p-6 shadow-xs space-y-4">
-          <div className="relative aspect-[16/8] sm:aspect-[21/9] rounded-[4px] overflow-hidden bg-[#F5F7FA] border border-[#DCE3EC]">
-            <div
-              className="flex h-full w-full transition-transform duration-500 ease-in-out"
-              style={{ transform: `translateX(-${activeImage * 100}%)` }}
-            >
-              {part.images.map((img, idx) => (
-                <div key={img + idx} className="relative h-full w-full shrink-0">
-                  <Image
-                    src={img}
-                    alt={`${part.name} ছবি ${idx + 1}`}
-                    fill
-                    priority={idx === 0}
-                    fetchPriority={idx === 0 ? "high" : "auto"}
-                    sizes="100vw"
-                    className="object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-
-            {part.discountPercent > 0 && (
+        <MediaGalleryShowcase
+          images={part.images}
+          youtubeVideos={part.youtubeVideos}
+          galleryOrder={part.galleryOrder}
+          title={part.name}
+          topLeftBadge={
+            part.discountPercent > 0 ? (
               <span className="absolute top-4 left-4 z-10 px-3 py-1 rounded-[4px] bg-[#D91E2A] text-white text-xs font-bold tracking-wide shadow-sm">
                 -{part.discountPercent}% ছাড়
               </span>
-            )}
-
-            {part.images.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={prevImage}
-                  aria-label="আগের ছবি"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-[4px] bg-[#062A53]/80 hover:bg-[#0054A6] text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={nextImage}
-                  aria-label="পরের ছবি"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-[4px] bg-[#062A53]/80 hover:bg-[#0054A6] text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <ChevronRight className="w-5 h-5" aria-hidden="true" />
-                </button>
-              </>
-            )}
-          </div>
-
-          {part.images.length > 1 && (
-            <div className="grid grid-cols-4 sm:grid-cols-6 gap-3">
-              {part.images.map((img, idx) => (
-                <button
-                  key={img + idx}
-                  type="button"
-                  onClick={() => setActiveImage(idx)}
-                  aria-label={`ছবি ${idx + 1} দেখুন`}
-                  className={`relative aspect-[16/10] rounded-[4px] overflow-hidden border-2 bg-[#F5F7FA] cursor-pointer transition-all ${
-                    idx === activeImage
-                      ? "border-[#0054A6]"
-                      : "border-[#DCE3EC] opacity-75 hover:opacity-100"
-                  }`}
-                >
-                  <Image src={img} alt="" fill sizes="160px" className="object-cover" />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+            ) : undefined
+          }
+        />
       </motion.section>
 
       {/* Description, Compatibility, Specifications & Bottom Pricing / Buy Now */}
