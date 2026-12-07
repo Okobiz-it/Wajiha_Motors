@@ -46,8 +46,8 @@ function getJwtSecret(): string {
 
 export function getDemoAdminConfig() {
   return {
-    email: (process.env.ADMIN_DEMO_EMAIL || "admin@wajiahmotors.com").trim().toLowerCase(),
-    password: process.env.ADMIN_DEMO_PASSWORD || "Wajiah@2026",
+    email: (process.env.ADMIN_DEMO_EMAIL || "hossenrafaet@gmail.com").trim().toLowerCase(),
+    password: process.env.ADMIN_DEMO_PASSWORD || "admin123",
     name: "Super Admin",
     role: "Control Desk Admin",
   };
@@ -172,6 +172,23 @@ export async function authenticateAdminCredentials(
           passwordSalt: salt,
           passwordHash: hashPassword(demo.password, salt),
         });
+      } else if (!(await AdminUserModel.exists({ email: demo.email }))) {
+        const legacy = await AdminUserModel.findOne({ email: "admin@wajiahmotors.com" });
+        const salt = crypto.randomBytes(16).toString("hex");
+        if (legacy) {
+          legacy.email = demo.email;
+          legacy.passwordSalt = salt;
+          legacy.passwordHash = hashPassword(demo.password, salt);
+          await legacy.save();
+        } else {
+          await AdminUserModel.create({
+            email: demo.email,
+            name: demo.name,
+            role: demo.role,
+            passwordSalt: salt,
+            passwordHash: hashPassword(demo.password, salt),
+          });
+        }
       }
 
       const found = await AdminUserModel.findOne({ email }).lean();

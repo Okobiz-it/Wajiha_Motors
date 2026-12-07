@@ -9,7 +9,7 @@ import {
   CheckCircle2,
   Cog,
   ShieldCheck,
-  Wrench,
+  Truck,
 } from "lucide-react";
 import { OilBottleIcon } from "@/components/icons/OilBottleIcon";
 import { PageHeroBanner } from "@/components/layout/PageHeroBanner";
@@ -48,11 +48,11 @@ const PILLARS = [
   },
   {
     step: "০৪",
-    title: "প্রফেশনাল অটো কেয়ার",
-    desc: "অভিজ্ঞ টেকনিশিয়ানদের মাধ্যমে নিন এক্সপ্রেস কার ওয়াশ থেকে শুরু করে পূর্ণাঙ্গ মেকানিক্যাল সার্ভিস। আপনার গাড়ির যত্নে রয়েছে বিভিন্ন সার্ভিস প্যাকেজ ও সাশ্রয়ী কম্বো।",
+    title: "পিকআপ ও ট্রাক সার্ভিস",
+    desc: "অভিজ্ঞ টেকনিশিয়ানদের মাধ্যমে নিন পিকআপ ও ট্রাকের নির্ভরযোগ্য মেকানিক্যাল সার্ভিস ও রক্ষণাবেক্ষণ। আপনার যানবাহনের যত্নে রয়েছে বিভিন্ন সার্ভিস প্যাকেজ ও সাশ্রয়ী কম্বো।",
     href: "/services",
     cta: "সার্ভিস বুক করুন",
-    Icon: Wrench,
+    Icon: Truck,
   },
 ];
 
@@ -114,15 +114,16 @@ export default function AboutPage() {
 
           <div className="lg:col-span-6">
             <div className="p-2 bg-white rounded-[4px] border border-[#DCE3EC] ring-1 ring-[#0054A6]/15 shadow-md">
-              <div className="relative aspect-[16/10] rounded-[4px] overflow-hidden">
+              <div className="rounded-[4px] overflow-hidden bg-[#F5F7FA]">
                 <Image
                   src="/images/wajiha-store.jpg"
                   alt="ওয়াজিহা মোটরস শোরুম ও সার্ভিস সেন্টার"
-                  fill
+                  width={1200}
+                  height={750}
                   priority
                   fetchPriority="high"
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
+                  className="w-full h-auto block"
                 />
               </div>
             </div>
@@ -159,7 +160,7 @@ export default function AboutPage() {
               </div>
 
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                মোঃ রাফায়েত হোসেন একজন দক্ষ ও অভিজ্ঞ অটোমোবাইল পেশাজীবী, যিনি ১৫ বছরেরও বেশি সময়
+                মোঃ রেফায়েত হোসেন একজন দক্ষ ও অভিজ্ঞ অটোমোবাইল পেশাজীবী, যিনি ১৫ বছরেরও বেশি সময়
                 ধরে বাংলাদেশের অটোমোবাইল শিল্পে সেলস, মার্কেটিং ও ব্যবসায়িক কার্যক্রমের সঙ্গে যুক্ত
                 রয়েছেন। Nitol Motors Ltd., Ifad Autos Ltd. এবং Rang Motors Ltd.-এর মতো প্রতিষ্ঠানে
                 তাঁর কর্মজীবনের অভিজ্ঞতা তাঁকে যানবাহন বিক্রয়, গ্রাহকসেবা, বাজার উন্নয়ন এবং
@@ -330,22 +331,34 @@ async function EngineersGrid() {
       {activeEngineers.map((eng) => (
         <article
           key={eng.id}
-          className="rounded-[4px] border border-[#DCE3EC] hover:border-[#0054A6] bg-white p-6 space-y-3 shadow-2xs transition-colors"
+          className="rounded-[4px] border border-[#DCE3EC] hover:border-[#0054A6] bg-white p-6 space-y-4 shadow-2xs transition-colors"
         >
-          <div className="w-14 h-14 rounded-[4px] bg-[#0054A6] text-white flex items-center justify-center p-1.5">
-            <Image
-              src="/images/engineer-icon.png"
-              alt=""
-              width={44}
-              height={44}
-              className="w-11 h-11 object-contain"
-            />
-          </div>
+          {eng.image ? (
+            <div className="relative w-24 h-24 rounded-[4px] overflow-hidden border border-[#DCE3EC] bg-[#F5F7FA]">
+              <Image
+                src={eng.image}
+                alt={eng.name}
+                fill
+                sizes="96px"
+                className="object-cover object-top"
+              />
+            </div>
+          ) : (
+            <div className="w-24 h-24 rounded-[4px] bg-[#0054A6] text-white flex items-center justify-center p-3">
+              <Image
+                src="/images/engineer-icon.png"
+                alt=""
+                width={68}
+                height={68}
+                className="w-16 h-16 object-contain"
+              />
+            </div>
+          )}
           <div>
-            <h3 className="font-heading text-lg font-extrabold text-[#0B192C]">
+            <h3 className="font-heading text-xl font-extrabold text-[#0B192C] leading-snug">
               {eng.name}
             </h3>
-            <p className="text-xs font-bold tracking-wider text-[#D91E2A] mt-0.5">
+            <p className="text-sm font-bold tracking-wide text-[#D91E2A] mt-1">
               {eng.designation}
             </p>
           </div>

@@ -197,7 +197,7 @@ export function AdminLoginClient({ demoEmail, demoPassword }: AdminLoginClientPr
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@wajiahmotors.com"
+                    placeholder="hossenrafaet@gmail.com"
                     className="w-full h-11 pl-10 pr-3.5 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA]/60 text-sm text-[#062A53] focus:bg-white focus:outline-none focus:border-[#0054A6] transition-colors"
                   />
                 </div>

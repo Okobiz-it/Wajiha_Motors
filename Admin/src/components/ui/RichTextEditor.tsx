@@ -32,6 +32,19 @@ const TOOLBAR_TOOLS = [
 ] as const;
 
 /**
+ * Strips injected form controls (e.g. browser translator/IME <select> widgets) and unsafe tags.
+ */
+function sanitizeRichHtml(html: string): string {
+  if (!html) return "";
+  if (typeof window === "undefined") return html;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  doc.body
+    .querySelectorAll("select, option, optgroup, input, textarea, button, form, script, style, iframe")
+    .forEach((node) => node.remove());
+  return doc.body.innerHTML;
+}
+
+/**
  * Clean WYSIWYG rich text editor that initializes cleanly without cursor jumps while typing.
  */
 export function RichTextEditor({
@@ -47,15 +60,19 @@ export function RichTextEditor({
   useEffect(() => {
     const el = editorRef.current;
     if (!el || initializedRef.current) return;
-    el.innerHTML = value || "";
+    const clean = sanitizeRichHtml(value || "");
+    el.innerHTML = clean;
     initializedRef.current = true;
-  }, [value]);
+    if (clean !== (value || "")) {
+      onChange(clean);
+    }
+  }, [value, onChange]);
 
   const exec = (command: string, arg?: string) => {
     editorRef.current?.focus();
     document.execCommand(command, false, arg);
     if (editorRef.current) {
-      onChange(editorRef.current.innerHTML);
+      onChange(sanitizeRichHtml(editorRef.current.innerHTML));
     }
   };
 
@@ -101,9 +118,13 @@ export function RichTextEditor({
           ref={editorRef}
           contentEditable
           suppressContentEditableWarning
-          onInput={(e) => onChange(e.currentTarget.innerHTML)}
+          translate="no"
+          spellCheck={false}
+          data-gramm="false"
+          data-lt-active="false"
+          onInput={(e) => onChange(sanitizeRichHtml(e.currentTarget.innerHTML))}
           data-placeholder={placeholder}
-          className="min-h-[140px] max-h-[280px] overflow-y-auto p-3.5 text-sm text-[#062A53] leading-relaxed focus:outline-none [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_h3]:font-bold [&_h3]:text-base [&_h3]:text-[#0054A6] [&_a]:text-[#0054A6] [&_a]:underline empty:before:content-[attr(data-placeholder)] empty:before:text-slate-400"
+          className="notranslate min-h-[140px] max-h-[280px] overflow-y-auto p-3.5 text-sm text-[#062A53] leading-relaxed focus:outline-none [&_select]:hidden [&_option]:hidden [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_h3]:font-bold [&_h3]:text-base [&_h3]:text-[#0054A6] [&_a]:text-[#0054A6] [&_a]:underline empty:before:content-[attr(data-placeholder)] empty:before:text-slate-400"
         />
       </div>
     </div>

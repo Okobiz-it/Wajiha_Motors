@@ -210,6 +210,7 @@ export interface StoreEngineer {
   id: string;
   name: string;
   designation: string;
+  image?: string;
   active?: boolean;
 }
 

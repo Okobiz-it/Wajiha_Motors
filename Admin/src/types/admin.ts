@@ -152,6 +152,7 @@ export interface AdminEngineer {
   id: string;
   name: string;
   designation: string;
+  image?: string;
   active: boolean;
 }
 

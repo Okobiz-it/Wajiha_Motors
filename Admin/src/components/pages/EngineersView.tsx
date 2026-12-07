@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import { FormEvent, useState } from "react";
 import { Pencil, Plus, Trash2, User } from "lucide-react";
 import type { AdminEngineer } from "@/types/admin";
 import { useAdminDb } from "@/context/AdminDbContext";
 import { ConfirmDeleteModal } from "../modals/ConfirmDeleteModal";
 import { ModalWrapper } from "../modals/ModalWrapper";
+import { deleteUploadedMedia, SingleImageUploader } from "../ui/ImageUploader";
 
 export function EngineersView() {
   const { db, persistDb } = useAdminDb();
@@ -19,10 +21,13 @@ export function EngineersView() {
   const confirmDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
-    await persistDb(
+    const ok = await persistDb(
       { ...db, engineers: db.engineers.filter((x) => x.id !== deleteTarget.id) },
       `Removed "${deleteTarget.name}".`
     );
+    if (ok && deleteTarget.image) {
+      await deleteUploadedMedia(deleteTarget.image);
+    }
     setDeleting(false);
     setDeleteTarget(null);
   };
@@ -58,9 +63,15 @@ export function EngineersView() {
             className="p-4 rounded-[4px] border border-[#DCE3EC] bg-[#F5F7FA] flex flex-col justify-between gap-4"
           >
             <div className="space-y-3">
-              <div className="w-11 h-11 rounded-[4px] bg-[#0054A6] text-white flex items-center justify-center">
-                <User className="w-5 h-5" />
-              </div>
+              {eng.image ? (
+                <div className="relative w-12 h-12 rounded-[4px] overflow-hidden border border-[#DCE3EC] bg-white">
+                  <Image src={eng.image} alt={eng.name} fill sizes="48px" className="object-cover object-top" />
+                </div>
+              ) : (
+                <div className="w-11 h-11 rounded-[4px] bg-[#0054A6] text-white flex items-center justify-center">
+                  <User className="w-5 h-5" />
+                </div>
+              )}
               <div>
                 <p className="font-heading text-base font-extrabold text-[#062A53]">
                   {eng.name}
@@ -136,6 +147,7 @@ function EngineerModal({
 }) {
   const [name, setName] = useState(initial?.name || "");
   const [designation, setDesignation] = useState(initial?.designation || "");
+  const [image, setImage] = useState(initial?.image || "");
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -143,6 +155,7 @@ function EngineerModal({
       id: initial?.id || `eng-${Date.now()}`,
       name: name.trim(),
       designation: designation.trim(),
+      image: image.trim(),
       active: initial?.active ?? true,
     });
   };
@@ -170,6 +183,13 @@ function EngineerModal({
             className="w-full h-10 px-3 rounded-[4px] border border-[#DCE3EC] text-sm"
           />
         </div>
+        <SingleImageUploader
+          label="Profile Photo (Optional)"
+          folder="engineers"
+          value={image}
+          onChange={setImage}
+          maxWidth={600}
+        />
         <div className="flex justify-end gap-2 pt-2 border-t border-[#DCE3EC]">
           <button
             type="button"
